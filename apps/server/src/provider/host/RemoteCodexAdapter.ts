@@ -529,6 +529,7 @@ export const makeRemoteCodexAdapter = Effect.fn("makeRemoteCodexAdapter")(functi
       Effect.map((sessions) =>
         sessions.map((session) => ({
           ...session,
+          stop: stopSession(session.input.providerSessionId),
           mcpSessions: session.mcpSessions.map(({ capabilities, ...config }) => ({
             ...config,
             ...(capabilities === undefined ? {} : { capabilities: new Set(capabilities) }),

@@ -703,6 +703,8 @@ export interface ProviderAdapterV2HostedSession {
   readonly mcpSessions: ReadonlyArray<McpProviderSessionConfig>;
   readonly session: OrchestrationV2ProviderSession;
   readonly turns: ReadonlyArray<ProviderAdapterV2TurnInput>;
+  /** Ends the hosted runtime without opening it, for a session that cannot be reattached. */
+  readonly stop: Effect.Effect<void, ProviderAdapterV2Error>;
 }
 
 export interface ProviderAdapterV2SessionRuntime {
