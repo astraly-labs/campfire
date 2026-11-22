@@ -133,7 +133,7 @@ T3CODE_OTLP_SERVICE_NAME='campfire-mac-mini'
 Never put this file, its backup, or the client secret in Git, Telegram, traces, or shell history.
 Before loading it, Campfire requires a non-symlink file owned by the service user with mode `0600`,
 a built release, Node 24 without `net.Socket#setTypeOfService`, an exact Tailnet callback whose
-port matches Serve, one to six unique allowlisted emails, and non-overlapping code/data directories:
+port matches Serve, one to twenty unique allowlisted emails, and non-overlapping code/data directories:
 
 ```bash
 ./ops/macos/campfire-preflight.sh /Users/campfire/.config/campfire/server.env
@@ -315,7 +315,7 @@ data. Repository instructions and tool output can also prompt-inject an agent in
 Primary residual risks and controls:
 
 - **Google/tailnet account or device compromise:** require MFA/passkeys, short device approval,
-  explicit five-email allowlists, Tailnet ACLs, and immediate session/device revocation.
+  explicit per-person email allowlists, Tailnet ACLs, and immediate session/device revocation.
 - **Header spoofing/direct bypass:** backend stays on loopback; never use `0.0.0.0`, raw Tailnet IP
   exposure, LAN forwarding, or Funnel. Treat another local process on the Mac as trusted.
 - **Session theft/CSRF/origin abuse:** retain HttpOnly/Secure/SameSite cookies, exact origin checks,
