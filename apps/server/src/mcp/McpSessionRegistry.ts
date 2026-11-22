@@ -73,7 +73,15 @@ const PersistedScope = Schema.Struct({
   providerInstanceId: ProviderInstanceId,
   subagent: Schema.optionalKey(Schema.Boolean),
   capabilities: Schema.Array(
-    Schema.Literals(["preview", "orchestration", "worktree", "device", "pull-requests", "issues"]),
+    Schema.Literals([
+      "preview",
+      "orchestration",
+      "worktree",
+      "device",
+      "pull-requests",
+      "issues",
+      "background-wait",
+    ]),
   ),
   issuedAt: Schema.Number,
 });

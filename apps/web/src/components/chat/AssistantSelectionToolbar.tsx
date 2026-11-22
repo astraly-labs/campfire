@@ -4,6 +4,7 @@ import {
   type AssistantCitation,
   type ScopedThreadRef,
 } from "@t3tools/contracts";
+import { useGT } from "gt-react";
 import { MessageCircleIcon, QuoteIcon } from "lucide-react";
 import { use, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -41,6 +42,7 @@ export function AssistantSelectionToolbar({
   const toolbarRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<ReturnType<typeof observeSelectionActions> | null>(null);
   const backgroundThread = use(BackgroundThreadContext);
+  const gt = useGT();
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- measures the toolbar DOM node and clamps its position inside the window before paint
   useLayoutEffect(() => {
@@ -145,6 +147,7 @@ export function AssistantSelectionToolbar({
       element: viewport,
       getActionElement: () => toolbarRef.current,
       restoreAfterScroll: true,
+      immediateMultiClick: true,
       onSelection: update,
       onDismiss: clear,
     });
@@ -203,7 +206,7 @@ export function AssistantSelectionToolbar({
     <div
       ref={toolbarRef}
       role="group"
-      aria-label="Selection actions"
+      aria-label={gt("Selection actions")}
       className="fixed z-50 flex max-w-[calc(100vw-1rem)] gap-1"
       style={{ left: selection.position.x, top: selection.position.y }}
       onPointerDown={(event) => event.preventDefault()}
@@ -221,10 +224,10 @@ export function AssistantSelectionToolbar({
           size="xs"
           variant="glass"
           disabled
-          aria-label="Selection is too long to cite or quote"
+          aria-label={gt("Selection is too long to cite or quote")}
         >
           <QuoteIcon aria-hidden="true" className="size-3.5" />
-          Shorten selection
+          {gt("Shorten selection")}
         </Button>
       ) : (
         <>
@@ -233,11 +236,11 @@ export function AssistantSelectionToolbar({
               type="button"
               size="xs"
               variant="glass"
-              aria-label="Cite selection in composer"
+              aria-label={gt("Cite selection in composer")}
               onClick={cite}
             >
               <QuoteIcon aria-hidden="true" className="size-3.5" />
-              Cite
+              {gt("Cite", { $context: "verb, button that quotes the selected text" })}
             </Button>
           ) : null}
           {onQuoteInDiscussion ? (
@@ -245,11 +248,11 @@ export function AssistantSelectionToolbar({
               type="button"
               size="xs"
               variant="glass"
-              aria-label="Quote selection in team discussion"
+              aria-label={gt("Quote selection in team discussion")}
               onClick={quoteInDiscussion}
             >
               <MessageCircleIcon aria-hidden="true" className="size-3.5" />
-              Quote in discussion
+              {gt("Quote in discussion")}
             </Button>
           ) : null}
         </>

@@ -36,7 +36,10 @@ import {
   OrchestratorDispatchError,
 } from "./Orchestrator.ts";
 import * as ThreadManagementService from "./ThreadManagementService.ts";
-import { dispatchCommand } from "./ThreadMessageIntake.ts";
+import * as ThreadMessageIntake from "./ThreadMessageIntake.ts";
+
+const dispatchCommand = (command: OrchestrationV2Command, sender = { managesProviders: true }) =>
+  ThreadMessageIntake.dispatchCommand(command, sender);
 
 const layerIntakeTest = ServerConfig.layerTest(process.cwd(), {
   prefix: "t3-question-intake-",
@@ -578,5 +581,72 @@ it.effect("claims discussion images, retains GIFs and releases an unreferenced r
       NodeFS.readFileSync(NodePath.join(config.attachmentsDir, `${earlierAttachment.id}.png`)),
     ).toEqual(Buffer.from([4, 4, 4]));
     expect(NodeFS.existsSync(NodePath.join(config.attachmentsDir, `${pendingId}.png`))).toBe(true);
+  }).pipe(Effect.provide(layerIntakeTest)),
+);
+
+it.effect("a queued /logout edit without provider management must keep an attachment", () =>
+  Effect.gen(function* () {
+    const threadId = ThreadId.make("thread-sign-out-edit");
+    const image = {
+      type: "image" as const,
+      id: ChatAttachmentId.make(createAttachmentId(threadId)!),
+      name: "shot.png",
+      mimeType: "image/png",
+      sizeBytes: 3,
+    };
+    const config = yield* ServerConfig.ServerConfig;
+    NodeFS.writeFileSync(
+      NodePath.join(config.attachmentsDir, `${image.id}.png`),
+      new Uint8Array([1, 2, 3]),
+    );
+    const captured: OrchestrationV2ServerCommand[] = [];
+    // The edit omits `attachments`, as an older client's does, so the queued ones stay.
+    const edit = (run: string, managesProviders: boolean) =>
+      dispatchCommand(
+        {
+          type: "queued-run.edit",
+          commandId: CommandId.make(`edit-${run}-${managesProviders}`),
+          threadId,
+          runId: RunId.make(run),
+          text: " /LOGOUT ",
+        },
+        { managesProviders },
+      ).pipe(
+        Effect.provide(
+          Layer.mock(ThreadManagementService.ThreadManagementService)({
+            dispatch: layerFailingDispatchHandler(captured),
+            hasReceipt: (commandId) => Effect.succeed(commandId === "edit-replayed-false"),
+            getThreadRecords: () =>
+              Effect.succeed({
+                runs: ["attached", "bare"].map((id) => ({
+                  id: RunId.make(id),
+                  status: "queued",
+                  userMessageId: MessageId.make(id),
+                })),
+              } as never),
+            getMessagesById: (_threadId, [id]) =>
+              Effect.succeed(
+                new Map([[id, { attachments: id === "attached" ? [image] : [] }]]) as never,
+              ),
+          }),
+        ),
+        Effect.flip,
+      );
+
+    expect((yield* edit("bare", false))._tag).toBe("EnvironmentAuthorizationError");
+    expect((yield* edit("started", false))._tag).toBe("EnvironmentAuthorizationError");
+    expect(captured).toEqual([]);
+    yield* edit("attached", false);
+    yield* edit("bare", true);
+    // A retry of an accepted edit reaches its receipt after its run left the queue.
+    yield* edit("replayed", false);
+    // The kept files are pinned, so an edit racing this one cannot strip them afterwards.
+    expect(captured).toMatchObject([
+      { runId: "attached", attachments: [image] },
+      { runId: "bare" },
+      { runId: "replayed" },
+    ]);
+    expect(captured[1]).not.toHaveProperty("attachments");
+    expect(captured[2]).not.toHaveProperty("attachments");
   }).pipe(Effect.provide(layerIntakeTest)),
 );

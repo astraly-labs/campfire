@@ -89,7 +89,7 @@ const Campfire0050 = Migration0034.pipe(
   Effect.andThen(Migration0043),
 );
 
-// Upstream migrations 62-98 run as Campfire ids 72-108.
+// Upstream migrations 62-107 run as Campfire ids 72-117.
 import Migration0062 from "./Migrations/062_ThreadFailureLookupIndex.ts";
 import Migration0063 from "./Migrations/063_DropUnusedV1Projections.ts";
 import Migration0064 from "./Migrations/064_CanonicalizeThreadPullRequestLinks.ts";
@@ -127,6 +127,15 @@ import Migration0095 from "./Migrations/095_TurnItemInlineWorkOutput.ts";
 import Migration0096 from "./Migrations/096_RepairStaleTitleRegeneration.ts";
 import Migration0097 from "./Migrations/097_IssueTrackerBindings.ts";
 import Migration0098 from "./Migrations/098_ActiveShellIndexIndexes.ts";
+import Migration0099 from "./Migrations/099_BackgroundRecoveryIndexes.ts";
+import Migration0100 from "./Migrations/100_TurnStartReadIndexes.ts";
+import Migration0101 from "./Migrations/101_DelegatedTaskReadIndexes.ts";
+import Migration0102 from "./Migrations/102_ThreadItemCounts.ts";
+import Migration0103 from "./Migrations/103_IssueTrackerAdditionalScopes.ts";
+import Migration0104 from "./Migrations/104_ProjectionProjectsTrackedFolders.ts";
+import Migration0105 from "./Migrations/105_TaskFolders.ts";
+import Migration0106 from "./Migrations/106_WorktreePathKeyIndex.ts";
+import Migration0107 from "./Migrations/107_DeferredSlashCommandIndex.ts";
 
 const migrationEntries = [
   [1, "OrchestrationEvents", Migration0001],
@@ -239,6 +248,15 @@ const migrationEntries = [
   [106, "RepairStaleTitleRegeneration", Migration0096],
   [107, "IssueTrackerBindings", Migration0097],
   [108, "ActiveShellIndexIndexes", Migration0098],
+  [109, "BackgroundRecoveryIndexes", Migration0099],
+  [110, "TurnStartReadIndexes", Migration0100],
+  [111, "DelegatedTaskReadIndexes", Migration0101],
+  [112, "ThreadItemCounts", Migration0102],
+  [113, "IssueTrackerAdditionalScopes", Migration0103],
+  [114, "ProjectionProjectsTrackedFolders", Migration0104],
+  [115, "TaskFolders", Migration0105],
+  [116, "WorktreePathKeyIndex", Migration0106],
+  [117, "DeferredSlashCommandIndex", Migration0107],
 ] as const;
 
 export const migrationManifest = migrationEntries.map(([id, name]) => [id, name] as const);
