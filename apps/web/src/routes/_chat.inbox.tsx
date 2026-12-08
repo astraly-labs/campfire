@@ -71,7 +71,7 @@ function TeamInboxRouteView() {
             <T>Inbox</T>
           </span>
           <span className="text-xs text-muted-foreground">
-            {gt("{count} unread", { count: unreadItems.length })}
+            {gt`${{ count: unreadItems.length }} unread`}
           </span>
           {notificationPermission === "default" ? (
             <Button
@@ -126,7 +126,7 @@ function TeamInboxRouteView() {
                       {item.isMention ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-3xs font-medium text-primary">
                           <AtSignIcon className="size-3" />{" "}
-                          {gt("mention", { $context: "badge on a message that mentions me" })}
+                          {gt({ context: "badge on a message that mentions me" })`mention`}
                         </span>
                       ) : (
                         <MessageCircleIcon className="size-3.5 text-muted-foreground" />
@@ -144,8 +144,8 @@ function TeamInboxRouteView() {
                     <p className="mt-1 line-clamp-2 whitespace-pre-wrap text-sm text-muted-foreground">
                       {item.preview.text ||
                         (item.preview.hasAttachments
-                          ? gt("Attachment")
-                          : gt("Message", { $context: "noun, a message without text" }))}
+                          ? gt`Attachment`
+                          : gt({ context: "noun, a message without text" })`Message`)}
                     </p>
                   </div>
                 </button>

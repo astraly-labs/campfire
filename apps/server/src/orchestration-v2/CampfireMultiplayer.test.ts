@@ -1,3 +1,4 @@
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { assert, it } from "@effect/vitest";
 import {
   AuthSessionId,
@@ -117,7 +118,7 @@ it.live(
       };
       const database = SqlitePersistence.layerMemory;
       const layer = Layer.mergeAll(
-        ProjectionStore.layer.pipe(Layer.provide(database)),
+        ProjectionStore.layer.pipe(Layer.provide(NodeCrypto.layerDigest), Layer.provide(database)),
         ProviderReplayHarness.layerWithRegistry(
           { name: "campfire-five-teammates" },
           ProviderAdapterRegistry.layerFromAdapters([adapter]),
@@ -367,7 +368,9 @@ it.live("tells the provider who sent each turn and steer, with only that sender'
       Layer.mergeAll(
         AuthSessions.layer,
         UserMemory.layer,
-        TurnAuthorService.layer.pipe(Layer.provide(ProjectionStore.layer)),
+        TurnAuthorService.layer.pipe(
+          Layer.provide(ProjectionStore.layer.pipe(Layer.provide(NodeCrypto.layerDigest))),
+        ),
       ).pipe(Layer.provide(database)),
       ProviderReplayHarness.layerWithRegistry(
         { name: "campfire-turn-authors" },

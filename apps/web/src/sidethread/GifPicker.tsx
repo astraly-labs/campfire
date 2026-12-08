@@ -46,7 +46,7 @@ export function GifPicker(props: {
   return (
     <div
       role="dialog"
-      aria-label={gt("Pick a GIF")}
+      aria-label={gt`Pick a GIF`}
       className="absolute bottom-full left-0 z-30 mb-2 flex max-h-[55vh] w-80 flex-col overflow-hidden rounded-xl border bg-popover shadow-xl"
     >
       <div className="flex items-center gap-2 border-b px-2 py-2">
@@ -55,17 +55,17 @@ export function GifPicker(props: {
           ref={inputRef}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder={gt("Search GIPHY…")}
+          placeholder={gt`Search GIPHY…`}
           className="min-w-0 flex-1 bg-transparent text-sm outline-none"
         />
-        <button type="button" onClick={onClose} aria-label={gt("Close GIF picker")}>
+        <button type="button" onClick={onClose} aria-label={gt`Close GIF picker`}>
           <XIcon className="size-3.5" />
         </button>
       </div>
       <div className="min-h-24 flex-1 overflow-y-auto p-2">
         {!isGiphyConfigured() ? (
           <p className="text-xs leading-relaxed text-muted-foreground">
-            {gt("Add {variable} to enable GIF search.", { variable: "VITE_GIPHY_API_KEY" })}
+            {gt`Add ${{ variable: "VITE_GIPHY_API_KEY" }} to enable GIF search.`}
           </p>
         ) : loading && results.length === 0 ? (
           <p className="text-xs text-muted-foreground">
@@ -78,7 +78,7 @@ export function GifPicker(props: {
         ) : (
           <div className="grid grid-cols-2 gap-1.5">
             {results.map((gif) => {
-              const label = gif.title || gt("Select GIF");
+              const label = gif.title || gt`Select GIF`;
               return (
                 <Tooltip key={gif.id}>
                   <TooltipTrigger

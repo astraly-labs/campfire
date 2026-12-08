@@ -1,3 +1,4 @@
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { expect, it } from "@effect/vitest";
 import {
   type CollaborationUser,
@@ -149,6 +150,7 @@ const callTool = (thread: string, name: string, args: Record<string, unknown> = 
   );
 
 const layerProjections = ProjectionStore.layer.pipe(
+  Layer.provide(NodeCrypto.layerDigest),
   Layer.provideMerge(SqlitePersistence.layerMemory),
 );
 const layerMemoryTools = McpHttpServer.layerMemoryToolkit.pipe(

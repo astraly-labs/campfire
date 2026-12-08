@@ -54,12 +54,12 @@ export function useCollaborationSidebarThreads(
           return filter === "mine" ? mine : !mine;
         });
   const controls = (
-    <div className="flex gap-1 px-3 py-1" aria-label={gt("Thread ownership")}>
+    <div className="flex gap-1 px-3 py-1" aria-label={gt`Thread ownership`}>
       {(
         [
-          ["all", gt("All", { $context: "sidebar filter, threads of everyone" })],
-          ["mine", gt("Mine", { $context: "sidebar filter, threads I own" })],
-          ["other", gt("Others", { $context: "sidebar filter, threads other people own" })],
+          ["all", gt({ context: "sidebar filter, threads of everyone" })`All`],
+          ["mine", gt({ context: "sidebar filter, threads I own" })`Mine`],
+          ["other", gt({ context: "sidebar filter, threads other people own" })`Others`],
         ] as const
       ).map(([value, label]) => (
         <button
@@ -95,7 +95,7 @@ export function CollaborationThreadOwner({ thread }: { readonly thread: Environm
           <button
             type="button"
             className="inline-flex shrink-0 align-middle"
-            aria-label={gt("Thread owner and grouping")}
+            aria-label={gt`Thread owner and grouping`}
             onClick={(event) => {
               event.preventDefault();
               event.stopPropagation();
@@ -108,20 +108,20 @@ export function CollaborationThreadOwner({ thread }: { readonly thread: Environm
         ) : (
           <span className="text-3xs text-muted-foreground">
             {override === "other"
-              ? gt("Team", { $context: "thread owned by the team, not by me" })
+              ? gt({ context: "thread owned by the team, not by me" })`Team`
               : "·"}
           </span>
         )}
       </PopoverTrigger>
       <PopoverPopup className="w-48" onClick={(event) => event.stopPropagation()}>
         <p className="mb-1 truncate text-xs text-muted-foreground">
-          {thread.collaborationCreatedBy?.displayName ?? gt("Legacy thread")}
+          {thread.collaborationCreatedBy?.displayName ?? gt`Legacy thread`}
         </p>
         {(
           [
-            ["mine", gt("Show in Mine")],
-            ["other", gt("Show in Others")],
-            [null, gt("Use original ownership")],
+            ["mine", gt`Show in Mine`],
+            ["other", gt`Show in Others`],
+            [null, gt`Use original ownership`],
           ] as const
         ).map(([value, label]) => (
           <button

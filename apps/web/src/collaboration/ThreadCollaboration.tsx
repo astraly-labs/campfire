@@ -104,7 +104,7 @@ function CollaborationToolbar({ context }: { readonly context: CollaborationCont
       <Button
         size="icon-sm"
         variant="ghost"
-        aria-label={context.unread ? gt("Open unread team discussion") : gt("Open team discussion")}
+        aria-label={context.unread ? gt`Open unread team discussion` : gt`Open team discussion`}
         onClick={() => context.open()}
       >
         <MessageCircleIcon className={context.unread ? "size-4 text-primary" : "size-4"} />
@@ -146,6 +146,5 @@ export function TeamSelectionToolbar({
 }) {
   const context = useThreadCollaboration();
   const onQuoteInDiscussion = quoteEnabled ? context?.quote : undefined;
-  if (!props.onCite && !onQuoteInDiscussion) return null;
   return <AssistantSelectionToolbar {...props} onQuoteInDiscussion={onQuoteInDiscussion} />;
 }

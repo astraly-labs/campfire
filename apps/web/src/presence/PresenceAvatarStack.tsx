@@ -33,7 +33,7 @@ export function PresenceAvatarStack({ viewers }: { viewers: ReadonlyArray<Presen
   if (viewers.length === 0) return null;
   const visible = viewers.slice(0, 5);
   return (
-    <div className="flex shrink-0 items-center" aria-label={gt("People viewing this task")}>
+    <div className="flex shrink-0 items-center" aria-label={gt`People viewing this task`}>
       {visible.map((viewer) => (
         <Tooltip key={viewer.sessionId}>
           <TooltipTrigger
@@ -51,7 +51,7 @@ export function PresenceAvatarStack({ viewers }: { viewers: ReadonlyArray<Presen
           />
           <TooltipPopup side="bottom">
             {viewer.typing
-              ? gt("{name} · typing…", { name: viewer.user.displayName })
+              ? gt`${{ name: viewer.user.displayName }} · typing…`
               : viewer.user.displayName}
           </TooltipPopup>
         </Tooltip>

@@ -389,7 +389,7 @@ export function SideThreadDrawer(props: {
                       <div className="mb-2 truncate rounded-md border-l-2 border-primary/50 bg-background/55 px-2 py-1 text-2xs text-muted-foreground">
                         <T>
                           Reply to <Var>{reply.author.displayName}</Var>:{" "}
-                          <Var>{reply.text || gt("attachment")}</Var>
+                          <Var>{reply.text || gt`attachment`}</Var>
                         </T>
                       </div>
                     ) : null}
@@ -429,7 +429,7 @@ export function SideThreadDrawer(props: {
                         <span className="truncate">
                           {threadTitles.has(linkedThreadId)
                             ? `#${threadTitles.get(linkedThreadId)}`
-                            : gt("Linked agent thread is unavailable")}
+                            : gt`Linked agent thread is unavailable`}
                         </span>
                       </Button>
                     ) : null}
@@ -451,10 +451,7 @@ export function SideThreadDrawer(props: {
                                     className={`rounded-full border px-2 py-0.5 text-xs ${
                                       mine ? "border-primary/40 bg-primary/10" : "bg-background"
                                     }`}
-                                    aria-label={gt("{emoji} from {names}", {
-                                      emoji: reaction.emoji,
-                                      names: reactors,
-                                    })}
+                                    aria-label={gt`${{ emoji: reaction.emoji }} from ${{ names: reactors }}`}
                                     onClick={() =>
                                       void react({
                                         environmentId,
@@ -484,7 +481,7 @@ export function SideThreadDrawer(props: {
                         <button
                           key={emoji}
                           type="button"
-                          aria-label={gt("React with {emoji}", { emoji })}
+                          aria-label={gt`React with ${{ emoji }}`}
                           className="rounded-full px-1 py-0.5 text-xs hover:bg-accent"
                           onClick={() =>
                             void react({
@@ -497,7 +494,7 @@ export function SideThreadDrawer(props: {
                         </button>
                       ))}
                       <MessageAction
-                        label={gt("Reply", { $context: "verb, button on a team message" })}
+                        label={gt({ context: "verb, button on a team message" })`Reply`}
                         onClick={() => {
                           setReplyToId(message.id);
                           setEditingId(null);
@@ -507,7 +504,7 @@ export function SideThreadDrawer(props: {
                       </MessageAction>
                       {own ? (
                         <MessageAction
-                          label={gt("Edit", { $context: "verb, button on a team message" })}
+                          label={gt({ context: "verb, button on a team message" })`Edit`}
                           onClick={() => {
                             setEditingId(message.id);
                             setReplyToId(null);
@@ -545,7 +542,7 @@ export function SideThreadDrawer(props: {
                     <CornerUpLeftIcon className="size-3" />
                   )}
                   <span className="truncate">
-                    {editingId ? gt("Editing message") : gt("Replying to message")}
+                    {editingId ? gt`Editing message` : gt`Replying to message`}
                   </span>
                   <button
                     type="button"
@@ -582,7 +579,7 @@ export function SideThreadDrawer(props: {
               {attachments.length > 0 ? (
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <CheckIcon className="size-3" />{" "}
-                  {gt("{count} attachment(s)", { count: attachments.length })}
+                  {gt`${{ count: attachments.length }} attachment(s)`}
                   <button type="button" className="ml-auto" onClick={() => setAttachments([])}>
                     <T>Clear</T>
                   </button>
@@ -647,7 +644,7 @@ export function SideThreadDrawer(props: {
                   onClick={() => void send()}
                 >
                   <SendIcon className="size-3.5" />
-                  {editingId ? gt("Save") : gt("Send")}
+                  {editingId ? gt`Save` : gt`Send`}
                 </Button>
               </div>
             </div>

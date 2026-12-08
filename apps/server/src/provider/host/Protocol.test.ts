@@ -15,7 +15,7 @@ interface Contract {
 }
 // The newest released host or server speaks this contract. Update it when a release ships.
 const released = { version: 4, contract: "ee6cf9f6c3ed6001" };
-const current = { version: 5, contract: "ea6302e2d656ad97" };
+const current = { version: 5, contract: "3eb8b67bdedffdfa" };
 
 const DOCUMENTATION = new Set(["$comment", "description", "documentation", "examples", "title"]);
 // Field order and documentation do not change what a peer can decode.

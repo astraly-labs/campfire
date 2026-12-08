@@ -1,6 +1,6 @@
 import type { ServerLowDiskVolume } from "@t3tools/contracts";
 import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import type { M } from "gt-i18n";
 
 const GIB = 1024 ** 3;
 
@@ -11,33 +11,31 @@ export interface LowDiskNotice {
   readonly paths: ReadonlyArray<string>;
 }
 
-function freeSpace(volume: ServerLowDiskVolume, resolve: MFunctionType): string {
+function freeSpace(volume: ServerLowDiskVolume, resolve: M): string {
   const gib = Math.floor(volume.freeBytes / GIB);
   if (volume.role === "state") {
     return gib < 1
-      ? resolve(msg("less than 1 GB left where Campfire keeps its data"))
-      : resolve(msg("{gib} GB left where Campfire keeps its data", { gib }));
+      ? resolve(msg`less than 1 GB left where Campfire keeps its data`)
+      : resolve(msg`${{ gib }} GB left where Campfire keeps its data`);
   }
   return gib < 1
-    ? resolve(msg("less than 1 GB left where worktrees are created"))
-    : resolve(msg("{gib} GB left where worktrees are created", { gib }));
+    ? resolve(msg`less than 1 GB left where worktrees are created`)
+    : resolve(msg`${{ gib }} GB left where worktrees are created`);
 }
 
 /** The warning web and mobile show while the server reports low disk space. */
 export function lowDiskNotice(
   volumes: ReadonlyArray<ServerLowDiskVolume> | undefined,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): LowDiskNotice | null {
   if (volumes === undefined || volumes.length === 0) return null;
   const summary = volumes.map((volume) => freeSpace(volume, resolve)).join("; ");
   const places = `${summary.charAt(0).toUpperCase()}${summary.slice(1)}`;
   return {
-    title: resolve(msg("Low disk space on this server")),
+    title: resolve(msg`Low disk space on this server`),
     description: volumes.some((volume) => volume.role === "state")
-      ? resolve(msg("{places}. Free some space or messages may fail to save.", { places }))
-      : resolve(
-          msg("{places}. Free some space or new worktrees may fail to be created.", { places }),
-        ),
+      ? resolve(msg`${{ places }}. Free some space or messages may fail to save.`)
+      : resolve(msg`${{ places }}. Free some space or new worktrees may fail to be created.`),
     paths: volumes.map((volume) => volume.path),
   };
 }

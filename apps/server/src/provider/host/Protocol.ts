@@ -127,7 +127,6 @@ export const Respond = Schema.Struct({
 export const Thread = Schema.Struct({ providerThread: OrchestrationV2ProviderThread });
 export const ThreadSnapshot = Schema.Struct({
   providerThread: OrchestrationV2ProviderThread,
-  providerTurns: Schema.Array(OrchestrationV2ProviderTurn),
   messages: Schema.Array(OrchestrationV2ConversationMessage),
   runtimeRequests: Schema.Array(OrchestrationV2RuntimeRequest),
   providerPayload: Schema.optionalKey(Schema.Unknown),

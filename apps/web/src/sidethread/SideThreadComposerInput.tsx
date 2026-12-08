@@ -28,8 +28,8 @@ import {
 import { imageFiles } from "./sideThreadImages";
 
 const MENU_COPY = {
-  mention: { listLabel: msg("Teammates"), emptyState: msg("No matching teammates.") },
-  thread: { listLabel: msg("Agent threads"), emptyState: msg("No matching active agent threads.") },
+  mention: { listLabel: msg`Teammates`, emptyState: msg`No matching teammates.` },
+  thread: { listLabel: msg`Agent threads`, emptyState: msg`No matching active agent threads.` },
 } as const;
 
 /** The side-thread textarea, with `@` teammate and `#` agent-thread suggestions. */
@@ -194,7 +194,7 @@ export function SideThreadComposerInput(props: {
         }
         maxLength={20_000}
         rows={4}
-        placeholder={gt("Write to the team… @ to mention, # to link a thread")}
+        placeholder={gt`Write to the team… @ to mention, # to link a thread`}
         className="relative z-20 w-full resize-none rounded-xl border bg-background p-3 text-sm outline-none focus:ring-2 focus:ring-inset focus:ring-ring"
       />
     </div>

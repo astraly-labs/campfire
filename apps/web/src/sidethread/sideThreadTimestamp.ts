@@ -25,7 +25,7 @@ export function sideThreadMessageTimestamp(
   if (!message.editedAt) return { label, title };
   const editedAt = formatChatTimestampTooltip(message.editedAt, timestampFormat, resolve);
   return {
-    label: resolve(msg("{time} · edited", { time: label })),
-    title: resolve(msg("{sentAt} (edited {editedAt})", { sentAt: title, editedAt })),
+    label: resolve(msg`${{ time: label }} · edited`),
+    title: resolve(msg`${{ sentAt: title }} (edited ${{ editedAt }})`),
   };
 }

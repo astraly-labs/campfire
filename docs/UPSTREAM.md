@@ -13,7 +13,7 @@ Campfire is a thin fork of [T3 Code](https://github.com/pingdotgg/t3code). `upst
 
 ## Sync workflow
 
-Start from a clean `staging` branch and perform the rebase on a review branch:
+Start from a clean `staging` branch and merge upstream on a review branch:
 
 ```bash
 git fetch origin --prune
@@ -21,12 +21,12 @@ git fetch upstream main --prune
 git switch staging
 git pull --ff-only origin staging
 git switch -c sync/upstream-YYYY-MM-DD
-git rebase upstream/main
+git -c merge.renameLimit=20000 merge --no-ff upstream/main
 ```
 
-Resolve conflicts in favor of upstream unless Campfire still requires the difference. Review the rebased commit series with `git range-diff`, run focused checks for every touched surface, and record the upstream SHA in the sync change and release notes.
+Resolve conflicts in favor of upstream unless Campfire still requires the difference. Renumber new upstream migrations (see below), run focused checks for every touched surface, and record the upstream SHA in the merge commit and release notes.
 
-Updating the shared integration branch after a rebase rewrites its history. Announce the sync window, use `--force-with-lease` rather than `--force`, and require contributors to rebase open branches afterward. Package and deploy only after the rebased `staging` branch passes its release gates.
+A merge keeps `staging` history intact, so open branches need no rebase. Package and deploy only after `staging` passes its release gates.
 
 ## 2026-10-13: orchestration V2
 
@@ -41,9 +41,11 @@ Google identity. Team discussions have their own projection, so provider updates
 the discussion history. The importer preserves existing messages, authors, reactions, read
 markers, archived discussions, project review defaults and review thread kinds.
 
-Campfire migration IDs 1–50 keep their original meaning. Upstream migrations after 44
-continue at 51–67, and migration 68 adds the collaboration projection. Do not renumber these
-to match a stock T3 database. Back up the database before the first V2 deployment; rolling
+Campfire migration IDs 1–50 keep their original meaning. Upstream migrations 45–61 run as
+51–67, Campfire's own migrations use 68–71, and every upstream migration from 62 on runs at its
+upstream number plus 10. Register new upstream files under the shifted ID and shift the
+`toMigrationInclusive` values in their tests the same way. Do not renumber these to match a stock
+T3 database. Back up the database before the first V2 deployment; rolling
 back to V1 requires the matching pre-upgrade backup.
 
 The provider host uses protocol 2 and retains V2 runtimes across backend restarts. The old

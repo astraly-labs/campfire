@@ -92,7 +92,7 @@ export function useReviewLoop(
       const error = squashAtomCommandFailure(result);
       toastManager.add({
         type: "error",
-        title: gt("Could not stop the review loop"),
+        title: gt`Could not stop the review loop`,
         description: error instanceof Error ? error.message : String(error),
       });
     }
@@ -131,8 +131,8 @@ export function useReviewLoop(
 
 export function reviewLoopOtherThreadLabel(chip: ReviewLoopChip, resolve: MessageResolver): string {
   return chip.role === "author"
-    ? resolve(msg("Open review thread"))
-    : resolve(msg("Open source thread"));
+    ? resolve(msg`Open review thread`)
+    : resolve(msg`Open source thread`);
 }
 
 export function ReviewLoopStatusChip({
@@ -167,7 +167,7 @@ export function ReviewLoopControl({
               <Button
                 size="xs"
                 variant="outline"
-                aria-label={gt("Review loop")}
+                aria-label={gt`Review loop`}
                 onClick={loop.openStartDialog}
               >
                 <RepeatIcon aria-hidden className="size-3.5" />
@@ -193,7 +193,7 @@ export function ReviewLoopControl({
             <ReviewLoopStatusChip
               chip={chip}
               size="control"
-              aria-label={gt("Review loop: {status}", { status: chip.label })}
+              aria-label={gt`Review loop: ${{ status: chip.label }}`}
               render={<button type="button" />}
             />
           }

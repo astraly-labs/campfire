@@ -270,9 +270,9 @@ describe("modelSelectionLabel", () => {
   it("names the instance and the model", () => {
     expect(
       modelSelectionLabel([cursor], { instanceId: cursor.instanceId, model: "composer-1" }),
-    ).toBe("Cursor · Composer 1");
+    ).toBe("Grok Build · Composer 1");
     expect(
       modelSelectionLabel([cursor], { instanceId: cursor.instanceId, model: "composer-2" }),
-    ).toBe("Cursor · composer-2");
+    ).toBe("Grok Build · composer-2");
   });
 });

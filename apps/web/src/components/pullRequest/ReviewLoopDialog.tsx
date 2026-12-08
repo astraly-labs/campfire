@@ -161,7 +161,7 @@ export function ReviewLoopDialog({
         const error = squashAtomCommandFailure(result);
         toastManager.add({
           type: "error",
-          title: gt("Could not start the review loop"),
+          title: gt`Could not start the review loop`,
           description: error instanceof Error ? error.message : String(error),
         });
       }
@@ -170,9 +170,9 @@ export function ReviewLoopDialog({
     onClose();
     const toastId = toastManager.add({
       type: "success",
-      title: gt("Review loop started"),
+      title: gt`Review loop started`,
       actionProps: {
-        children: gt("Open review thread"),
+        children: gt`Open review thread`,
         onClick: () => {
           toastManager.close(toastId);
           openReviewThread();
@@ -295,7 +295,7 @@ export function ReviewLoopDialog({
             disabled={starting || reviewer === null || !noteValid}
             onClick={() => void start()}
           >
-            {starting ? gt("Starting...") : gt("Start loop")}
+            {starting ? gt`Starting...` : gt`Start loop`}
           </Button>
         </DialogFooter>
       </DialogPopup>

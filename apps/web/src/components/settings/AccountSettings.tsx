@@ -25,21 +25,21 @@ export function AccountSettings() {
       setSigningOut(false);
       toastManager.add({
         type: "error",
-        title: gt("Could not sign out"),
-        description: error instanceof Error ? error.message : gt("An error occurred."),
+        title: gt`Could not sign out`,
+        description: error instanceof Error ? error.message : gt`An error occurred.`,
       });
     }
   };
 
   return (
-    <SettingsSection id="account" title={gt("Account")}>
+    <SettingsSection id="account" title={gt`Account`}>
       <SettingsRow
         id="sign-out"
-        title={gt("Signed in as {name}", { name: current.displayName })}
-        description={gt("Sign out of Campfire in this browser. You can sign in again with Google.")}
+        title={gt`Signed in as ${{ name: current.displayName }}`}
+        description={gt`Sign out of Campfire in this browser. You can sign in again with Google.`}
         control={
           <Button disabled={signingOut} onClick={() => void signOut()} size="sm" variant="outline">
-            {signingOut ? gt("Signing out...") : gt("Sign out")}
+            {signingOut ? gt`Signing out...` : gt`Sign out`}
           </Button>
         }
       />

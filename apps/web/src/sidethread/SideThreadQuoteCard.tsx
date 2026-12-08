@@ -27,11 +27,11 @@ export function SideThreadPendingQuote(props: {
     <div className="flex items-start gap-2 rounded-lg bg-muted px-2 py-1 text-xs text-muted-foreground">
       <QuoteIcon aria-hidden="true" className="mt-0.5 size-3 shrink-0" />
       <span className="line-clamp-2 min-w-0 flex-1 whitespace-pre-line">
-        {text || gt("Agent message")}
+        {text || gt`Agent message`}
       </span>
       <button
         type="button"
-        aria-label={gt("Remove quote")}
+        aria-label={gt`Remove quote`}
         className="mt-0.5 shrink-0 hover:text-foreground"
         onClick={props.onRemove}
       >
@@ -100,7 +100,7 @@ export function SideThreadQuoteCard(props: {
           className="px-2 pb-1 hover:text-foreground"
           onClick={() => setExpanded((current) => !current)}
         >
-          {expanded ? gt("Show less") : gt("Show more")}
+          {expanded ? gt`Show less` : gt`Show more`}
         </button>
       ) : null}
     </div>

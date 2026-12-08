@@ -1,3 +1,4 @@
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { assert, it } from "@effect/vitest";
 import {
   CommandId,
@@ -232,7 +233,7 @@ const layerFor = (script: Script) => {
   return ThreadManagementService.layer.pipe(
     Layer.provideMerge(
       Layer.mergeAll(
-        ProjectionStore.layer.pipe(Layer.provide(database)),
+        ProjectionStore.layer.pipe(Layer.provide(NodeCrypto.layerDigest), Layer.provide(database)),
         EffectOutbox.layer.pipe(Layer.provide(database)),
         ProviderReplayHarness.layerWithRegistry(
           { name: "review-loop" },
