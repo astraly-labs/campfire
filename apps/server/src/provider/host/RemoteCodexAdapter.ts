@@ -586,10 +586,6 @@ export const makeRemoteCodexAdapter = Effect.fn("makeRemoteCodexAdapter")(functi
           Queue.shutdownUnsafe(queue);
         }),
       );
-      if (input.lifetime === "ephemeral")
-        yield* Effect.addFinalizer(() =>
-          stopSession(input.providerSessionId).pipe(Effect.ignoreCause()),
-        );
       const description = yield* call(
         Protocol.Operations.openSession,
         input,

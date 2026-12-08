@@ -4250,7 +4250,6 @@ export default function ChatView(props: ChatViewProps) {
         key={routeThreadKey}
         thread={activeThread}
         projection={isServerThread ? serverProjection : null}
-        cwd={activeWorkspaceRoot ?? undefined}
       >
         {content}
       </ThreadCollaborationProvider>

@@ -20,7 +20,7 @@ Attach the 15-second demo. Let the product show the features; keep the main post
 
 1. Most multiplayer agent tools put agents back into chat. Campfire takes the opposite bet: bring your teammates into the agent workspace where the work already happens. Source: https://github.com/astraly-labs/campfire
 2. Campfire gives a small, trusted team one shared workspace for long-running agent threads across projects and machines. See every teammate's runs, who is watching, and the decisions beside the work.
-3. Take a Look brings the right teammate into the exact thread, where they can talk to the same agent. Campfire also adds a team discussion, inbox, presence, PR review chats, private briefings, and shared controls.
+3. Take a Look brings the right teammate into the exact thread, where they can talk to the same agent. Campfire also adds a team discussion, inbox, presence, PR review chats, and shared controls.
 4. The boundary is intentional: no RBAC, tenant isolation, or granular permissions. Everyone connected is trusted and can act on the team's work. Only invite people you would already trust with repository access.
 5. Campfire changes as little as possible so rebasing onto T3 Code stays straightforward. The runtime, provider integrations, remote architecture, and core clients remain upstream work.
 6. Huge thanks to the T3 Code team, especially @theo, @jullerino, and every upstream contributor. Campfire is an independent community fork, not an official or endorsed T3 Code release: https://github.com/astraly-labs/campfire

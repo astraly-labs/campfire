@@ -1,13 +1,6 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  type ComponentProps,
-  type ReactNode,
-} from "react";
-import { useNavigate, useSearch } from "@tanstack/react-router";
-import { MessageCircleIcon, LockKeyholeIcon } from "lucide-react";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
+import { T, useGT } from "gt-react";
+import { MessageCircleIcon } from "lucide-react";
 import type { MessageId, OrchestrationV2ThreadProjection } from "@t3tools/contracts";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
@@ -23,17 +16,7 @@ import { useSideThreadUiStore } from "../sidethread/sideThreadUiStore";
 import { AssistantSelectionToolbar } from "../components/chat/AssistantSelectionToolbar";
 import { PresenceAvatarStack } from "../presence/PresenceAvatarStack";
 import { useThreadPresence } from "../presence/presence";
-import { ThreadBriefingView } from "../components/context-assistant/ThreadBriefingView";
 import { Button } from "../components/ui/button";
-import {
-  Sheet,
-  SheetPopup,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-} from "../components/ui/sheet";
-import { buildThreadRouteParams } from "../threadRoutes";
-
 import {
   ThreadCollaborationContext,
   useThreadCollaboration,
@@ -43,14 +26,10 @@ import {
 export function ThreadCollaborationProvider(props: {
   readonly thread: EnvironmentThreadShell;
   readonly projection: Pick<OrchestrationV2ThreadProjection, "sideThreads" | "messages"> | null;
-  readonly cwd: string | undefined;
   readonly children: ReactNode;
 }) {
   const { thread, projection } = props;
-  const threadRef = useMemo(
-    () => scopeThreadRef(thread.environmentId, thread.id),
-    [thread.environmentId, thread.id],
-  );
+  const threadRef = scopeThreadRef(thread.environmentId, thread.id);
   const team = useGoogleTeam(thread.environmentId);
   const [discussionOpen, setDiscussionOpen] = useState(false);
   // Like the draft text, a pending quote outlives closing the drawer.
@@ -58,21 +37,10 @@ export function ThreadCollaborationProvider(props: {
   const requestedThreadKey = useSideThreadUiStore((state) => state.requestedThreadKey);
   const consumeRequest = useSideThreadUiStore((state) => state.consumeOpenRequest);
   const threadKey = scopedThreadKey(threadRef);
-  const navigate = useNavigate();
-  const briefingOpen = useSearch({ strict: false, select: (search) => search.view === "briefing" });
-  const setBriefingOpen = useCallback(
-    (open: boolean) => {
-      void navigate({
-        to: "/$environmentId/$threadId",
-        params: buildThreadRouteParams(threadRef),
-        search: open ? { view: "briefing" } : {},
-        replace: true,
-      });
-    },
-    [navigate, threadRef],
-  );
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Consumes a one-shot open request that the inbox or a notification left in the store.
   useEffect(() => {
     if (requestedThreadKey !== threadKey) return;
+    // oxlint-disable-next-line react/set-state-in-effect -- The request is consumed with the open it causes.
     setDiscussionOpen(true);
     consumeRequest(threadKey);
   }, [requestedThreadKey, threadKey, consumeRequest]);
@@ -89,24 +57,20 @@ export function ThreadCollaborationProvider(props: {
     team.current !== null &&
     latest.author.subject !== team.current.subject &&
     (readAt === undefined || latest.createdAt > readAt);
-  const context = useMemo<CollaborationContext>(
-    () => ({
-      threadRef,
-      team,
-      unread,
-      messageCount: sideThread?.messages.length ?? 0,
-      open: (messageId) => {
-        if (messageId) setDraftQuote({ messageId, excerpt: null });
-        setDiscussionOpen(true);
-      },
-      quote: (citation) => {
-        setDraftQuote(sideThreadDraftQuoteFromCitation(citation));
-        setDiscussionOpen(true);
-      },
-      openBriefing: () => setBriefingOpen(true),
-    }),
-    [threadRef, team, unread, sideThread?.messages.length, setBriefingOpen],
-  );
+  const context: CollaborationContext = {
+    threadRef,
+    team,
+    unread,
+    messageCount: sideThread?.messages.length ?? 0,
+    open: (messageId) => {
+      if (messageId) setDraftQuote({ messageId, excerpt: null });
+      setDiscussionOpen(true);
+    },
+    quote: (citation) => {
+      setDraftQuote(sideThreadDraftQuoteFromCitation(citation));
+      setDiscussionOpen(true);
+    },
+  };
   return (
     <ThreadCollaborationContext value={projection ? context : null}>
       {props.children}
@@ -123,27 +87,6 @@ export function ThreadCollaborationProvider(props: {
           onClose={() => setDiscussionOpen(false)}
         />
       ) : null}
-      <Sheet open={briefingOpen} onOpenChange={setBriefingOpen}>
-        <SheetPopup side="right" className="mt-(--workspace-topbar-height) sm:max-w-2xl">
-          <SheetHeader>
-            <SheetTitle>Private briefing</SheetTitle>
-            <SheetDescription>
-              Ask about this thread without posting to its shared conversation.
-            </SheetDescription>
-          </SheetHeader>
-          <div data-slot="sheet-panel" className="flex min-h-0 flex-1 flex-col px-6 pb-6">
-            {briefingOpen ? (
-              <ThreadBriefingView
-                environmentId={thread.environmentId}
-                sourceThreadId={thread.id}
-                threadRef={threadRef}
-                cwd={props.cwd}
-                hidden={false}
-              />
-            ) : null}
-          </div>
-        </SheetPopup>
-      </Sheet>
     </ThreadCollaborationContext>
   );
 }
@@ -153,6 +96,7 @@ export function ThreadCollaborationToolbar() {
   return context ? <CollaborationToolbar context={context} /> : null;
 }
 function CollaborationToolbar({ context }: { readonly context: CollaborationContext }) {
+  const gt = useGT();
   const viewers = useThreadPresence(context.threadRef.environmentId, context.threadRef.threadId);
   return (
     <div className="flex shrink-0 items-center gap-1">
@@ -160,7 +104,7 @@ function CollaborationToolbar({ context }: { readonly context: CollaborationCont
       <Button
         size="icon-sm"
         variant="ghost"
-        aria-label={context.unread ? "Open unread team discussion" : "Open team discussion"}
+        aria-label={context.unread ? gt("Open unread team discussion") : gt("Open team discussion")}
         onClick={() => context.open()}
       >
         <MessageCircleIcon className={context.unread ? "size-4 text-primary" : "size-4"} />
@@ -169,14 +113,6 @@ function CollaborationToolbar({ context }: { readonly context: CollaborationCont
             {context.messageCount > 99 ? "99+" : context.messageCount}
           </span>
         ) : null}
-      </Button>
-      <Button
-        size="icon-sm"
-        variant="ghost"
-        aria-label="Open private briefing"
-        onClick={context.openBriefing}
-      >
-        <LockKeyholeIcon className="size-4" />
       </Button>
     </div>
   );
@@ -188,7 +124,7 @@ export function TeamMessageActions({ messageId }: { readonly messageId: MessageI
     <div className="flex items-center gap-1 px-1">
       <Button size="xs" variant="ghost" onClick={() => context.open(messageId)}>
         <MessageCircleIcon className="size-3" />
-        Discuss
+        <T>Discuss</T>
       </Button>
       <TakeALookButton
         environmentId={context.threadRef.environmentId}

@@ -17,8 +17,6 @@ type WsRpcMethod = RpcGroup.Rpcs<typeof WsRpcGroup>["_tag"];
 
 // Trace queries and dashboards depend on these labels, including deviations from method prefixes.
 const RPC_AGGREGATES = {
-  [WS_METHODS.contextAssistantAsk]: "contextAssistant",
-  [WS_METHODS.contextAssistantClose]: "contextAssistant",
   [PRESENCE_WS_METHODS.heartbeat]: "presence",
   [PRESENCE_WS_METHODS.subscribe]: "presence",
   [ORCHESTRATION_V2_WS_METHODS.dispatchCommand]: "orchestrationV2",

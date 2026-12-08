@@ -221,7 +221,7 @@ private func drawPresenceAndReply(time: Double) {
 private func drawFeatureRail(time: Double) {
     let alpha = window(time, 11.35, 13.4, fade: 0.3)
     guard alpha > 0 else { return }
-    let items = ["SHARED THREADS", "REVIEW CHATS", "PRIVATE BRIEFINGS"]
+    let items = ["SHARED THREADS", "REVIEW CHATS", "TEAM DISCUSSIONS"]
     let widths: [CGFloat] = [205, 190, 220]
     var x: CGFloat = 470
     for (index, item) in items.enumerated() {

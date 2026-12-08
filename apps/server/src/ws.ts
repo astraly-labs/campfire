@@ -286,9 +286,6 @@ import * as VcsProjectConfig from "./vcs/VcsProjectConfig.ts";
 import * as PairingGrantStore from "./auth/PairingGrantStore.ts";
 import * as SessionStore from "./auth/SessionStore.ts";
 import * as Presence from "./presence/Presence.ts";
-import { makeContextAssistantManager } from "./contextAssistant.ts";
-import * as ProjectionStore from "./orchestration-v2/ProjectionStore.ts";
-import * as ProviderAdapterRegistry from "./orchestration-v2/ProviderAdapterRegistry.ts";
 import {
   authenticatedCollaborationUser,
   withAuthenticatedCollaboration,
@@ -1480,7 +1477,6 @@ export const layerWsRpc = (
   reportProfiles: ServerBrowser.ProfileReporter,
   settingsClient: { readonly secretReferences: boolean },
   presenceConnectionId: string,
-  contextAssistant: ReturnType<typeof makeContextAssistantManager>,
 ) =>
   Layer.effectContext(
     Effect.gen(function* () {
@@ -2052,10 +2048,6 @@ export const layerWsRpc = (
             focus,
           }),
         [PRESENCE_WS_METHODS.subscribe]: () => presence.snapshots,
-        [WS_METHODS.contextAssistantAsk]: (input) =>
-          Stream.unwrap(contextAssistant.ask(input, currentSessionId)),
-        [WS_METHODS.contextAssistantClose]: (input) =>
-          contextAssistant.close(input.sessionId, currentSessionId),
         [WS_METHODS.issuesList]: (input) => issues.list(input),
         [WS_METHODS.issuesDetail]: (input) => issues.detail(input),
         [WS_METHODS.issuesComments]: (input) => issues.comments(input),
@@ -3823,13 +3815,6 @@ export const WS_RPC_SERVER_OPTIONS = {
 
 export const layer = Layer.unwrap(
   Effect.gen(function* () {
-    const contextAssistant = makeContextAssistantManager({
-      random: yield* SecureRandom.SecureRandom,
-      projections: yield* ProjectionStore.ProjectionStoreV2,
-      projects: yield* ProjectStore.ProjectStoreV2,
-      adapters: yield* ProviderAdapterRegistry.ProviderAdapterRegistryV2,
-    });
-    yield* Effect.addFinalizer(() => contextAssistant.closeAll);
     const serverBrowser = yield* ServerBrowser.ServerBrowser;
     const serverSelfUpdate = yield* ServerSelfUpdate.ServerSelfUpdate;
     const npmRelease = yield* NpmRelease.NpmRelease;
@@ -3920,7 +3905,6 @@ export const layer = Layer.unwrap(
               reportProfiles,
               readSettingsClient(url.value),
               presenceConnectionId,
-              contextAssistant,
             ).pipe(
               Layer.provideMerge(RpcSerialization.layerJson),
               // Handler-context reporters see only request defects, not server-wide defects.

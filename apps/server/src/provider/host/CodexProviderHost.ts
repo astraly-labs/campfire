@@ -318,9 +318,7 @@ export async function startCodexProviderHostServer(options: CodexProviderHostSer
       if (command.operation === "listSessions")
         return response(
           Protocol.Sessions,
-          Array.from(state.sessions.values())
-            .filter((session) => session.input.lifetime !== "ephemeral")
-            .map((session) => sessionDescription(state, session)),
+          Array.from(state.sessions.values(), (session) => sessionDescription(state, session)),
         );
       if (command.operation === "openSession") {
         const input = Protocol.decode(Protocol.Operations.openSession.input, command.payload);
@@ -369,8 +367,6 @@ export async function startCodexProviderHostServer(options: CodexProviderHostSer
             try {
               runtime = await Effect.runPromise(hosted.openSession(input, effectiveRuntime, scope));
               if (state.failed) throw protocolError(state.failed);
-              if (input.lifetime === "ephemeral" && command.lease !== state.lease)
-                throw protocolError("The private Codex session owner detached during startup.");
             } catch (error) {
               await Effect.runPromise(Scope.close(scope, Exit.void));
               throw error;
@@ -687,9 +683,6 @@ export async function startCodexProviderHostServer(options: CodexProviderHostSer
           );
           state.socket = socket;
           state.lease += 1;
-          if (message.previousLease === undefined)
-            for (const [id, session] of state.sessions)
-              if (session.input.lifetime === "ephemeral") void stopSession(state, id);
           state.replay = false;
           subscription = { instanceId: message.instanceId, lease: state.lease };
           write(socket, {

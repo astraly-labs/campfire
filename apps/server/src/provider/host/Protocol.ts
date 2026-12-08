@@ -31,13 +31,12 @@ import {
 import * as Adapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as Schema from "effect/Schema";
 
-export const PROTOCOL_VERSION = 4;
+export const PROTOCOL_VERSION = 5;
 export const MAX_FRAME_BYTES = 16 * 1024 * 1024;
 export const MAX_BUFFER_BYTES = 64 * 1024 * 1024;
 export const MAX_COMMAND_RECEIPTS = 10_000;
 
 export const OpenSession = Schema.Struct({
-  lifetime: Schema.optionalKey(Schema.Literal("ephemeral")),
   threadId: ThreadId,
   providerSessionId: ProviderSessionId,
   modelSelection: ModelSelection,

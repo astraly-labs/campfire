@@ -1334,56 +1334,5 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, McpProviderSession
         expect(fixture.counts().closes).toBe(1);
       }),
     );
-    it.effect(
-      "closes private sessions on scope release and never advertises them for recovery",
-      () =>
-        Effect.gen(function* () {
-          const fixture = yield* makeFixture();
-          const ownerScope = yield* Scope.make();
-          yield* Effect.addFinalizer(() => Scope.close(ownerScope, Exit.void));
-          const client = yield* fixture.connect(ownerScope);
-          const privateScope = yield* Scope.make();
-          yield* client
-            .openSession({ ...openInput, lifetime: "ephemeral" })
-            .pipe(Effect.provideService(Scope.Scope, privateScope));
-          expect(yield* client.hostedSessions!).toEqual([]);
-          yield* Scope.close(privateScope, Exit.void);
-          expect(fixture.counts()).toEqual({ opens: 1, starts: 0, closes: 1 });
-        }),
-    );
-    it.effect("releases a private scope when its provider host has disappeared", () =>
-      Effect.gen(function* () {
-        const fixture = yield* makeFixture();
-        const ownerScope = yield* Scope.make();
-        yield* Effect.addFinalizer(() => Scope.close(ownerScope, Exit.void));
-        const client = yield* fixture.connect(ownerScope);
-        const privateScope = yield* Scope.make();
-        yield* client
-          .openSession({ ...openInput, lifetime: "ephemeral" })
-          .pipe(Effect.provideService(Scope.Scope, privateScope));
-        yield* fixture.closeHost;
-        const close = yield* Scope.close(privateScope, Exit.void).pipe(Effect.forkScoped);
-        yield* TestClock.adjust("2 seconds");
-        yield* Fiber.join(close);
-        expect(fixture.counts().closes).toBe(1);
-      }),
-    );
-    it.effect("stops private sessions left behind when a new backend replaces their owner", () =>
-      Effect.gen(function* () {
-        const fixture = yield* makeFixture();
-        const firstScope = yield* Scope.make();
-        yield* Effect.addFinalizer(() => Scope.close(firstScope, Exit.void));
-        const first = yield* fixture.connect(firstScope);
-        yield* first
-          .openSession({ ...openInput, lifetime: "ephemeral" })
-          .pipe(Effect.provideService(Scope.Scope, firstScope));
-        const nextScope = yield* Scope.make();
-        yield* Effect.addFinalizer(() => Scope.close(nextScope, Exit.void));
-        const next = yield* fixture.connect(nextScope);
-        yield* Queue.take(fixture.closed);
-        expect(yield* next.hostedSessions!).toEqual([]);
-        expect(fixture.counts().closes).toBe(1);
-      }),
-    );
   },
 );

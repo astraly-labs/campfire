@@ -213,9 +213,6 @@ it.effect("sends low-disk events only to config subscribers that opted in", () =
   }),
 );
 
-// These suites never call the context assistant RPCs.
-const unusedContextAssistant = {} as Parameters<typeof layerWsRpc>[6];
-
 const snapshotConfig = (fields: Partial<ServerConfig>) =>
   ({ availableEditors: [], settings: {}, ...fields }) as unknown as ServerConfig;
 
@@ -1190,7 +1187,6 @@ it.effect.each([
             () => Effect.void,
             { secretReferences: true },
             "ws-test-presence",
-            unusedContextAssistant,
           ).pipe(Layer.provide(configRpcServices)),
         ),
       );
@@ -1347,7 +1343,6 @@ it.effect("access changes made while the snapshot loads reach the client after i
           () => Effect.void,
           { secretReferences: true },
           "ws-test-presence",
-          unusedContextAssistant,
         ).pipe(
           Layer.merge(RpcAuthorization.layer([AuthAccessReadScope])),
           Layer.provide(
@@ -1565,7 +1560,6 @@ it.effect("on-demand clients get provider config without workspace snapshots", (
           () => Effect.void,
           { secretReferences: true },
           "ws-test-presence",
-          unusedContextAssistant,
         ).pipe(Layer.provide(configRpcServices)),
       ),
     );
@@ -1928,7 +1922,6 @@ it.effect("a missing thread worktree gets its project's skills in the cwd snapsh
           () => Effect.void,
           { secretReferences: true },
           "ws-test-presence",
-          unusedContextAssistant,
         ).pipe(Layer.provide(services)),
       ),
     );
@@ -2009,7 +2002,6 @@ it.effect("a git action that fails partway still refreshes the repository status
           () => Effect.void,
           { secretReferences: true },
           "ws-test-presence",
-          unusedContextAssistant,
         ).pipe(
           Layer.provide(services),
           Layer.merge(RpcAuthorization.layer([AuthSourceControlWriteScope])),
@@ -2091,7 +2083,6 @@ it.effect("a publish whose push fails still refreshes the new remote", () =>
           () => Effect.void,
           { secretReferences: true },
           "ws-test-presence",
-          unusedContextAssistant,
         ).pipe(
           Layer.provide(services),
           Layer.merge(RpcAuthorization.layer([AuthSourceControlWriteScope])),
@@ -2626,7 +2617,6 @@ it.effect("ACP session RPCs list a thread missing its history and repair it on i
           () => Effect.void,
           { secretReferences: true },
           "ws-test-presence",
-          unusedContextAssistant,
         ).pipe(
           Layer.provide(services),
           Layer.merge(

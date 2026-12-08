@@ -48,8 +48,8 @@ back to V1 requires the matching pre-upgrade backup.
 
 The provider host uses protocol 2 and retains V2 runtimes across backend restarts. The old
 V1 host protocol is incompatible. For the first deployment, let existing turns finish,
-then replace the backend and provider host together. Private briefing runtimes are ephemeral
-and are excluded from durable recovery. A Git sync does not perform this deployment.
+then replace the backend and provider host together. A Git sync does not perform this
+deployment.
 
 Host acknowledgements confirm local event ingestion, followed by at least 30 seconds of
 replay retention. They are not SQLite commit receipts; this does not guarantee lossless
