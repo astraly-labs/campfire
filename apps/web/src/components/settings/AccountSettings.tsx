@@ -1,3 +1,4 @@
+import { useGT } from "gt-react";
 import { useState } from "react";
 
 import { useGoogleTeam } from "../../collaboration/googleTeam";
@@ -9,6 +10,7 @@ import { SettingsRow, SettingsSection } from "./settingsLayout";
 
 /** Shown only for a Google sign-in, the one session a browser can end and start again. */
 export function AccountSettings() {
+  const gt = useGT();
   const team = useGoogleTeam(usePrimaryEnvironmentId());
   const [signingOut, setSigningOut] = useState(false);
   const current = team.current;
@@ -23,21 +25,21 @@ export function AccountSettings() {
       setSigningOut(false);
       toastManager.add({
         type: "error",
-        title: "Could not sign out",
-        description: error instanceof Error ? error.message : "An error occurred.",
+        title: gt("Could not sign out"),
+        description: error instanceof Error ? error.message : gt("An error occurred."),
       });
     }
   };
 
   return (
-    <SettingsSection id="account" title="Account">
+    <SettingsSection id="account" title={gt("Account")}>
       <SettingsRow
         id="sign-out"
-        title={`Signed in as ${current.displayName}`}
-        description="Sign out of Campfire in this browser. You can sign in again with Google."
+        title={gt("Signed in as {name}", { name: current.displayName })}
+        description={gt("Sign out of Campfire in this browser. You can sign in again with Google.")}
         control={
           <Button disabled={signingOut} onClick={() => void signOut()} size="sm" variant="outline">
-            {signingOut ? "Signing out..." : "Sign out"}
+            {signingOut ? gt("Signing out...") : gt("Sign out")}
           </Button>
         }
       />

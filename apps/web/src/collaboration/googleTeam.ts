@@ -1,5 +1,4 @@
 import type { AuthClientSession, EnvironmentId, SideThreadAuthor } from "@t3tools/contracts";
-import { useMemo } from "react";
 
 import { authEnvironment } from "../state/auth";
 import { useEnvironmentQuery } from "../state/query";
@@ -38,20 +37,9 @@ export function useGoogleTeam(environmentId: EnvironmentId | null) {
   const access = useEnvironmentQuery(
     environmentId === null ? null : authEnvironment.accessChanges({ environmentId, input: null }),
   );
-  const members = useMemo(() => {
-    const event = access.data;
-    return event?.type === "snapshot"
-      ? googleTeamMembersFromSessions(event.payload.clientSessions)
-      : [];
-  }, [access.data]);
+  const event = access.data;
+  const members =
+    event?.type === "snapshot" ? googleTeamMembersFromSessions(event.payload.clientSessions) : [];
   const current = members.find((member) => member.current) ?? null;
-  return useMemo(
-    () => ({
-      members,
-      current,
-      error: access.error,
-      isPending: access.isPending,
-    }),
-    [members, current, access.error, access.isPending],
-  );
+  return { members, current, error: access.error, isPending: access.isPending };
 }

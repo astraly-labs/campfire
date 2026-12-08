@@ -1,5 +1,6 @@
 import { lowDiskNotice } from "@t3tools/client-runtime/low-disk-notice";
 import type { ServerLowDiskVolume } from "@t3tools/contracts";
+import { useMessages } from "gt-react-native";
 import { View } from "react-native";
 
 import { AppText as Text } from "../../components/ui/AppText";
@@ -11,7 +12,7 @@ export function ComposerLowDiskNotice({
 }: {
   readonly volumes: ReadonlyArray<ServerLowDiskVolume> | undefined;
 }) {
-  const notice = lowDiskNotice(volumes);
+  const notice = lowDiskNotice(volumes, useMessages());
   if (!notice) return null;
   return (
     <View className="px-4 pb-3">

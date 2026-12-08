@@ -12,7 +12,8 @@ import {
 import { createModelSelection, solModelVersion } from "@t3tools/shared/model";
 import { useNavigate } from "@tanstack/react-router";
 import * as Schema from "effect/Schema";
-import { useId, useMemo, useState } from "react";
+import { T, Var, useGT } from "gt-react";
+import { useId, useState } from "react";
 
 import { useEnvironmentSettings } from "~/hooks/useSettings";
 import {
@@ -65,31 +66,23 @@ export function ReviewLoopDialog({
   readonly onClose: () => void;
 }) {
   const { environmentId } = threadRef;
+  const gt = useGT();
   const navigate = useNavigate();
   const thread = useThreadShell(threadRef);
   const providers = useEnvironmentProviders().get(environmentId) ?? EMPTY_PROVIDERS;
   const settings = useEnvironmentSettings(environmentId);
-  const allEntries = useMemo(
-    () => providerInstanceEntriesFor(providers, settings, null),
-    [providers, settings],
+  const allEntries = providerInstanceEntriesFor(providers, settings, null);
+  const instanceEntries = allEntries.filter(
+    (entry) => entry.enabled && entry.isAvailable && entry.status === "ready",
   );
-  const instanceEntries = useMemo(
-    () =>
-      allEntries.filter((entry) => entry.enabled && entry.isAvailable && entry.status === "ready"),
-    [allEntries],
-  );
-  const modelOptionsByInstance = useMemo(
-    () =>
-      new Map(
-        instanceEntries.map((entry) => [
-          entry.instanceId,
-          getAppModelOptionsForInstance(settings, entry),
-        ]),
-      ),
-    [instanceEntries, settings],
+  const modelOptionsByInstance = new Map(
+    instanceEntries.map((entry) => [
+      entry.instanceId,
+      getAppModelOptionsForInstance(settings, entry),
+    ]),
   );
   const sourceSelection = thread?.modelSelection ?? null;
-  const defaultReviewer = useMemo(() => {
+  const resolveDefaultReviewer = () => {
     if (sourceSelection === null) return null;
     const seed = defaultReviewLoopReviewer({
       source: sourceSelection,
@@ -112,7 +105,8 @@ export function ReviewLoopDialog({
     return model === null
       ? seed.selection
       : createModelSelection(seed.instanceId, model, seed.selection?.options);
-  }, [allEntries, instanceEntries, modelOptionsByInstance, providers, settings, sourceSelection]);
+  };
+  const defaultReviewer = resolveDefaultReviewer();
   const [picked, setPicked] = useState<ModelSelection | null>(null);
   const reviewer = picked ?? defaultReviewer;
   const reviewerEntry =
@@ -167,7 +161,7 @@ export function ReviewLoopDialog({
         const error = squashAtomCommandFailure(result);
         toastManager.add({
           type: "error",
-          title: "Could not start the review loop",
+          title: gt("Could not start the review loop"),
           description: error instanceof Error ? error.message : String(error),
         });
       }
@@ -176,9 +170,9 @@ export function ReviewLoopDialog({
     onClose();
     const toastId = toastManager.add({
       type: "success",
-      title: "Review loop started",
+      title: gt("Review loop started"),
       actionProps: {
-        children: "Open review thread",
+        children: gt("Open review thread"),
         onClick: () => {
           toastManager.close(toastId);
           openReviewThread();
@@ -196,20 +190,30 @@ export function ReviewLoopDialog({
     >
       <DialogPopup>
         <DialogHeader>
-          <DialogTitle>Review loop for #{pullRequest.number}</DialogTitle>
+          <DialogTitle>
+            <T>
+              Review loop for #<Var>{pullRequest.number}</Var>
+            </T>
+          </DialogTitle>
           <DialogDescription>
-            A second model reviews your local checkout of this pull request. This thread's agent
-            answers each review. Nothing is pushed until the reviewer approves. Then the agent
-            pushes once and notes the review in the pull request. You get a notification when the
-            loop ends or needs you.
+            <T>
+              A second model reviews your local checkout of this pull request. This thread's agent
+              answers each review. Nothing is pushed until the reviewer approves. Then the agent
+              pushes once and notes the review in the pull request. You get a notification when the
+              loop ends or needs you.
+            </T>
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>
           <div className="grid gap-4">
             <div className="grid gap-1.5">
-              <Label>Reviewer</Label>
+              <Label>
+                <T>Reviewer</T>
+              </Label>
               {reviewer === null ? (
-                <p className="text-sm text-muted-foreground">No provider is ready to review.</p>
+                <p className="text-sm text-muted-foreground">
+                  <T>No provider is ready to review.</T>
+                </p>
               ) : (
                 <div className="flex min-w-0 items-center gap-1.5">
                   <ProviderModelPicker
@@ -245,11 +249,15 @@ export function ReviewLoopDialog({
                 </div>
               )}
               {defaultReviewer !== null && solModelVersion(defaultReviewer.model) !== null ? (
-                <p className="text-xs text-muted-foreground">Defaults to the latest GPT Sol.</p>
+                <p className="text-xs text-muted-foreground">
+                  <T>Defaults to the latest GPT Sol.</T>
+                </p>
               ) : null}
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor={noteId}>Notes for the reviewer (optional)</Label>
+              <Label htmlFor={noteId}>
+                <T>Notes for the reviewer (optional)</T>
+              </Label>
               <Textarea
                 id={noteId}
                 value={note}
@@ -258,7 +266,7 @@ export function ReviewLoopDialog({
                 onChange={(event) => setNote(event.target.value)}
               />
               <p className="text-xs text-muted-foreground">
-                The reviewer gets your note word for word with the first review.
+                <T>The reviewer gets your note word for word with the first review.</T>
               </p>
             </div>
             <div className="grid gap-1.5">
@@ -268,24 +276,26 @@ export function ReviewLoopDialog({
                   disabled={starting}
                   onCheckedChange={(checked) => setAllowFive(checked === true)}
                 />
-                Allow up to 5 reviews
+                <T>Allow up to 5 reviews</T>
               </Label>
               <p className="text-xs text-muted-foreground">
-                A loop runs up to 3 reviews. It goes to 5 by itself while a security, permissions,
-                auth, data-loss, or concurrency finding stays open.
+                <T>
+                  A loop runs up to 3 reviews. It goes to 5 by itself while a security, permissions,
+                  auth, data-loss, or concurrency finding stays open.
+                </T>
               </p>
             </div>
           </div>
         </DialogPanel>
         <DialogFooter>
           <Button variant="outline" disabled={starting} onClick={onClose}>
-            Cancel
+            <T>Cancel</T>
           </Button>
           <Button
             disabled={starting || reviewer === null || !noteValid}
             onClick={() => void start()}
           >
-            {starting ? "Starting..." : "Start loop"}
+            {starting ? gt("Starting...") : gt("Start loop")}
           </Button>
         </DialogFooter>
       </DialogPopup>

@@ -1,7 +1,9 @@
 import type { EnvironmentId, ServerLowDiskVolume } from "@t3tools/contracts";
 import { lowDiskNotice } from "@t3tools/client-runtime/low-disk-notice";
+import { T } from "gt-react";
 import { HardDriveIcon } from "lucide-react";
 
+import type { MessageResolver } from "../../i18n/messages";
 import { Button } from "../ui/button";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import type { ComposerBannerStackItem } from "./ComposerBannerStack";
@@ -9,9 +11,10 @@ import type { ComposerBannerStackItem } from "./ComposerBannerStack";
 export function lowDiskBannerItem(
   environmentId: EnvironmentId,
   volumes: ReadonlyArray<ServerLowDiskVolume> | undefined,
+  resolve: MessageResolver,
   onOpenStorageSettings: () => void,
 ): ComposerBannerStackItem | null {
-  const notice = lowDiskNotice(volumes);
+  const notice = lowDiskNotice(volumes, resolve);
   if (!notice) return null;
   return {
     id: `low-disk:${environmentId}`,
@@ -35,7 +38,7 @@ export function lowDiskBannerItem(
     description: notice.description,
     actions: (
       <Button size="xs" variant="ghost" onClick={onOpenStorageSettings}>
-        Storage settings
+        <T>Storage settings</T>
       </Button>
     ),
   };

@@ -1,6 +1,7 @@
 import type { SideThreadQuotedExcerpt } from "@t3tools/contracts";
 import type { TimestampFormat } from "@t3tools/contracts/settings";
 import * as DateTime from "effect/DateTime";
+import { T, useGT, useMessages } from "gt-react";
 import { QuoteIcon, XIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -20,16 +21,17 @@ export function SideThreadPendingQuote(props: {
   readonly source: QuoteSource | undefined;
   readonly onRemove: () => void;
 }) {
+  const gt = useGT();
   const text = sideThreadQuoteText(props.quote.excerpt, props.source?.text);
   return (
     <div className="flex items-start gap-2 rounded-lg bg-muted px-2 py-1 text-xs text-muted-foreground">
       <QuoteIcon aria-hidden="true" className="mt-0.5 size-3 shrink-0" />
       <span className="line-clamp-2 min-w-0 flex-1 whitespace-pre-line">
-        {text || "Agent message"}
+        {text || gt("Agent message")}
       </span>
       <button
         type="button"
-        aria-label="Remove quote"
+        aria-label={gt("Remove quote")}
         className="mt-0.5 shrink-0 hover:text-foreground"
         onClick={props.onRemove}
       >
@@ -47,10 +49,13 @@ export function SideThreadQuoteCard(props: {
   readonly onReveal: () => void;
 }) {
   const { excerpt, source } = props;
+  const gt = useGT();
+  const m = useMessages();
   const textRef = useRef<HTMLSpanElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [clamped, setClamped] = useState(false);
   const expandable = excerpt !== undefined;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Measures the DOM element as it resizes.
   useEffect(() => {
     const element = textRef.current;
     if (!element || !expandable) return;
@@ -65,12 +70,15 @@ export function SideThreadQuoteCard(props: {
         onClick={props.onReveal}
       >
         <span className="block font-medium">
-          Agent thread
+          <T>Agent thread</T>
           {createdAt ? (
             <>
               {" · "}
               <time dateTime={createdAt}>
-                {sideThreadMessageTimestamp({ createdAt }, props.timestampFormat).label}
+                {
+                  sideThreadMessageTimestamp({ createdAt }, props.timestampFormat, undefined, m)
+                    .label
+                }
               </time>
             </>
           ) : null}
@@ -92,7 +100,7 @@ export function SideThreadQuoteCard(props: {
           className="px-2 pb-1 hover:text-foreground"
           onClick={() => setExpanded((current) => !current)}
         >
-          {expanded ? "Show less" : "Show more"}
+          {expanded ? gt("Show less") : gt("Show more")}
         </button>
       ) : null}
     </div>

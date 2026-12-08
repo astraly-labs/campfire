@@ -212,13 +212,9 @@ export function claudeRateLimitEventToUpdate(
 }
 
 /**
- * Percentages on the `get_usage` response are already 0–100. Also yields the
- * scoped-bucket names the response carried, for the event mapper to reuse.
- *
- * `subscriptionLogin` marks a first-party login without an API key. Its plan
- * limits apply even when `get_usage` cannot read them (a `claude setup-token`
- * lacks the profile scope), so that case stays open to the windows its turns
- * stream instead of being written off as an account without limits.
+ * `get_usage` percentages are already 0–100. `subscriptionLogin` marks a first-party login
+ * without an API key: its plan limits apply even when `get_usage` cannot read them (a `claude
+ * setup-token` lacks the profile scope), so it stays open to the windows its turns stream.
  */
 export function claudeUsageResponseToLimits(input: {
   readonly response: Pick<SDKControlGetUsageResponse, "rate_limits_available" | "rate_limits">;

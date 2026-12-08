@@ -1,5 +1,6 @@
 import type { LegendListRef } from "@legendapp/list/react";
 import type { MessageId, RunId } from "@t3tools/contracts";
+import { msg } from "gt-react";
 import { useEffect, useRef, type RefObject } from "react";
 import { create } from "zustand";
 
@@ -7,6 +8,7 @@ import {
   resolveAssistantCitationRange,
   type AssistantTextSelector,
 } from "~/lib/assistantTextSelection";
+import { m } from "~/i18n/messages";
 import { toastManager } from "../ui/toast";
 
 const REVEAL_HIGHLIGHT_MS = 2_000;
@@ -142,6 +144,7 @@ export function useTimelineMessageReveal(input: {
     pages: number;
   } | null>(null);
 
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Scrolls the Legend list, which lays out rows on its own schedule, to the pending reveal.
   useEffect(() => {
     if (pending === null || !enabled || !listReady || history?.loading) return;
     if (progressRef.current?.id !== pending.id) {
@@ -182,8 +185,8 @@ export function useTimelineMessageReveal(input: {
         settle(pending, false);
         toastManager.add({
           type: "warning",
-          title: "Could not find the quoted message",
-          description: "It may have been removed from this thread.",
+          title: m(msg("Could not find the quoted message")),
+          description: m(msg("It may have been removed from this thread.")),
         });
         return;
     }
@@ -228,6 +231,7 @@ export function useRevealedPassage(input: {
   readonly listRef: RefObject<LegendListRef | null>;
 }) {
   const { reveal, rootRef, rowKey, listRef } = input;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Keeps the CSS highlight and the scroll position on the revealed passage's DOM range.
   useEffect(() => {
     const passage = reveal?.passage;
     const source = rootRef.current?.querySelector<HTMLElement>("[data-assistant-citation-source]");

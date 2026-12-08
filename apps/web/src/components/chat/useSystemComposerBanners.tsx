@@ -297,6 +297,7 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
       ? lowDiskBannerItem(
           serverConfig.environment.environmentId,
           serverConfig.lowDiskVolumes,
+          messages,
           () => {
             void navigate({ to: "/settings/maintenance" });
           },

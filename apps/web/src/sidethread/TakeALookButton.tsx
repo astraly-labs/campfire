@@ -6,8 +6,9 @@ import {
   type ThreadId,
 } from "@t3tools/contracts";
 import { sideThreadIdForThread } from "@t3tools/shared/sideThread";
+import { T, useGT } from "gt-react";
 import { CheckIcon, EyeIcon } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 import type { GoogleTeamMember } from "../collaboration/googleTeam";
 import { Button } from "../components/ui/button";
@@ -31,10 +32,8 @@ export function TakeALookButton(props: {
   readonly onOpenSideThread: (messageId: MessageId) => void;
 }) {
   const { environmentId, threadId, messageId, team, currentSubject, onOpenSideThread } = props;
-  const candidates = useMemo(
-    () => team.filter((member) => member.subject !== currentSubject),
-    [currentSubject, team],
-  );
+  const gt = useGT();
+  const candidates = team.filter((member) => member.subject !== currentSubject);
   const [open, setOpen] = useState(false);
   const [selectedSubjects, setSelectedSubjects] = useState<ReadonlySet<string>>(new Set());
   const [sending, setSending] = useState(false);
@@ -77,8 +76,8 @@ export function TakeALookButton(props: {
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: "Could not send ping",
-          description: "The side thread did not accept the message. Please retry.",
+          title: gt("Could not send ping"),
+          description: gt("The side thread did not accept the message. Please retry."),
         }),
       );
       return;
@@ -87,8 +86,8 @@ export function TakeALookButton(props: {
       type: "success",
       title:
         targets.length === 1
-          ? `Pinged ${targets[0]!.displayName}`
-          : `Pinged ${targets.length} teammates`,
+          ? gt("Pinged {name}", { name: targets[0]!.displayName })
+          : gt("{count, plural, other {Pinged {count} teammates}}", { count: targets.length }),
     });
     reset();
     setOpen(false);
@@ -110,18 +109,24 @@ export function TakeALookButton(props: {
             size="xs"
             variant="ghost"
             disabled={currentSubject === null}
-            aria-label="Ping a teammate to take a look"
+            aria-label={gt("Ping a teammate to take a look")}
           />
         }
       >
         <EyeIcon className="size-3" />
-        <span>Take a Look</span>
+        <span>
+          <T>Take a Look</T>
+        </span>
       </PopoverTrigger>
       <PopoverPopup align="start" side="bottom" className="w-64">
         <div className="flex flex-col gap-1">
-          <p className="px-1 text-2xs font-medium text-muted-foreground">Take a look…</p>
+          <p className="px-1 text-2xs font-medium text-muted-foreground">
+            <T>Take a look…</T>
+          </p>
           {candidates.length === 0 ? (
-            <p className="px-1 py-2 text-xs text-muted-foreground/70">No Google teammates yet.</p>
+            <p className="px-1 py-2 text-xs text-muted-foreground/70">
+              <T>No Google teammates yet.</T>
+            </p>
           ) : (
             <ul
               role="listbox"
@@ -159,8 +164,11 @@ export function TakeALookButton(props: {
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className="truncate font-medium">{user.displayName}</span>
                         <span className="truncate text-3xs text-muted-foreground/70">
-                          @{mentionHandleForGoogleUser(user)}
-                          {user.connected ? " · online" : ""}
+                          {user.connected
+                            ? gt("{handle} · online", {
+                                handle: `@${mentionHandleForGoogleUser(user)}`,
+                              })
+                            : `@${mentionHandleForGoogleUser(user)}`}
                         </span>
                       </span>
                     </button>
@@ -177,7 +185,7 @@ export function TakeALookButton(props: {
                 disabled={sending || targets.length === 0}
                 onClick={() => void send()}
               >
-                {targets.length > 0 ? `Send (${targets.length})` : "Send"}
+                {targets.length > 0 ? gt("Send ({count})", { count: targets.length }) : gt("Send")}
               </Button>
             </div>
           ) : null}

@@ -1,5 +1,6 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { T, useGT } from "gt-react";
 import { AtSignIcon, BellIcon, CheckCheckIcon, InboxIcon, MessageCircleIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -19,6 +20,7 @@ import {
 } from "../notifications/teamInboxNotifications";
 
 function TeamInboxRouteView() {
+  const gt = useGT();
   const navigate = useNavigate();
   const items = useTeamInboxItems();
   const requestOpen = useSideThreadUiStore((state) => state.requestOpen);
@@ -65,8 +67,12 @@ function TeamInboxRouteView() {
         <header className="flex items-center gap-2 border-b px-3 py-2 sm:px-5 sm:py-3">
           <SidebarTrigger className="size-7 shrink-0 md:hidden" />
           <InboxIcon className="size-4 text-muted-foreground" />
-          <span className="text-sm font-medium">Inbox</span>
-          <span className="text-xs text-muted-foreground">{unreadItems.length} unread</span>
+          <span className="text-sm font-medium">
+            <T>Inbox</T>
+          </span>
+          <span className="text-xs text-muted-foreground">
+            {gt("{count} unread", { count: unreadItems.length })}
+          </span>
           {notificationPermission === "default" ? (
             <Button
               size="xs"
@@ -77,7 +83,7 @@ function TeamInboxRouteView() {
               }
             >
               <BellIcon className="size-3.5" />
-              Enable notifications
+              <T>Enable notifications</T>
             </Button>
           ) : null}
           <Button
@@ -88,16 +94,18 @@ function TeamInboxRouteView() {
             onClick={() => void markAllRead()}
           >
             <CheckCheckIcon className="size-3.5" />
-            Mark all read
+            <T>Mark all read</T>
           </Button>
         </header>
 
         {items.length === 0 ? (
           <Empty className="flex-1">
             <EmptyHeader>
-              <EmptyTitle>No team messages yet</EmptyTitle>
+              <EmptyTitle>
+                <T>No team messages yet</T>
+              </EmptyTitle>
               <EmptyDescription>
-                Mentions and activity from discussions you participate in will appear here.
+                <T>Mentions and activity from discussions you participate in will appear here.</T>
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
@@ -117,7 +125,8 @@ function TeamInboxRouteView() {
                       <span className="truncate text-sm font-medium">{item.thread.title}</span>
                       {item.isMention ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-3xs font-medium text-primary">
-                          <AtSignIcon className="size-3" /> mention
+                          <AtSignIcon className="size-3" />{" "}
+                          {gt("mention", { $context: "badge on a message that mentions me" })}
                         </span>
                       ) : (
                         <MessageCircleIcon className="size-3.5 text-muted-foreground" />
@@ -134,7 +143,9 @@ function TeamInboxRouteView() {
                     </div>
                     <p className="mt-1 line-clamp-2 whitespace-pre-wrap text-sm text-muted-foreground">
                       {item.preview.text ||
-                        (item.preview.hasAttachments ? "Attachment" : "Message")}
+                        (item.preview.hasAttachments
+                          ? gt("Attachment")
+                          : gt("Message", { $context: "noun, a message without text" }))}
                     </p>
                   </div>
                 </button>

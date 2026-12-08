@@ -410,7 +410,7 @@ function LinkRowImpl({
             {reviewLoop.chip !== null ? (
               <MenuItem onClick={reviewLoop.openOtherThread}>
                 <ArrowUpRightIcon className="size-3.5" />
-                {reviewLoopOtherThreadLabel(reviewLoop.chip)}
+                {reviewLoopOtherThreadLabel(reviewLoop.chip, resolve)}
               </MenuItem>
             ) : null}
             {reviewLoop.canStop ? (

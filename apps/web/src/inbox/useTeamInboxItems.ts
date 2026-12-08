@@ -1,5 +1,3 @@
-import { useMemo } from "react";
-
 import { useGoogleTeam } from "../collaboration/googleTeam";
 import { useThreadShells } from "../state/entities";
 import { usePrimaryEnvironmentId } from "../state/environments";
@@ -10,8 +8,5 @@ export function useTeamInboxItems() {
   const team = useGoogleTeam(environmentId);
   const threads = useThreadShells();
   const currentSubject = team.current?.subject ?? null;
-  return useMemo(
-    () => deriveTeamInboxItems({ threads, environmentId, currentSubject }),
-    [threads, environmentId, currentSubject],
-  );
+  return deriveTeamInboxItems({ threads, environmentId, currentSubject });
 }

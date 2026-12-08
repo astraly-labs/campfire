@@ -1,11 +1,9 @@
 import type { CollaborationUser } from "@t3tools/contracts";
 
 /**
- * The text a provider receives for one turn or steer: the user's text with a
- * block naming its signed-in sender and that sender's memory in front. Threads
- * are shared, so this is built per message. Messages without a signed-in
- * author (CLI, pairing, agents) and slash commands pass through unchanged,
- * since providers only expand a command at the very start of the prompt.
+ * Threads are shared, so the sender's block is built per message. Messages without a signed-in
+ * author (CLI, pairing, agents) and slash commands pass through unchanged, since providers only
+ * expand a command at the very start of the prompt.
  */
 export function withTurnAuthorContext(input: {
   readonly author: CollaborationUser | null | undefined;

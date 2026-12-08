@@ -500,234 +500,219 @@ it.live("the brief goes to the reviewer, and an approval at review 1 frees both 
   ),
 );
 
-it.live(
-  "a loop approved at review 2 posts each step once and then frees both threads",
-  () =>
-    runWith(
-      {
-        reviews: [
-          changes("S1 [should] src/login.ts:12 skips the token check. Fix: check it."),
-          { text: "VERDICT: APPROVE\nS1 resolved" },
-        ],
-        fixes: [
-          { text: "fixed: S1 src/login.ts:12 checks the token.\nChanged: commit 9e0d1f7." },
-          { text: "Pushed once and reported." },
-        ],
-      },
-      Effect.gen(function* () {
-        const orchestrator = yield* Orchestrator.OrchestratorV2;
-        const reactor = yield* PullRequestReviewLoopService.make;
-        const sourceId = ThreadId.make("thread:loop:approved");
-        const loop = yield* startLoop(sourceId);
-        yield* passBrief(reactor, sourceId, loop);
-        assert.deepEqual(
-          (yield* orchestrator.getThreadShell(sourceId))?.pendingBackgroundTasks?.map(
-            (task) => task.description,
-          ),
-          ["Waiting for review 1 of 3 on pull request #42"],
-        );
+it.live("a loop approved at review 2 posts each step once and then frees both threads", () =>
+  runWith(
+    {
+      reviews: [
+        changes("S1 [should] src/login.ts:12 skips the token check. Fix: check it."),
+        { text: "VERDICT: APPROVE\nS1 resolved" },
+      ],
+      fixes: [
+        { text: "fixed: S1 src/login.ts:12 checks the token.\nChanged: commit 9e0d1f7." },
+        { text: "Pushed once and reported." },
+      ],
+    },
+    Effect.gen(function* () {
+      const orchestrator = yield* Orchestrator.OrchestratorV2;
+      const reactor = yield* PullRequestReviewLoopService.make;
+      const sourceId = ThreadId.make("thread:loop:approved");
+      const loop = yield* startLoop(sourceId);
+      yield* passBrief(reactor, sourceId, loop);
+      assert.deepEqual(
+        (yield* orchestrator.getThreadShell(sourceId))?.pendingBackgroundTasks?.map(
+          (task) => task.description,
+        ),
+        ["Waiting for review 1 of 3 on pull request #42"],
+      );
 
-        yield* awaitTurn(loop.reviewThreadId, loop, reviewing(1));
-        yield* stepRepeatedly(reactor, loop.reviewThreadId);
-        assert.deepEqual(yield* phaseOf(sourceId), fixing(1, [should("S1")]));
-        const delivered = yield* loopMessages(sourceId);
-        assert.deepEqual(firstLines(delivered), [
-          BRIEF_REQUEST,
-          "**Review 1 of 3** from Cursor · composer-1 on #42: changes. Open: S1 should.",
-        ]);
-        assert.include(delivered[1], "Commit locally. Do not push.");
+      yield* awaitTurn(loop.reviewThreadId, loop, reviewing(1));
+      yield* stepRepeatedly(reactor, loop.reviewThreadId);
+      assert.deepEqual(yield* phaseOf(sourceId), fixing(1, [should("S1")]));
+      const delivered = yield* loopMessages(sourceId);
+      assert.deepEqual(firstLines(delivered), [
+        BRIEF_REQUEST,
+        "**Review 1 of 3** from Cursor · composer-1 on #42: changes. Open: S1 should.",
+      ]);
+      assert.include(delivered[1], "Commit locally. Do not push.");
 
-        yield* awaitTurn(sourceId, loop, fixing(1));
-        yield* stepRepeatedly(reactor, sourceId);
-        assert.deepEqual(yield* phaseOf(sourceId), reviewing(2));
-        const requests = yield* loopMessages(loop.reviewThreadId);
-        assert.lengthOf(requests, 2);
-        assert.include(requests[1], "> fixed: S1 src/login.ts:12 checks the token.");
-        assert.include(
-          requests[1],
-          "Open from your last review: S1 [should]. Number new findings from S2.",
-        );
+      yield* awaitTurn(sourceId, loop, fixing(1));
+      yield* stepRepeatedly(reactor, sourceId);
+      assert.deepEqual(yield* phaseOf(sourceId), reviewing(2));
+      const requests = yield* loopMessages(loop.reviewThreadId);
+      assert.lengthOf(requests, 2);
+      assert.include(requests[1], "> fixed: S1 src/login.ts:12 checks the token.");
+      assert.include(
+        requests[1],
+        "Open from your last review: S1 [should]. Number new findings from S2.",
+      );
 
-        yield* awaitTurn(loop.reviewThreadId, loop, reviewing(2));
-        yield* stepRepeatedly(reactor, loop.reviewThreadId);
-        const phase = yield* phaseOf(sourceId);
-        assert.deepInclude(phase, { status: "ended", reason: "approved", reviews: 2, budget: 3 });
-        const told = yield* loopMessages(sourceId);
-        assert.lengthOf(told, 3);
-        assert.isTrue(told[2]!.startsWith("**Review loop approved.** Review 2 of 3"));
-        assert.isUndefined(reviewerMarker((yield* linkOf(loop.reviewThreadId))!));
+      yield* awaitTurn(loop.reviewThreadId, loop, reviewing(2));
+      yield* stepRepeatedly(reactor, loop.reviewThreadId);
+      const phase = yield* phaseOf(sourceId);
+      assert.deepInclude(phase, { status: "ended", reason: "approved", reviews: 2, budget: 3 });
+      const told = yield* loopMessages(sourceId);
+      assert.lengthOf(told, 3);
+      assert.isTrue(told[2]!.startsWith("**Review loop approved.** Review 2 of 3"));
+      assert.isUndefined(reviewerMarker((yield* linkOf(loop.reviewThreadId))!));
 
-        yield* awaitTurn(sourceId, loop, phase!);
-        yield* stepRepeatedly(reactor, sourceId);
-        assert.lengthOf(yield* loopMessages(sourceId), 3);
-        assert.lengthOf(yield* loopMessages(loop.reviewThreadId), 2);
-        const shell = yield* orchestrator.getThreadShell(sourceId);
-        assert.equal(shell?.status, "completed");
-        assert.deepEqual(shell?.pendingBackgroundTasks ?? [], []);
-      }),
-    ),
-  { timeout: 60_000 },
+      yield* awaitTurn(sourceId, loop, phase!);
+      yield* stepRepeatedly(reactor, sourceId);
+      assert.lengthOf(yield* loopMessages(sourceId), 3);
+      assert.lengthOf(yield* loopMessages(loop.reviewThreadId), 2);
+      const shell = yield* orchestrator.getThreadShell(sourceId);
+      assert.equal(shell?.status, "completed");
+      assert.deepEqual(shell?.pendingBackgroundTasks ?? [], []);
+    }),
+  ),
 );
 
-it.live(
-  "the event tail drives a loop to its budget: three reviews, two fixes, then the user",
-  () =>
-    runWith(
-      {
-        reviews: [
-          changes("S1 [should] src/login.ts:12 skips the token check."),
-          { text: "Two things look off, but I am not sure." },
-          changes("S3 [should] src/login.ts:30 drops the retry."),
-        ],
-        fixes: [{ text: "Fixed one." }, { text: "Fixed two." }, { text: "S3 stays open." }],
-      },
-      Effect.gen(function* () {
-        const reactor = yield* replayingReactor;
-        const sourceId = ThreadId.make("thread:loop:budget");
-        const loop = yield* startLoop(sourceId);
+it.live("the event tail drives a loop to its budget: three reviews, two fixes, then the user", () =>
+  runWith(
+    {
+      reviews: [
+        changes("S1 [should] src/login.ts:12 skips the token check."),
+        { text: "Two things look off, but I am not sure." },
+        changes("S3 [should] src/login.ts:30 drops the retry."),
+      ],
+      fixes: [{ text: "Fixed one." }, { text: "Fixed two." }, { text: "S3 stays open." }],
+    },
+    Effect.gen(function* () {
+      const reactor = yield* replayingReactor;
+      const sourceId = ThreadId.make("thread:loop:budget");
+      const loop = yield* startLoop(sourceId);
 
-        assert.deepEqual(yield* recordedPhases(sourceId), [
-          "scoping/3",
-          "reviewing 1/3",
-          "fixing 1/3",
-          "reviewing 2/3",
-          "fixing 2/3",
-          "reviewing 3/3",
-          "ended budget_ended after 3 of 3",
-        ]);
-        const phase = yield* phaseOf(sourceId);
-        yield* awaitTurn(sourceId, loop, phase!);
-        yield* reactor.sweep;
+      assert.deepEqual(yield* recordedPhases(sourceId), [
+        "scoping/3",
+        "reviewing 1/3",
+        "fixing 1/3",
+        "reviewing 2/3",
+        "fixing 2/3",
+        "reviewing 3/3",
+        "ended budget_ended after 3 of 3",
+      ]);
+      const phase = yield* phaseOf(sourceId);
+      yield* awaitTurn(sourceId, loop, phase!);
+      yield* reactor.sweep;
 
-        assert.deepEqual(
-          firstLines(yield* loopMessages(loop.reviewThreadId)),
-          [1, 2, 3].map(
-            (round) =>
-              `T3 Code review loop: review ${round} of 3 for pull request #42 (https://github.com/pingdotgg/t3code/pull/42).`,
-          ),
-        );
-        assert.deepEqual(firstLines(yield* loopMessages(sourceId)), [
-          BRIEF_REQUEST,
-          "**Review 1 of 3** from Cursor · composer-1 on #42: changes. Open: S1 should.",
-          "**Review 2 of 3** from Cursor · composer-1 on #42: changes. The reviewer gave no verdict line, so T3 Code treats this review as changes. The reviewer did not tag its findings with ids.",
-          "**Review loop needs you.** Review 3 of 3 from Cursor · composer-1 on #42 still has open findings: S3 should. The loop is out of reviews. Budget end is not approval.",
-        ]);
-        assert.isUndefined(reviewerMarker((yield* linkOf(loop.reviewThreadId))!));
-      }),
-    ),
-  { timeout: 60_000 },
+      assert.deepEqual(
+        firstLines(yield* loopMessages(loop.reviewThreadId)),
+        [1, 2, 3].map(
+          (round) =>
+            `T3 Code review loop: review ${round} of 3 for pull request #42 (https://github.com/pingdotgg/t3code/pull/42).`,
+        ),
+      );
+      assert.deepEqual(firstLines(yield* loopMessages(sourceId)), [
+        BRIEF_REQUEST,
+        "**Review 1 of 3** from Cursor · composer-1 on #42: changes. Open: S1 should.",
+        "**Review 2 of 3** from Cursor · composer-1 on #42: changes. The reviewer gave no verdict line, so T3 Code treats this review as changes. The reviewer did not tag its findings with ids.",
+        "**Review loop needs you.** Review 3 of 3 from Cursor · composer-1 on #42 still has open findings: S3 should. The loop is out of reviews. Budget end is not approval.",
+      ]);
+      assert.isUndefined(reviewerMarker((yield* linkOf(loop.reviewThreadId))!));
+    }),
+  ),
 );
 
-it.live(
-  "a concurrency blocker at review 3 extends the loop, and review 4 of 5 approves",
-  () =>
-    runWith(
-      {
-        reviews: [
-          changes("S1 [should] src/session.ts:12 drops the token."),
-          changes("S2 [should] src/session.ts:20 skips the retry."),
-          changes(
-            "S7 [blocker] [concurrency] src/session.ts:31 two tabs refresh at once. Fix: compare the token version.",
-          ),
-          { text: "VERDICT: APPROVE\nS7 resolved" },
-        ],
-        fixes: [
-          { text: "fixed: S1" },
-          { text: "fixed: S2" },
-          { text: "fixed: S7 the write compares the token version." },
-          { text: "Pushed once and reported." },
-        ],
-      },
-      Effect.gen(function* () {
-        const reactor = yield* replayingReactor;
-        const sourceId = ThreadId.make("thread:loop:extension");
-        const loop = yield* startLoop(sourceId);
+it.live("a concurrency blocker at review 3 extends the loop, and review 4 of 5 approves", () =>
+  runWith(
+    {
+      reviews: [
+        changes("S1 [should] src/session.ts:12 drops the token."),
+        changes("S2 [should] src/session.ts:20 skips the retry."),
+        changes(
+          "S7 [blocker] [concurrency] src/session.ts:31 two tabs refresh at once. Fix: compare the token version.",
+        ),
+        { text: "VERDICT: APPROVE\nS7 resolved" },
+      ],
+      fixes: [
+        { text: "fixed: S1" },
+        { text: "fixed: S2" },
+        { text: "fixed: S7 the write compares the token version." },
+        { text: "Pushed once and reported." },
+      ],
+    },
+    Effect.gen(function* () {
+      const reactor = yield* replayingReactor;
+      const sourceId = ThreadId.make("thread:loop:extension");
+      const loop = yield* startLoop(sourceId);
 
-        assert.deepEqual(yield* recordedPhases(sourceId), [
-          "scoping/3",
-          "reviewing 1/3",
-          "fixing 1/3",
-          "reviewing 2/3",
-          "fixing 2/3",
-          "reviewing 3/3",
-          "fixing 3/5",
-          "reviewing 4/5",
-          "ended approved after 4 of 5",
-        ]);
-        const phase = yield* phaseOf(sourceId);
-        yield* awaitTurn(sourceId, loop, phase!);
-        yield* reactor.sweep;
+      assert.deepEqual(yield* recordedPhases(sourceId), [
+        "scoping/3",
+        "reviewing 1/3",
+        "fixing 1/3",
+        "reviewing 2/3",
+        "fixing 2/3",
+        "reviewing 3/3",
+        "fixing 3/5",
+        "reviewing 4/5",
+        "ended approved after 4 of 5",
+      ]);
+      const phase = yield* phaseOf(sourceId);
+      yield* awaitTurn(sourceId, loop, phase!);
+      yield* reactor.sweep;
 
-        assert.deepEqual(
-          firstLines(yield* loopMessages(loop.reviewThreadId)).map((line) =>
-            line?.replace(
-              " for pull request #42 (https://github.com/pingdotgg/t3code/pull/42).",
-              "",
-            ),
-          ),
-          [
-            "T3 Code review loop: review 1 of 3",
-            "T3 Code review loop: review 2 of 3",
-            "T3 Code review loop: review 3 of 3",
-            "T3 Code review loop: review 4 of 5",
-          ],
-        );
-        const told = yield* loopMessages(sourceId);
-        assert.include(
-          firstLines(told),
-          "**Review 3 of 5** from Cursor · composer-1 on #42: changes. Open: S7 blocker (concurrency). The loop now allows up to 5 reviews, because S7 is a concurrency finding.",
-        );
-        assert.include(
-          told.at(-1),
-          "`Reviewed with sol-loop: 4 rounds with Composer 1. Verdict: approved`",
-        );
-      }),
-    ),
-  { timeout: 60_000 },
+      assert.deepEqual(
+        firstLines(yield* loopMessages(loop.reviewThreadId)).map((line) =>
+          line?.replace(" for pull request #42 (https://github.com/pingdotgg/t3code/pull/42).", ""),
+        ),
+        [
+          "T3 Code review loop: review 1 of 3",
+          "T3 Code review loop: review 2 of 3",
+          "T3 Code review loop: review 3 of 3",
+          "T3 Code review loop: review 4 of 5",
+        ],
+      );
+      const told = yield* loopMessages(sourceId);
+      assert.include(
+        firstLines(told),
+        "**Review 3 of 5** from Cursor · composer-1 on #42: changes. Open: S7 blocker (concurrency). The loop now allows up to 5 reviews, because S7 is a concurrency finding.",
+      );
+      assert.include(
+        told.at(-1),
+        "`Reviewed with sol-loop: 4 rounds with Composer 1. Verdict: approved`",
+      );
+    }),
+  ),
 );
 
-it.live(
-  "a dispute in fix 2 ends the loop as stuck before review 3",
-  () =>
-    runWith(
-      {
-        reviews: [
-          changes("S2 [should] src/cache.ts:8 the cache is shared across requests."),
-          changes("S2 [should] still open: src/server.ts:44 reuses the instance."),
-        ],
-        fixes: [
-          { text: "disagree: S2 the cache is created per request in src/cache.ts:8." },
-          { text: "disagree: S2 src/server.ts:44 builds a new one per request.\nLOOP: STUCK S2" },
-          { text: "Both sides of S2 are above. Not pushed." },
-        ],
-      },
-      Effect.gen(function* () {
-        const reactor = yield* replayingReactor;
-        const sourceId = ThreadId.make("thread:loop:stuck");
-        const loop = yield* startLoop(sourceId);
+it.live("a dispute in fix 2 ends the loop as stuck before review 3", () =>
+  runWith(
+    {
+      reviews: [
+        changes("S2 [should] src/cache.ts:8 the cache is shared across requests."),
+        changes("S2 [should] still open: src/server.ts:44 reuses the instance."),
+      ],
+      fixes: [
+        { text: "disagree: S2 the cache is created per request in src/cache.ts:8." },
+        { text: "disagree: S2 src/server.ts:44 builds a new one per request.\nLOOP: STUCK S2" },
+        { text: "Both sides of S2 are above. Not pushed." },
+      ],
+    },
+    Effect.gen(function* () {
+      const reactor = yield* replayingReactor;
+      const sourceId = ThreadId.make("thread:loop:stuck");
+      const loop = yield* startLoop(sourceId);
 
-        assert.deepEqual(yield* recordedPhases(sourceId), [
-          "scoping/3",
-          "reviewing 1/3",
-          "fixing 1/3",
-          "reviewing 2/3",
-          "fixing 2/3",
-          "ended stuck after 2 of 3",
-        ]);
-        const phase = yield* phaseOf(sourceId);
-        assert.deepInclude(phase, { detail: "S2" });
-        yield* awaitTurn(sourceId, loop, phase!);
-        yield* reactor.sweep;
+      assert.deepEqual(yield* recordedPhases(sourceId), [
+        "scoping/3",
+        "reviewing 1/3",
+        "fixing 1/3",
+        "reviewing 2/3",
+        "fixing 2/3",
+        "ended stuck after 2 of 3",
+      ]);
+      const phase = yield* phaseOf(sourceId);
+      assert.deepInclude(phase, { detail: "S2" });
+      yield* awaitTurn(sourceId, loop, phase!);
+      yield* reactor.sweep;
 
-        assert.lengthOf(yield* loopMessages(loop.reviewThreadId), 2);
-        assert.strictEqual(
-          firstLines(yield* loopMessages(sourceId)).at(-1),
-          "**Review loop needs you.** You still dispute S2 after two replies, and the reviewer keeps it open.",
-        );
-        assert.isUndefined(reviewerMarker((yield* linkOf(loop.reviewThreadId))!));
-      }),
-    ),
-  { timeout: 60_000 },
+      assert.lengthOf(yield* loopMessages(loop.reviewThreadId), 2);
+      assert.strictEqual(
+        firstLines(yield* loopMessages(sourceId)).at(-1),
+        "**Review loop needs you.** You still dispute S2 after two replies, and the reviewer keeps it open.",
+      );
+      assert.isUndefined(reviewerMarker((yield* linkOf(loop.reviewThreadId))!));
+    }),
+  ),
 );
 
 it.live(

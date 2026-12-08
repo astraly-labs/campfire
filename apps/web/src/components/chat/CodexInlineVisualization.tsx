@@ -1,6 +1,7 @@
 import type { ScopedThreadRef } from "@t3tools/contracts";
+import { T } from "gt-react";
 import { LoaderCircle } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { useAssetUrlRefresh, useAssetUrlState } from "~/assets/assetUrls";
 
@@ -33,25 +34,21 @@ export function splitCodexInlineVisualizations(
 
 const RETRY_DELAYS_MS = [500, 1_000, 2_000, 4_000, 8_000] as const;
 
+/** Key it on its thread and file, so a new one starts with a full set of retries. */
 export function CodexInlineVisualization(props: {
   readonly threadRef: ScopedThreadRef;
   readonly fileName: string;
 }) {
-  const resource = useMemo(
-    () => ({
-      _tag: "codex-visualization" as const,
-      threadId: props.threadRef.threadId,
-      fileName: props.fileName,
-    }),
-    [props.threadRef.threadId, props.fileName],
-  );
+  const resource = {
+    _tag: "codex-visualization" as const,
+    threadId: props.threadRef.threadId,
+    fileName: props.fileName,
+  };
   const assetUrl = useAssetUrlState(props.threadRef.environmentId, resource);
   const refresh = useAssetUrlRefresh(props.threadRef.environmentId, resource);
   const [retryAttempt, setRetryAttempt] = useState(0);
-  useEffect(() => setRetryAttempt(0), [props.threadRef.environmentId, resource]);
-  useEffect(() => {
-    if (assetUrl._tag === "Success") setRetryAttempt(0);
-  }, [assetUrl._tag]);
+  if (assetUrl._tag === "Success" && retryAttempt !== 0) setRetryAttempt(0);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Holds the retry timer until the next attempt or unmount.
   useEffect(() => {
     // A streamed directive can precede the generated file becoming visible on disk.
     if (assetUrl._tag !== "Failure") return;
@@ -68,7 +65,7 @@ export function CodexInlineVisualization(props: {
     <div className="my-3 flex h-[28rem] max-h-[70vh] min-h-80 w-full overflow-hidden rounded-lg border border-border bg-background">
       {assetUrl._tag === "Failure" ? (
         <div className="m-auto px-6 text-center text-xs text-destructive">
-          This visualization is unavailable.
+          <T>This visualization is unavailable.</T>
         </div>
       ) : assetUrl._tag === "Success" ? (
         <iframe

@@ -48,6 +48,7 @@ export function useTeamInboxNotifications() {
   const items = useTeamInboxItems();
   const previousKeysRef = useRef<Set<string> | null>(null);
 
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Shows OS notifications for messages that arrive while the app is in the background.
   useEffect(() => {
     const nextKeys = new Set(items.map(messageKey));
     const previousKeys = previousKeysRef.current;

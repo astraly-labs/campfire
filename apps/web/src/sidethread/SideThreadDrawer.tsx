@@ -13,6 +13,7 @@ import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environ
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { sideThreadIdForThread } from "@t3tools/shared/sideThread";
 import { useNavigate } from "@tanstack/react-router";
+import { T, Var, useGT, useMessages } from "gt-react";
 import {
   CheckIcon,
   CornerUpLeftIcon,
@@ -24,7 +25,7 @@ import {
   SmilePlusIcon,
   XIcon,
 } from "lucide-react";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { useAssetUrls } from "~/assets/assetUrls";
 import { randomUUID } from "~/lib/utils";
@@ -67,7 +68,12 @@ function MessageTime(props: {
   readonly timestampFormat: TimestampFormat;
   readonly className: string;
 }) {
-  const { label, title } = sideThreadMessageTimestamp(props.message, props.timestampFormat);
+  const { label, title } = sideThreadMessageTimestamp(
+    props.message,
+    props.timestampFormat,
+    undefined,
+    useMessages(),
+  );
   return (
     <Tooltip>
       <TooltipTrigger
@@ -118,16 +124,11 @@ export function SideThreadDrawer(props: {
 }) {
   const { environmentId, threadId, thread, team, currentSubject, open, quote } = props;
   const { onQuoteChange, onClose } = props;
+  const gt = useGT();
   const anchorMessageId = quote?.messageId ?? null;
   const sideThreadId = sideThreadIdForThread(threadId);
-  const sideThread = useMemo(
-    () => (thread.sideThreads ?? []).find((entry) => entry.id === sideThreadId) ?? null,
-    [sideThreadId, thread.sideThreads],
-  );
-  const parentMessages = useMemo(
-    () => new Map(thread.messages.map((message) => [message.id, message] as const)),
-    [thread.messages],
-  );
+  const sideThread = (thread.sideThreads ?? []).find((entry) => entry.id === sideThreadId) ?? null;
+  const parentMessages = new Map(thread.messages.map((message) => [message.id, message] as const));
   const allThreads = useThreadShells(open);
   const navigate = useNavigate();
   const timestampFormat = useClientSettings((settings) => settings.timestampFormat);
@@ -161,16 +162,10 @@ export function SideThreadDrawer(props: {
   const [attachments, setAttachments] = useState<ReadonlyArray<SideThreadPostAttachment>>([]);
   const [gifPickerOpen, setGifPickerOpen] = useState(false);
   const [threadLinks, setThreadLinks] = useState<ReadonlyArray<PickedThreadLink>>([]);
-  const threadTitles = useMemo(
-    () =>
-      new Map(
-        allThreads.flatMap((candidate) =>
-          candidate.environmentId === environmentId
-            ? [[candidate.id, candidate.title] as const]
-            : [],
-        ),
-      ),
-    [allThreads, environmentId],
+  const threadTitles = new Map(
+    allThreads.flatMap((candidate) =>
+      candidate.environmentId === environmentId ? [[candidate.id, candidate.title] as const] : [],
+    ),
   );
   // The drawer's backdrop covers the whole timeline, so it closes before the timeline scrolls.
   const revealQuote = (messageId: MessageId, excerpt: SideThreadQuotedExcerpt | undefined) => {
@@ -187,31 +182,26 @@ export function SideThreadDrawer(props: {
     });
   };
 
-  const imageAttachmentIds = useMemo(
-    () =>
-      sideThread?.messages.flatMap((message) =>
-        (message.attachments ?? []).flatMap((attachment) =>
-          attachment.type === "image" ? [attachment.id] : [],
-        ),
-      ) ?? [],
-    [sideThread],
-  );
+  const imageAttachmentIds =
+    sideThread?.messages.flatMap((message) =>
+      (message.attachments ?? []).flatMap((attachment) =>
+        attachment.type === "image" ? [attachment.id] : [],
+      ),
+    ) ?? [];
   const imageUrls = useAssetUrls(
     environmentId,
     imageAttachmentIds.map((attachmentId) => ({ _tag: "attachment", attachmentId })),
   );
-  const imageUrlById = useMemo(
-    () =>
-      new Map(
-        imageAttachmentIds.flatMap((id, index) =>
-          imageUrls[index] ? [[id, imageUrls[index]!] as const] : [],
-        ),
-      ),
-    [imageAttachmentIds, imageUrls],
+  const imageUrlById = new Map(
+    imageAttachmentIds.flatMap((id, index) =>
+      imageUrls[index] ? [[id, imageUrls[index]!] as const] : [],
+    ),
   );
 
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Creates the discussion on the server when the open drawer finds none.
   useEffect(() => {
     if (!open || sideThread !== null) {
+      // oxlint-disable-next-line react/set-state-in-effect -- A discussion update from the server supersedes the last error.
       if (sideThread !== null) setError(null);
       return;
     }
@@ -234,6 +224,7 @@ export function SideThreadDrawer(props: {
   }, [anchorMessageId, create, environmentId, open, sideThread, sideThreadId, threadId]);
 
   const latestMessageAt = sideThread?.messages.at(-1)?.createdAt ?? null;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Tells the server what this person has read as messages arrive in the open drawer.
   useEffect(() => {
     if (!open || !sideThread || !latestMessageAt || !currentSubject) return;
     const previous = (sideThread.readBy ?? []).find(
@@ -331,17 +322,25 @@ export function SideThreadDrawer(props: {
           <SheetHeader>
             <div className="flex items-center gap-2 pr-8">
               <MessageCircleIcon className="size-4 text-muted-foreground" />
-              <SheetTitle>Team discussion</SheetTitle>
+              <SheetTitle>
+                <T>Team discussion</T>
+              </SheetTitle>
             </div>
-            <SheetDescription>One shared side thread for this agent thread.</SheetDescription>
+            <SheetDescription>
+              <T>One shared side thread for this agent thread.</T>
+            </SheetDescription>
           </SheetHeader>
         </div>
         <div data-slot="sheet-panel" className="flex min-h-0 flex-1 flex-col gap-3 px-6 py-4">
           <div className="flex min-h-32 flex-1 flex-col gap-3 overflow-y-auto pt-5 pr-1">
             {!sideThread ? (
-              <p className="text-sm text-muted-foreground">Opening discussion…</p>
+              <p className="text-sm text-muted-foreground">
+                <T>Opening discussion…</T>
+              </p>
             ) : sideThread.messages.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No team messages yet.</p>
+              <p className="text-sm text-muted-foreground">
+                <T>No team messages yet.</T>
+              </p>
             ) : (
               sideThread.messages.map((message, index) => {
                 const reply = message.replyToSideThreadMessageId
@@ -388,7 +387,10 @@ export function SideThreadDrawer(props: {
                     )}
                     {reply ? (
                       <div className="mb-2 truncate rounded-md border-l-2 border-primary/50 bg-background/55 px-2 py-1 text-2xs text-muted-foreground">
-                        Reply to {reply.author.displayName}: {reply.text || "attachment"}
+                        <T>
+                          Reply to <Var>{reply.author.displayName}</Var>:{" "}
+                          <Var>{reply.text || gt("attachment")}</Var>
+                        </T>
                       </div>
                     ) : null}
                     {quotedMessageId && (quoted || message.quotedExcerpt) ? (
@@ -427,7 +429,7 @@ export function SideThreadDrawer(props: {
                         <span className="truncate">
                           {threadTitles.has(linkedThreadId)
                             ? `#${threadTitles.get(linkedThreadId)}`
-                            : "Linked agent thread is unavailable"}
+                            : gt("Linked agent thread is unavailable")}
                         </span>
                       </Button>
                     ) : null}
@@ -449,7 +451,10 @@ export function SideThreadDrawer(props: {
                                     className={`rounded-full border px-2 py-0.5 text-xs ${
                                       mine ? "border-primary/40 bg-primary/10" : "bg-background"
                                     }`}
-                                    aria-label={`${reaction.emoji} from ${reactors}`}
+                                    aria-label={gt("{emoji} from {names}", {
+                                      emoji: reaction.emoji,
+                                      names: reactors,
+                                    })}
                                     onClick={() =>
                                       void react({
                                         environmentId,
@@ -479,7 +484,7 @@ export function SideThreadDrawer(props: {
                         <button
                           key={emoji}
                           type="button"
-                          aria-label={`React with ${emoji}`}
+                          aria-label={gt("React with {emoji}", { emoji })}
                           className="rounded-full px-1 py-0.5 text-xs hover:bg-accent"
                           onClick={() =>
                             void react({
@@ -492,7 +497,7 @@ export function SideThreadDrawer(props: {
                         </button>
                       ))}
                       <MessageAction
-                        label="Reply"
+                        label={gt("Reply", { $context: "verb, button on a team message" })}
                         onClick={() => {
                           setReplyToId(message.id);
                           setEditingId(null);
@@ -502,7 +507,7 @@ export function SideThreadDrawer(props: {
                       </MessageAction>
                       {own ? (
                         <MessageAction
-                          label="Edit"
+                          label={gt("Edit", { $context: "verb, button on a team message" })}
                           onClick={() => {
                             setEditingId(message.id);
                             setReplyToId(null);
@@ -521,7 +526,7 @@ export function SideThreadDrawer(props: {
           {error ? <p className="text-xs text-destructive">{error}</p> : null}
           {sideThread?.archivedAt ? (
             <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">
-              This discussion is archived.
+              <T>This discussion is archived.</T>
             </p>
           ) : (
             <div className="space-y-2 border-t pt-3">
@@ -540,7 +545,7 @@ export function SideThreadDrawer(props: {
                     <CornerUpLeftIcon className="size-3" />
                   )}
                   <span className="truncate">
-                    {editingId ? "Editing message" : "Replying to message"}
+                    {editingId ? gt("Editing message") : gt("Replying to message")}
                   </span>
                   <button
                     type="button"
@@ -576,9 +581,10 @@ export function SideThreadDrawer(props: {
               />
               {attachments.length > 0 ? (
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <CheckIcon className="size-3" /> {attachments.length} attachment(s)
+                  <CheckIcon className="size-3" />{" "}
+                  {gt("{count} attachment(s)", { count: attachments.length })}
                   <button type="button" className="ml-auto" onClick={() => setAttachments([])}>
-                    Clear
+                    <T>Clear</T>
                   </button>
                 </div>
               ) : null}
@@ -603,7 +609,7 @@ export function SideThreadDrawer(props: {
                         variant="ghost"
                         onClick={() => fileInputRef.current?.click()}
                       >
-                        <ImageIcon className="size-3" /> Image
+                        <ImageIcon className="size-3" /> <T>Image</T>
                       </Button>
                       <Button
                         type="button"
@@ -611,7 +617,7 @@ export function SideThreadDrawer(props: {
                         variant="ghost"
                         onClick={() => setGifPickerOpen((current) => !current)}
                       >
-                        GIF
+                        <T>GIF</T>
                       </Button>
                       <GifPicker
                         open={gifPickerOpen}
@@ -625,7 +631,7 @@ export function SideThreadDrawer(props: {
                         }}
                       />
                       <span className="inline-flex items-center gap-1 text-3xs text-muted-foreground">
-                        <SmilePlusIcon className="size-3" /> reactions enabled
+                        <SmilePlusIcon className="size-3" /> <T>reactions enabled</T>
                       </span>
                     </>
                   ) : null}
@@ -641,7 +647,7 @@ export function SideThreadDrawer(props: {
                   onClick={() => void send()}
                 >
                   <SendIcon className="size-3.5" />
-                  {editingId ? "Save" : "Send"}
+                  {editingId ? gt("Save") : gt("Send")}
                 </Button>
               </div>
             </div>

@@ -1,4 +1,5 @@
 import type { PresenceEntry } from "@t3tools/contracts";
+import { useGT } from "gt-react";
 
 import { cn } from "~/lib/utils";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../components/ui/tooltip";
@@ -28,10 +29,11 @@ export function presenceInitials(displayName: string): string {
 }
 
 export function PresenceAvatarStack({ viewers }: { viewers: ReadonlyArray<PresenceEntry> }) {
+  const gt = useGT();
   if (viewers.length === 0) return null;
   const visible = viewers.slice(0, 5);
   return (
-    <div className="flex shrink-0 items-center" aria-label="People viewing this task">
+    <div className="flex shrink-0 items-center" aria-label={gt("People viewing this task")}>
       {visible.map((viewer) => (
         <Tooltip key={viewer.sessionId}>
           <TooltipTrigger
@@ -48,8 +50,9 @@ export function PresenceAvatarStack({ viewers }: { viewers: ReadonlyArray<Presen
             }
           />
           <TooltipPopup side="bottom">
-            {viewer.user.displayName}
-            {viewer.typing ? " — typing…" : ""}
+            {viewer.typing
+              ? gt("{name} · typing…", { name: viewer.user.displayName })
+              : viewer.user.displayName}
           </TooltipPopup>
         </Tooltip>
       ))}

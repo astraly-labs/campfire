@@ -7,9 +7,11 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import { reviewLoopChip, type ReviewLoopChip } from "@t3tools/shared/pullRequestReviewLoop";
 import { useNavigate } from "@tanstack/react-router";
+import { T, msg, useGT, useMessages } from "gt-react";
 import { ArrowUpRightIcon, CircleStopIcon, RepeatIcon } from "lucide-react";
 import { useState, type ComponentProps } from "react";
 
+import type { MessageResolver } from "~/i18n/messages";
 import { useServerConfigs, useThreadShell } from "~/state/entities";
 import { useEnvironmentProviders } from "~/state/environments";
 import { useEnvironmentScope } from "~/state/session";
@@ -45,6 +47,7 @@ export function useReviewLoop(
   threadRef: ScopedThreadRef | null,
   pullRequest: ReviewLoopPullRequest,
 ) {
+  const gt = useGT();
   const environmentId = threadRef?.environmentId ?? null;
   const configs = useServerConfigs();
   const config = environmentId === null ? undefined : configs.get(environmentId);
@@ -89,7 +92,7 @@ export function useReviewLoop(
       const error = squashAtomCommandFailure(result);
       toastManager.add({
         type: "error",
-        title: "Could not stop the review loop",
+        title: gt("Could not stop the review loop"),
         description: error instanceof Error ? error.message : String(error),
       });
     }
@@ -126,8 +129,10 @@ export function useReviewLoop(
   };
 }
 
-export function reviewLoopOtherThreadLabel(chip: ReviewLoopChip): string {
-  return chip.role === "author" ? "Open review thread" : "Open source thread";
+export function reviewLoopOtherThreadLabel(chip: ReviewLoopChip, resolve: MessageResolver): string {
+  return chip.role === "author"
+    ? resolve(msg("Open review thread"))
+    : resolve(msg("Open source thread"));
 }
 
 export function ReviewLoopStatusChip({
@@ -149,6 +154,8 @@ export function ReviewLoopControl({
   readonly threadRef: ScopedThreadRef | null;
   readonly pullRequest: ReviewLoopPullRequest;
 }) {
+  const gt = useGT();
+  const m = useMessages();
   const loop = useReviewLoop(threadRef, pullRequest);
   const { chip } = loop;
   if (chip === null) {
@@ -160,15 +167,19 @@ export function ReviewLoopControl({
               <Button
                 size="xs"
                 variant="outline"
-                aria-label="Review loop"
+                aria-label={gt("Review loop")}
                 onClick={loop.openStartDialog}
               >
                 <RepeatIcon aria-hidden className="size-3.5" />
-                <span className="@max-[35rem]/pr-header:hidden">Review loop</span>
+                <span className="@max-[35rem]/pr-header:hidden">
+                  <T>Review loop</T>
+                </span>
               </Button>
             }
           />
-          <TooltipPopup>Have a second model review this pull request</TooltipPopup>
+          <TooltipPopup>
+            <T>Have a second model review this pull request</T>
+          </TooltipPopup>
         </Tooltip>
         {loop.dialog}
       </>
@@ -182,7 +193,7 @@ export function ReviewLoopControl({
             <ReviewLoopStatusChip
               chip={chip}
               size="control"
-              aria-label={`Review loop: ${chip.label}`}
+              aria-label={gt("Review loop: {status}", { status: chip.label })}
               render={<button type="button" />}
             />
           }
@@ -192,18 +203,18 @@ export function ReviewLoopControl({
             <MenuGroupLabel className="max-w-64">{chip.detail}</MenuGroupLabel>
             <MenuItem onClick={loop.openOtherThread}>
               <ArrowUpRightIcon />
-              {reviewLoopOtherThreadLabel(chip)}
+              {reviewLoopOtherThreadLabel(chip, m)}
             </MenuItem>
             {loop.canStop ? (
               <MenuItem onClick={loop.stop}>
                 <CircleStopIcon />
-                Stop loop
+                <T>Stop loop</T>
               </MenuItem>
             ) : null}
             {!chip.live && loop.canStart ? (
               <MenuItem onClick={loop.openStartDialog}>
                 <RepeatIcon />
-                Start new loop...
+                <T>Start new loop...</T>
               </MenuItem>
             ) : null}
           </MenuGroup>

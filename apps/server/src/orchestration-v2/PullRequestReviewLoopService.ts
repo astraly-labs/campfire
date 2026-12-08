@@ -124,11 +124,9 @@ function stepCommand(
 }
 
 /**
- * Drives every review loop. A step reads durable state, asks `decideReviewLoop` what comes next,
- * and dispatches it with an id derived from the loop and its phase, so a repeated step replays
- * its receipt. Terminal runs and lifecycle events of the threads in a loop trigger a step. A
- * sweep every two minutes catches what no event announces, such as background work that ends
- * without a run, and anything that happened while the server was down.
+ * Drives every review loop. A step's command id derives from the loop and its phase, so a
+ * repeated step replays its receipt. The sweep catches what no event announces, such as
+ * background work that ends without a run, and anything missed while the server was down.
  */
 export class PullRequestReviewLoopService extends Context.Service<
   PullRequestReviewLoopService,
@@ -142,7 +140,7 @@ export class PullRequestReviewLoopService extends Context.Service<
   }
 >()("t3/orchestration-v2/PullRequestReviewLoopService") {}
 
-/** @public Service construction is part of the canonical Effect module API. */
+/** @public */
 export const make = Effect.gen(function* () {
   const threads = yield* ThreadManagementService.ThreadManagementService;
   const projections = yield* ProjectionStore.ProjectionStoreV2;
@@ -360,8 +358,10 @@ export const make = Effect.gen(function* () {
       { discard: true },
     );
 
-  const advanceThread: PullRequestReviewLoopService["Service"]["advanceThread"] = (threadId) =>
-    Effect.gen(function* () {
+  const advanceThread: PullRequestReviewLoopService["Service"]["advanceThread"] = Effect.fn(
+    "PullRequestReviewLoopService.advanceThread",
+  )(
+    function* (threadId) {
       const thread = yield* readThread(threadId);
       if (Option.isNone(thread) || !takesPart(thread.value)) participants.delete(threadId);
       else participants.add(threadId);
@@ -377,10 +377,10 @@ export const make = Effect.gen(function* () {
           yield* release(thread.value, marker.id, link);
         }
       }
-    }).pipe(
-      Effect.catchCause(logFailure("review loop step failed", { threadId })),
-      Effect.withSpan("PullRequestReviewLoopService.advanceThread"),
-    );
+    },
+    (effect, threadId) =>
+      effect.pipe(Effect.catchCause(logFailure("review loop step failed", { threadId }))),
+  );
 
   const triggers = (event: OrchestrationV2DomainEvent): boolean => {
     switch (event.type) {

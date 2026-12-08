@@ -1,5 +1,6 @@
 import type { CollaborationUser, EnvironmentId, ThreadId } from "@t3tools/contracts";
-import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { msg, useGT, useMessages } from "gt-react";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
 
 import {
@@ -27,8 +28,8 @@ import {
 import { imageFiles } from "./sideThreadImages";
 
 const MENU_COPY = {
-  mention: { listLabel: "Teammates", emptyState: "No matching teammates." },
-  thread: { listLabel: "Agent threads", emptyState: "No matching active agent threads." },
+  mention: { listLabel: msg("Teammates"), emptyState: msg("No matching teammates.") },
+  thread: { listLabel: msg("Agent threads"), emptyState: msg("No matching active agent threads.") },
 } as const;
 
 /** The side-thread textarea, with `@` teammate and `#` agent-thread suggestions. */
@@ -47,6 +48,8 @@ export function SideThreadComposerInput(props: {
   readonly onPasteImages: ((files: ReadonlyArray<File>) => void) | undefined;
 }) {
   const { value, onValueChange, onSubmit, environmentId, threadId, team, currentSubject } = props;
+  const gt = useGT();
+  const m = useMessages();
   const listId = useId();
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const { resolvedTheme } = useTheme();
@@ -62,7 +65,7 @@ export function SideThreadComposerInput(props: {
   const activeTrigger = props.suggestionsEnabled && focused ? trigger : null;
   // Subscribe to every thread shell only while the `#` menu needs them.
   const threads = useThreadShells(activeTrigger?.kind === "thread");
-  const items = useMemo<SideThreadSuggestionItem[]>(() => {
+  const matchItems = (): SideThreadSuggestionItem[] => {
     if (activeTrigger === null) return [];
     return activeTrigger.kind === "mention"
       ? matchMentionItems({ team, currentSubject, query: activeTrigger.query })
@@ -72,7 +75,8 @@ export function SideThreadComposerInput(props: {
           excludeThreadId: threadId,
           query: activeTrigger.query,
         });
-  }, [activeTrigger, currentSubject, environmentId, team, threadId, threads]);
+  };
+  const items = matchItems();
   const searchKey = activeTrigger ? `${activeTrigger.kind}:${activeTrigger.query}` : null;
   const activeItemId = resolveComposerMenuActiveItemId({
     items,
@@ -154,8 +158,8 @@ export function SideThreadComposerInput(props: {
             resolvedTheme={resolvedTheme}
             isLoading={false}
             triggerKind={null}
-            listLabel={MENU_COPY[activeTrigger.kind].listLabel}
-            emptyStateText={MENU_COPY[activeTrigger.kind].emptyState}
+            listLabel={m(MENU_COPY[activeTrigger.kind].listLabel)}
+            emptyStateText={m(MENU_COPY[activeTrigger.kind].emptyState)}
             activeItemId={activeItemId}
             onHighlightedItemChange={(itemId) => setHighlight({ itemId, searchKey })}
             onSelect={pick}
@@ -190,7 +194,7 @@ export function SideThreadComposerInput(props: {
         }
         maxLength={20_000}
         rows={4}
-        placeholder="Write to the team… @ to mention, # to link a thread"
+        placeholder={gt("Write to the team… @ to mention, # to link a thread")}
         className="relative z-20 w-full resize-none rounded-xl border bg-background p-3 text-sm outline-none focus:ring-2 focus:ring-inset focus:ring-ring"
       />
     </div>

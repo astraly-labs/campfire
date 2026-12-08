@@ -128,6 +128,8 @@ export class LegacyV1ThreadImporter extends Context.Service<
   LegacyV1ThreadImporterShape
 >()("t3/orchestration-v2/legacy/LegacyV1ThreadImporter") {}
 
+const decodeCollaborationUser = Schema.decodeSync(Schema.fromJsonString(CollaborationUser));
+const decodeSideThreads = Schema.decodeEffect(Schema.fromJsonString(Schema.Array(SideThread)));
 const decodeModelSelection = Schema.decodeUnknownOption(ModelSelection);
 const decodeAttachments = Schema.decodeUnknownOption(Schema.Array(ChatAttachment));
 const decodePullRequests = Schema.decodeUnknownOption(Schema.Array(ThreadPullRequestLink));
@@ -224,9 +226,7 @@ function importedThread(row: LegacyThreadRow, importedAt: DateTime.Utc): Orchest
   return {
     createdBy: "system",
     collaborationCreatedBy:
-      row.created_by_json === null
-        ? null
-        : Schema.decodeSync(Schema.fromJsonString(CollaborationUser))(row.created_by_json),
+      row.created_by_json === null ? null : decodeCollaborationUser(row.created_by_json),
     kind: row.kind === "review" ? "review" : "default",
     reviewPullRequestNumber: row.review_pull_request_number,
     creationSource: "server",
@@ -279,10 +279,7 @@ function messageEvents(
   const context = contextFor(row);
   const message: OrchestrationV2ConversationMessage = {
     createdBy: row.role === "user" ? "user" : "agent",
-    author:
-      row.author_json === null
-        ? null
-        : Schema.decodeSync(Schema.fromJsonString(CollaborationUser))(row.author_json),
+    author: row.author_json === null ? null : decodeCollaborationUser(row.author_json),
     creationSource: "server",
     id: messageId,
     threadId,
@@ -566,9 +563,7 @@ const make = Effect.gen(function* () {
       };
       const legacySideThreads = canonicalizeSideThreads(
         repaired.id,
-        yield* Schema.decodeEffect(Schema.fromJsonString(Schema.Array(SideThread)))(
-          row.side_threads_json,
-        ),
+        yield* decodeSideThreads(row.side_threads_json),
       );
       // Later schema additions can require another repair for the same thread.
       const repairId = yield* randomUuidV4;
@@ -643,9 +638,7 @@ const make = Effect.gen(function* () {
       const previews = yield* listShellMessages(thread.id);
       const sideThreads = canonicalizeSideThreads(
         thread.id,
-        yield* Schema.decodeEffect(Schema.fromJsonString(Schema.Array(SideThread)))(
-          row.side_threads_json,
-        ),
+        yield* decodeSideThreads(row.side_threads_json),
       );
       const events: Array<OrchestrationV2DomainEvent> = [
         {

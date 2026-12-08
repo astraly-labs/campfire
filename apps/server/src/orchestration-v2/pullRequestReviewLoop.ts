@@ -133,12 +133,10 @@ function readFindingLine(line: string): { readonly id: number; readonly mark: Fi
 }
 
 /**
- * Reads the reviewer's final message. Total and fail-safe: the only way to approved is an
- * explicit APPROVE with nothing blocking. Quoted lines do not count.
- * - A line that starts with `VERDICT:` is a verdict line. It approves only when it reads exactly
- *   `VERDICT: APPROVE` or `VERDICT: APPROVED`, so one other verdict line reads as changes.
- * - A finding is open when any line keeps it open, so a contradiction never closes one. Its
- *   strongest severity counts. An area counts only on a blocker or should.
+ * Reads the reviewer's final message, fail-safe: only an explicit APPROVE with nothing blocking
+ * approves, and any other verdict line reads as changes. A finding is open when any line keeps
+ * it open, at its strongest severity, so a contradiction never closes one. Quoted lines do not
+ * count, and an area counts only on a blocker or should.
  */
 export function readReview(text: string): ReviewReading {
   const lines = protocolLines(text);
@@ -371,11 +369,9 @@ const ACTIVE_RUN_STATUSES = new Set<OrchestrationV2Run["status"]>([
 ]);
 
 /**
- * Like `delegatedTaskProgress`, with three differences. A wake run, such as a pull request
- * watch's, counts as work, because the author is still working. When the awaited run ran, the
- * latest turn that ran after it is the one judged, so a user's follow-up in that thread counts.
- * Background work counts only when it holds completion alerts, so a dev server the agent left
- * running does not stall the loop.
+ * Like `delegatedTaskProgress`, except that a wake run counts as work, the latest turn that ran
+ * after the awaited run is the one judged (a user's follow-up counts), and background work
+ * counts only with completion alerts, so a dev server left running does not stall the loop.
  */
 export function reviewLoopStepProgress(records: ReviewLoopStepRecords): ReviewLoopStepProgress {
   const awaitedRunId = records.awaitedMessage?.runId;
@@ -506,31 +502,9 @@ function findingRefs(reading: ChangesReading): ReadonlyArray<ReviewLoopFindingRe
 }
 
 /**
- * One step of a live loop. Checks run in this order, and every live phase has exactly these
- * exits. B is the budget in the phase.
- *
- * | #  | from             | condition                                            | to                      | post                         |
- * |----|------------------|------------------------------------------------------|-------------------------|------------------------------|
- * | 1  | any              | the pull request is merged or closed                 | ended(pr_merged/closed) | none                         |
- * | 2  | any              | the review thread is archived, deleted, or missing   | ended(review_stopped)   | source: stop note            |
- * | 3  | any              | the awaited message is missing                       | ended(aborted)          | none                         |
- * | 4  | any              | the awaited turn is pending or working               | wait                    |                              |
- * | 5  | scoping, fixing  | held                                                 | ended(author_stopped)   | none                         |
- * | 6  | scoping, fixing  | settled failed                                       | ended(author_failed)    | none                         |
- * | 7  | scoping, fixing  | settled interrupted, cancelled, or rolled back       | ended(author_stopped)   | none                         |
- * | 8  | scoping          | settled completed                                    | reviewing 1 of B        | review: request 1 (brief)    |
- * | 9  | fixing k >= 2    | completed, the reply reads LOOP: STUCK <ids>         | ended(stuck)            | source: stuck note           |
- * | 10 | fixing k         | completed                                            | reviewing k+1 of B      | review: request (ledger)     |
- * | 11 | reviewing k      | held                                                 | ended(review_stopped)   | source: stop note            |
- * | 12 | reviewing k      | settled failed                                       | ended(review_failed)    | source: stop note            |
- * | 13 | reviewing k      | settled interrupted, cancelled, or rolled back       | ended(review_stopped)   | source: stop note            |
- * | 14 | reviewing k      | settled completed, no assistant text                 | ended(review_failed)    | source: stop note            |
- * | 15 | reviewing k      | approved: APPROVE, no blocker or should open         | ended(approved)         | source: review + approval    |
- * | 16 | reviewing k < B  | not approved                                         | fixing k of B           | source: review + delivery    |
- * | 17 | reviewing 3 of 3 | not approved, an open blocker or should has an area  | fixing 3 of 5           | source: review + delivery    |
- * | 18 | reviewing B of B | not approved, no extension                           | ended(budget_ended)     | source: review + budget note |
- *
- * A LOOP: STUCK line in fix 1 has no effect, because the author has replied only once.
+ * One step of a live loop: the first check that matches decides. `DECISION_ROWS` in
+ * `pullRequestReviewLoop.test.ts` is the numbered table of every phase's exits. A LOOP: STUCK
+ * line in fix 1 has no effect, because the author has replied only once.
  */
 export function decideReviewLoop(facts: ReviewLoopFacts): ReviewLoopDecision {
   const { loop, pullRequest, reviewThread, progress, resultText, now } = facts;

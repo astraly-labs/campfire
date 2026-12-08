@@ -2115,7 +2115,7 @@ function ChatMarkdown(props: ChatMarkdownProps) {
       {splitCodexInlineVisualizations(props.text).map((segment) =>
         segment.kind === "visualization" ? (
           <CodexInlineVisualization
-            key={`vis:${segment.offset}`}
+            key={`vis:${threadRef.environmentId}:${threadRef.threadId}:${segment.fileName}:${segment.offset}`}
             threadRef={threadRef}
             fileName={segment.fileName}
           />

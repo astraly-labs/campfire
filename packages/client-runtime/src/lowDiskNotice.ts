@@ -1,11 +1,8 @@
 import type { ServerLowDiskVolume } from "@t3tools/contracts";
+import { mFallback, msg } from "gt-i18n";
+import type { MFunctionType } from "gt-i18n/types";
 
 const GIB = 1024 ** 3;
-
-const ROLE_PLACE: Record<ServerLowDiskVolume["role"], string> = {
-  state: "where Campfire keeps its data",
-  worktrees: "where worktrees are created",
-};
 
 export interface LowDiskNotice {
   readonly title: string;
@@ -14,26 +11,33 @@ export interface LowDiskNotice {
   readonly paths: ReadonlyArray<string>;
 }
 
-function freeSpace(freeBytes: number): string {
-  const gib = Math.floor(freeBytes / GIB);
-  return gib < 1 ? "less than 1 GB" : `${gib} GB`;
+function freeSpace(volume: ServerLowDiskVolume, resolve: MFunctionType): string {
+  const gib = Math.floor(volume.freeBytes / GIB);
+  if (volume.role === "state") {
+    return gib < 1
+      ? resolve(msg("less than 1 GB left where Campfire keeps its data"))
+      : resolve(msg("{gib} GB left where Campfire keeps its data", { gib }));
+  }
+  return gib < 1
+    ? resolve(msg("less than 1 GB left where worktrees are created"))
+    : resolve(msg("{gib} GB left where worktrees are created", { gib }));
 }
 
 /** The warning web and mobile show while the server reports low disk space. */
 export function lowDiskNotice(
   volumes: ReadonlyArray<ServerLowDiskVolume> | undefined,
+  resolve: MFunctionType = mFallback,
 ): LowDiskNotice | null {
   if (volumes === undefined || volumes.length === 0) return null;
-  const places = volumes.map(
-    (volume) => `${freeSpace(volume.freeBytes)} left ${ROLE_PLACE[volume.role]}`,
-  );
-  const consequence = volumes.some((volume) => volume.role === "state")
-    ? "messages may fail to save"
-    : "new worktrees may fail to be created";
-  const summary = places.join("; ");
+  const summary = volumes.map((volume) => freeSpace(volume, resolve)).join("; ");
+  const places = `${summary.charAt(0).toUpperCase()}${summary.slice(1)}`;
   return {
-    title: "Low disk space on this server",
-    description: `${summary.charAt(0).toUpperCase()}${summary.slice(1)}. Free some space or ${consequence}.`,
+    title: resolve(msg("Low disk space on this server")),
+    description: volumes.some((volume) => volume.role === "state")
+      ? resolve(msg("{places}. Free some space or messages may fail to save.", { places }))
+      : resolve(
+          msg("{places}. Free some space or new worktrees may fail to be created.", { places }),
+        ),
     paths: volumes.map((volume) => volume.path),
   };
 }
