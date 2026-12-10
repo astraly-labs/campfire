@@ -21,6 +21,7 @@ import { useUiStateStore } from "../uiStateStore";
 import { usePullRequestResolutionState as usePullRequestResolution } from "../state/sourceControlActions";
 import { CollaborationAvatar } from "./CollaborationAvatar";
 import { useGoogleTeam } from "./googleTeam";
+import { TeammatesOnline } from "./TeammatesOnline";
 
 export function useCollaborationSidebarThreads(
   threads: ReadonlyArray<EnvironmentThreadShell>,
@@ -54,30 +55,33 @@ export function useCollaborationSidebarThreads(
           return filter === "mine" ? mine : !mine;
         });
   const controls = (
-    <div className="flex gap-1 px-3 py-1" aria-label={gt`Thread ownership`}>
-      {(
-        [
-          ["all", gt({ context: "sidebar filter, threads of everyone" })`All`],
-          ["mine", gt({ context: "sidebar filter, threads I own" })`Mine`],
-          ["other", gt({ context: "sidebar filter, threads other people own" })`Others`],
-        ] as const
-      ).map(([value, label]) => (
-        <button
-          key={value}
-          type="button"
-          aria-pressed={filter === value}
-          className={cn(
-            "rounded px-2 py-1 text-xs",
-            filter === value
-              ? "bg-sidebar-row-selected text-sidebar-foreground"
-              : "text-muted-foreground hover:text-foreground",
-          )}
-          onClick={() => setFilter(value)}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
+    <>
+      <TeammatesOnline />
+      <div className="flex gap-1 px-3 py-1" aria-label={gt`Thread ownership`}>
+        {(
+          [
+            ["all", gt({ context: "sidebar filter, threads of everyone" })`All`],
+            ["mine", gt({ context: "sidebar filter, threads I own" })`Mine`],
+            ["other", gt({ context: "sidebar filter, threads other people own" })`Others`],
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={filter === value}
+            className={cn(
+              "rounded px-2 py-1 text-xs",
+              filter === value
+                ? "bg-sidebar-row-selected text-sidebar-foreground"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+            onClick={() => setFilter(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </>
   );
   return { threads: filtered, controls };
 }

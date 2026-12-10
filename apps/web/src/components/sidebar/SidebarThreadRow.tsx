@@ -3,6 +3,7 @@ import {
   ReviewThreadBadge,
   ScheduledThreadBadge,
 } from "../../collaboration/SidebarCollaboration";
+import { ThreadViewers } from "../../collaboration/TeammatesOnline";
 import { formatModelSlugName } from "@t3tools/shared/model";
 import { useSharedThreadPullRequestBadge } from "~/state/pullRequests";
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
@@ -1304,6 +1305,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           <ActivityShimmerOverlay className="truncate">{thread.title}</ActivityShimmerOverlay>
         ) : null}
       </span>
+      <ThreadViewers thread={thread} />
     </>
   );
 

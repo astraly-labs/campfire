@@ -1,4 +1,10 @@
-import type { AuthClientSession, EnvironmentId, SideThreadAuthor } from "@t3tools/contracts";
+import type {
+  AuthAccessStreamEvent,
+  AuthClientSession,
+  EnvironmentId,
+  SideThreadAuthor,
+} from "@t3tools/contracts";
+import { AsyncResult } from "effect/reactivity";
 
 import { authEnvironment } from "../state/auth";
 import { useEnvironmentQuery } from "../state/query";
@@ -31,6 +37,15 @@ export function googleTeamMembersFromSessions(
       left.displayName.localeCompare(right.displayName) ||
       left.subject.localeCompare(right.subject),
   );
+}
+
+/** The subject this client is signed in as, Google or not, read from the folded access stream. */
+export function selectCurrentSubject(
+  result: AsyncResult.AsyncResult<AuthAccessStreamEvent, unknown>,
+): string | null {
+  const event = AsyncResult.getOrElse(result, () => null);
+  if (event?.type !== "snapshot") return null;
+  return event.payload.clientSessions.find((session) => session.current)?.subject ?? null;
 }
 
 export function useGoogleTeam(environmentId: EnvironmentId | null) {

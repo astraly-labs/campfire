@@ -269,6 +269,7 @@ import {
 } from "./CommandPaletteThreadItems";
 import { useCommandPaletteSettingsItems } from "./CommandPaletteSettingsItems";
 import { useCommandPaletteThemeItems } from "./CommandPaletteThemeItems";
+import { useCommandPaletteJoinItem } from "./CommandPaletteJoinItems";
 import {
   PORT_FORWARD_GROUP_PREFIX,
   useCommandPalettePortForwardItem,
@@ -593,6 +594,7 @@ function OpenCommandPaletteDialog(props: {
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
   const providersByEnvironment = useEnvironmentProviders();
   const { changeThemeItem, changeAppearanceItem, themeEditorItem } = useCommandPaletteThemeItems();
+  const joinTeammateItem = useCommandPaletteJoinItem();
   const portForwardItem = useCommandPalettePortForwardItem({
     activeThread: activeThread ?? null,
     query: deferredQuery,
@@ -1844,6 +1846,7 @@ function OpenCommandPaletteDialog(props: {
     });
   }
 
+  if (joinTeammateItem) actionItems.push(joinTeammateItem);
   actionItems.push(changeThemeItem);
   actionItems.push(changeAppearanceItem);
 
