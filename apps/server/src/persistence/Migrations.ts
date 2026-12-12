@@ -92,7 +92,7 @@ const Campfire0050 = Migration0034.pipe(
   Effect.andThen(Migration0043),
 );
 
-// Upstream migrations 62-133 run as Campfire ids 72-143.
+// Upstream migrations 62-135 run as Campfire ids 72-145.
 import Migration0062 from "./Migrations/062_ThreadFailureLookupIndex.ts";
 import Migration0063 from "./Migrations/063_DropUnusedV1Projections.ts";
 import Migration0064 from "./Migrations/064_CanonicalizeThreadPullRequestLinks.ts";
@@ -165,6 +165,8 @@ import Migration0130 from "./Migrations/130_CleanMessageSearchIndex.ts";
 import Migration0131 from "./Migrations/131_WorkflowRunResultPreviews.ts";
 import Migration0132 from "./Migrations/132_DropCommandReceiptSequenceIndex.ts";
 import Migration0133 from "./Migrations/133_StripStoredToolOutputImageBytes.ts";
+import Migration0134 from "./Migrations/134_RefreshLinkLabelSearchText.ts";
+import Migration0135 from "./Migrations/135_ScheduledTaskGateScript.ts";
 
 const migrationEntries = [
   [1, "OrchestrationEvents", Migration0001],
@@ -312,6 +314,8 @@ const migrationEntries = [
   [141, "WorkflowRunResultPreviews", Migration0131],
   [142, "DropCommandReceiptSequenceIndex", Migration0132],
   [143, "StripStoredToolOutputImageBytes", Migration0133],
+  [144, "RefreshLinkLabelSearchText", Migration0134],
+  [145, "ScheduledTaskGateScript", Migration0135],
 ] as const;
 
 export const migrationManifest = migrationEntries.map(([id, name]) => [id, name] as const);
