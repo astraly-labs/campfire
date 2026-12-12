@@ -9,7 +9,7 @@ import * as PubSub from "effect/PubSub";
 import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
-// @effect-diagnostics-next-line nodeBuiltinImport:off -- Effect has no free-space query.
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- Effect has no free-space query.
 import * as NodeFSP from "node:fs/promises";
 
 import * as ServerConfig from "../config.ts";

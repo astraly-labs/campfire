@@ -1,3 +1,4 @@
+// oxlint-disable t3code/no-mock-soup-in-tests -- fork test written before upstream banned Layer.mock; port to Story.
 import { assert, it } from "@effect/vitest";
 import {
   ProviderDriverKind,

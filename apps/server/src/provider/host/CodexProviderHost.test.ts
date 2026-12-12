@@ -1,4 +1,3 @@
-// @effect-diagnostics nodeBuiltinImport:off - raw sockets stand in for other servers on the host protocol.
 import * as NodeNet from "node:net";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";

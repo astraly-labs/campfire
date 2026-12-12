@@ -1,5 +1,5 @@
 // The Unix socket is the process boundary; native I/O stays in this module.
-// @effect-diagnostics nodeBuiltinImport:off globalTimers:off
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-timers -- the provider host talks over a native Unix socket with plain timers.
 import * as NodeCrypto from "node:crypto";
 import * as NodeNet from "node:net";
 import * as NodeTimers from "node:timers";

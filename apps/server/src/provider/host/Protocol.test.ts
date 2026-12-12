@@ -1,5 +1,4 @@
-// Hashes the wire contract with Node's SHA-256.
-// @effect-diagnostics nodeBuiltinImport:off
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- hashes the wire contract with SHA-256, synchronously.
 import * as NodeCrypto from "node:crypto";
 import * as Schema from "effect/Schema";
 import { expect, it } from "vite-plus/test";

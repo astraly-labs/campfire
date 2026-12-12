@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - launch identities hash runtime secrets with node:crypto.
+// oxlint-disable effecttsgo/node-builtin-import -- launch identities hash runtime secrets with node:crypto.
 import * as NodeCrypto from "node:crypto";
 import {
   CheckpointId,

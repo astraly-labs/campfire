@@ -272,7 +272,6 @@ export function LimitWindows({
   readonly now: number;
   readonly layout?: "table" | "compact" | "stacked";
 }) {
-  const showUsed = useClientSettings((settings) => settings.usageLimitsShowUsed);
   const color = normalizeProviderAccentColor(accentColor) ?? barColor(driver);
   if (layout === "stacked") {
     return (

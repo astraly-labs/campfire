@@ -179,7 +179,7 @@ const EnvServerConfig = Config.all({
     Config.option,
     Config.map(Option.getOrUndefined),
   ),
-  googleOidcClientSecret: Config.String("T3CODE_GOOGLE_OIDC_CLIENT_SECRET").pipe(
+  googleOidcClientSecret: Config.Redacted("T3CODE_GOOGLE_OIDC_CLIENT_SECRET").pipe(
     Config.option,
     Config.map(Option.getOrUndefined),
   ),
@@ -343,7 +343,9 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
   const env = yield* EnvServerConfig;
   const googleOidc = parseGoogleOidcConfig({
     ...(env.googleOidcClientId ? { clientId: env.googleOidcClientId } : {}),
-    ...(env.googleOidcClientSecret ? { clientSecret: env.googleOidcClientSecret } : {}),
+    ...(env.googleOidcClientSecret && Redacted.value(env.googleOidcClientSecret)
+      ? { clientSecret: Redacted.value(env.googleOidcClientSecret) }
+      : {}),
     ...(env.googleOidcRedirectUri ? { redirectUri: env.googleOidcRedirectUri } : {}),
     ...(env.googleOidcAllowedEmails ? { allowedEmails: env.googleOidcAllowedEmails } : {}),
   });
