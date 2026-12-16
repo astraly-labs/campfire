@@ -10,7 +10,7 @@ import {
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { describe, expect, it } from "vite-plus/test";
 
-import { countUnreadTeamInboxItems, deriveTeamInboxItems } from "./teamInbox";
+import { countUnreadTeamInboxItems, deriveTeamInboxItems, teamInboxSections } from "./teamInbox";
 
 const environmentId = EnvironmentId.make("primary");
 const alice = { subject: "google:alice", displayName: "Alice" } as const;
@@ -100,5 +100,115 @@ describe("deriveTeamInboxItems", () => {
     expect(items).toHaveLength(1);
     expect(items[0]?.unread).toBe(false);
     expect(items[0]?.isMention).toBe(false);
+  });
+});
+
+describe("teamInboxSections", () => {
+  const read = "2026-07-23T00:01:00.000Z";
+  const items = deriveTeamInboxItems({
+    threads: [
+      thread({ id: "new-activity", participants: [alice, bob] }),
+      thread({ id: "new-mention", mentions: [alice], participants: [alice, bob] }),
+      thread({ id: "read-activity", participants: [alice, bob], lastReadAt: read }),
+      thread({
+        id: "read-mention",
+        mentions: [alice],
+        participants: [alice, bob],
+        lastReadAt: read,
+      }),
+      thread({ id: "mine", author: alice, participants: [alice, bob] }),
+      thread({ id: "self-mention", author: alice, mentions: [alice], participants: [alice] }),
+    ],
+    environmentId,
+    currentSubject: alice.subject,
+  });
+  const ids = (filter: Parameters<typeof teamInboxSections>[1]) => {
+    const sections = teamInboxSections(items, filter);
+    return {
+      unread: sections.unread.map((item) => item.thread.id),
+      read: sections.read.map((item) => item.thread.id),
+    };
+  };
+
+  it("splits new conversations from the ones already read", () => {
+    expect(ids("all")).toEqual({
+      unread: ["new-activity", "new-mention"],
+      read: ["mine", "read-activity", "read-mention", "self-mention"],
+    });
+    expect(ids("unread")).toEqual({ unread: ["new-activity", "new-mention"], read: [] });
+  });
+
+  it("lists mentions from others, read ones included", () => {
+    expect(ids("mentions")).toEqual({ unread: ["new-mention"], read: ["read-mention"] });
+  });
+
+  it("keeps a read mention read when someone else replies after it", () => {
+    const base = thread({
+      id: "replied",
+      mentions: [alice],
+      participants: [alice, bob],
+      lastReadAt: read,
+    });
+    const discussion = base.teamDiscussion!;
+    const replied = deriveTeamInboxItems({
+      threads: [
+        {
+          ...base,
+          teamDiscussion: {
+            ...discussion,
+            latestMessage: {
+              ...discussion.latestMessage!,
+              id: SideThreadMessageId.make("reply"),
+              author: bob,
+              mentions: [],
+              createdAt: "2026-07-23T00:02:00.000Z",
+            },
+          },
+        },
+      ],
+      environmentId,
+      currentSubject: alice.subject,
+    });
+    expect(teamInboxSections(replied, "all").unread).toHaveLength(1);
+    expect(teamInboxSections(replied, "mentions")).toMatchObject({
+      unread: [],
+      read: [{ isMention: true }],
+    });
+  });
+
+  it("shows the mention itself when the conversation moved on", () => {
+    const base = thread({
+      id: "moved-on",
+      mentions: [alice],
+      participants: [alice, bob],
+      lastReadAt: read,
+    });
+    const discussion = base.teamDiscussion!;
+    const [item] = deriveTeamInboxItems({
+      threads: [
+        {
+          ...base,
+          teamDiscussion: {
+            ...discussion,
+            latestMessage: {
+              ...discussion.latestMessage!,
+              id: SideThreadMessageId.make("reply"),
+              author: alice,
+              text: "On it",
+              mentions: [],
+              createdAt: "2026-07-23T00:02:00.000Z",
+            },
+          },
+        },
+      ],
+      environmentId,
+      currentSubject: alice.subject,
+    });
+    expect(item).toMatchObject({ fromMe: true, preview: { text: "On it" } });
+    expect(teamInboxSections([item!], "mentions").read[0]).toMatchObject({
+      fromMe: false,
+      isMention: true,
+      preview: { text: "Update for moved-on" },
+    });
   });
 });

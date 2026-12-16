@@ -23530,7 +23530,6 @@
     " não respondeu. A unidade pode estar travada ou desconectada."
   ],
   "d982d7e095fbfa5d": "Respondendo à mensagem",
-  "e3fbc36c0983b9d5": "menção",
   "ead990a5f49fd05a": "Parar loop de revisão",
   "35d9a872987b899f": "Nenhum colega do Google ainda.",
   "27f1b6647cccd53a": "Ilegível",
@@ -23573,13 +23572,6 @@
   "b488b44402534e44": "Usar a propriedade original",
   "b60f2330a7556574": "Abrir a thread de revisão",
   "f21bd0be96883e80": "Nenhum provedor está pronto para revisar.",
-  "13540218591f694b": [
-    "{count, plural, one {",
-    ["count"],
-    " não lida} other {",
-    ["count"],
-    " não lidas}}"
-  ],
   "1f9f4d4c66230492": "Dar uma olhada…",
   "49defc18ef5f6983": ["Em uso, serão mantidos: ", ["count"], "."],
   "e95cf79f821dcf2c": [["name"], " recebeu um aviso"],
@@ -23625,6 +23617,46 @@
   "832ae21964b70928": "Pessoas vendo esta tarefa",
   "8e2d8675860ad974": "Limpar caches de build",
   "01e0499110394de2": "Marcar tudo como lido",
+  "d79541ea1bccf656": "Filtrar mensagens",
+  "910cc6e8624979c7": "Todas",
+  "390e2c9f6787978b": "Não lidas",
+  "f866b0e551be817b": "Menções",
+  "62cd4cc4891c7fd4": "Novas",
+  "27824698ec2ac5d6": "Anteriores",
+  "4f0e1a38df82f33a": ["Marcar ", ["title"], " como lida"],
+  "70130c3d39a795b0": "Marcar como lida",
+  "5133ca61a8c69ca5": "Você está em dia.",
+  "613772f379f73ae6": "Ninguém mencionou você ainda.",
+  "ac52d6ecafb1bac6": "Não lida:",
+  "5c72dfc9f4c6701e": [
+    "Você em ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "c01fe22b1cb71060": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " mencionou você em ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "224ea93bb3d782fc": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " em ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "71be68ca15b2d4ee": [
     "Responder a ",
     {

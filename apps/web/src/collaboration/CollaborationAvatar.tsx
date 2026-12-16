@@ -12,9 +12,15 @@ const COLOR_CLASSES = [
   "bg-rose-200 text-rose-900",
 ] as const;
 
+const SIZE_CLASSES = {
+  xs: "size-4 text-4xs",
+  sm: "size-6 text-3xs",
+  md: "size-8 text-xs",
+} as const;
+
 export function CollaborationAvatar(props: {
   readonly user: CollaborationUser;
-  readonly size?: "xs" | "sm";
+  readonly size?: "xs" | "sm" | "md";
   readonly labelPrefix?: string;
   readonly className?: string;
 }) {
@@ -28,7 +34,7 @@ export function CollaborationAvatar(props: {
             aria-label={label}
             className={cn(
               "inline-flex shrink-0 items-center justify-center rounded-full font-semibold ring-1 ring-background",
-              size === "xs" ? "size-4 text-4xs" : "size-6 text-3xs",
+              SIZE_CLASSES[size],
               COLOR_CLASSES[presenceColorIndex(user.subject)],
               className,
             )}

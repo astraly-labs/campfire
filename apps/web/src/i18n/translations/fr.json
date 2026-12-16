@@ -23629,7 +23629,6 @@
     " n’a pas répondu. Son disque est peut-être bloqué ou débranché."
   ],
   "d982d7e095fbfa5d": "Réponse au message",
-  "e3fbc36c0983b9d5": "mention",
   "ead990a5f49fd05a": "Arrêter la boucle de revue",
   "35d9a872987b899f": "Aucun coéquipier Google pour l’instant.",
   "27f1b6647cccd53a": "Illisible",
@@ -23672,13 +23671,6 @@
   "b488b44402534e44": "Utiliser la propriété d’origine",
   "b60f2330a7556574": "Ouvrir le fil de revue",
   "f21bd0be96883e80": "Aucun fournisseur n’est prêt à effectuer la revue.",
-  "13540218591f694b": [
-    "{count, plural, one {",
-    ["count"],
-    " non lu} other {",
-    ["count"],
-    " non lus}}"
-  ],
   "1f9f4d4c66230492": "Jeter un œil…",
   "49defc18ef5f6983": ["En cours d’utilisation, conservés : ", ["count"], "."],
   "e95cf79f821dcf2c": [["name"], " a été notifié(e)"],
@@ -23724,6 +23716,46 @@
   "832ae21964b70928": "Personnes qui consultent cette tâche",
   "8e2d8675860ad974": "Vider les caches de compilation",
   "01e0499110394de2": "Tout marquer comme lu",
+  "d79541ea1bccf656": "Filtrer les messages",
+  "910cc6e8624979c7": "Tous",
+  "390e2c9f6787978b": "Non lus",
+  "f866b0e551be817b": "Mentions",
+  "62cd4cc4891c7fd4": "Nouveaux",
+  "27824698ec2ac5d6": "Plus anciens",
+  "4f0e1a38df82f33a": ["Marquer ", ["title"], " comme lu"],
+  "70130c3d39a795b0": "Marquer comme lu",
+  "5133ca61a8c69ca5": "Vous êtes à jour.",
+  "613772f379f73ae6": "Personne ne vous a encore mentionné.",
+  "ac52d6ecafb1bac6": "Non lu :",
+  "5c72dfc9f4c6701e": [
+    "Vous dans ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "c01fe22b1cb71060": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " vous a mentionné dans ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "224ea93bb3d782fc": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " dans ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "71be68ca15b2d4ee": [
     "Répondre à ",
     {

@@ -23522,7 +23522,6 @@
     " no respondió. Es posible que su unidad esté bloqueada o desconectada."
   ],
   "d982d7e095fbfa5d": "Respondiendo al mensaje",
-  "e3fbc36c0983b9d5": "mención",
   "ead990a5f49fd05a": "Detener bucle de revisión",
   "35d9a872987b899f": "Aún no hay compañeros de Google.",
   "27f1b6647cccd53a": "Ilegible",
@@ -23565,7 +23564,6 @@
   "b488b44402534e44": "Usar la propiedad original",
   "b60f2330a7556574": "Abrir el hilo de revisión",
   "f21bd0be96883e80": "Ningún proveedor está listo para revisar.",
-  "13540218591f694b": [["count"], " sin leer"],
   "1f9f4d4c66230492": "Echar un vistazo…",
   "49defc18ef5f6983": ["Se conservan los que están en uso: ", ["count"], "."],
   "e95cf79f821dcf2c": ["Se avisó a ", ["name"]],
@@ -23611,6 +23609,46 @@
   "832ae21964b70928": "Personas que ven esta tarea",
   "8e2d8675860ad974": "Borrar cachés de compilación",
   "01e0499110394de2": "Marcar todo como leído",
+  "d79541ea1bccf656": "Filtrar mensajes",
+  "910cc6e8624979c7": "Todos",
+  "390e2c9f6787978b": "No leídos",
+  "f866b0e551be817b": "Menciones",
+  "62cd4cc4891c7fd4": "Nuevos",
+  "27824698ec2ac5d6": "Anteriores",
+  "4f0e1a38df82f33a": ["Marcar ", ["title"], " como leído"],
+  "70130c3d39a795b0": "Marcar como leído",
+  "5133ca61a8c69ca5": "Estás al día.",
+  "613772f379f73ae6": "Nadie te ha mencionado todavía.",
+  "ac52d6ecafb1bac6": "No leído:",
+  "5c72dfc9f4c6701e": [
+    "Tú en ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "c01fe22b1cb71060": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " te mencionó en ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "224ea93bb3d782fc": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " en ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "71be68ca15b2d4ee": [
     "Responder a ",
     {

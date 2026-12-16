@@ -23592,7 +23592,6 @@
     " hat nicht geantwortet. Das Laufwerk ist möglicherweise eingefroren oder getrennt."
   ],
   "d982d7e095fbfa5d": "Antwort auf Nachricht",
-  "e3fbc36c0983b9d5": "Erwähnung",
   "ead990a5f49fd05a": "Review-Schleife beenden",
   "35d9a872987b899f": "Noch keine Google-Teammitglieder.",
   "27f1b6647cccd53a": "Nicht lesbar",
@@ -23635,7 +23634,6 @@
   "b488b44402534e44": "Ursprüngliche Zugehörigkeit verwenden",
   "b60f2330a7556574": "Review-Thread öffnen",
   "f21bd0be96883e80": "Kein Anbieter ist für ein Review bereit.",
-  "13540218591f694b": [["count"], " ungelesen"],
   "1f9f4d4c66230492": "Ansehen lassen…",
   "49defc18ef5f6983": [["count"], " in Verwendung werden behalten."],
   "e95cf79f821dcf2c": [["name"], " angepingt"],
@@ -23681,6 +23679,47 @@
   "832ae21964b70928": "Personen, die diese Aufgabe ansehen",
   "8e2d8675860ad974": "Build-Caches leeren",
   "01e0499110394de2": "Alle als gelesen markieren",
+  "d79541ea1bccf656": "Nachrichten filtern",
+  "910cc6e8624979c7": "Alle",
+  "390e2c9f6787978b": "Ungelesen",
+  "f866b0e551be817b": "Erwähnungen",
+  "62cd4cc4891c7fd4": "Neu",
+  "27824698ec2ac5d6": "Früher",
+  "4f0e1a38df82f33a": [["title"], " als gelesen markieren"],
+  "70130c3d39a795b0": "Als gelesen markieren",
+  "5133ca61a8c69ca5": "Du bist auf dem neuesten Stand.",
+  "613772f379f73ae6": "Dich hat noch niemand erwähnt.",
+  "ac52d6ecafb1bac6": "Ungelesen:",
+  "5c72dfc9f4c6701e": [
+    "Du in ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "c01fe22b1cb71060": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " hat dich in ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " erwähnt"
+  ],
+  "224ea93bb3d782fc": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " in ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "71be68ca15b2d4ee": [
     "Antwort an ",
     {

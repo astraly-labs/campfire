@@ -23222,7 +23222,6 @@
     " did not respond. Its drive may be frozen or unplugged."
   ],
   "d982d7e095fbfa5d": "Replying to message",
-  "e3fbc36c0983b9d5": "mention",
   "ead990a5f49fd05a": "Stop review loop",
   "35d9a872987b899f": "No Google teammates yet.",
   "27f1b6647cccd53a": "Unreadable",
@@ -23265,7 +23264,6 @@
   "b488b44402534e44": "Use original ownership",
   "b60f2330a7556574": "Open review thread",
   "f21bd0be96883e80": "No provider is ready to review.",
-  "13540218591f694b": [["count"], " unread"],
   "1f9f4d4c66230492": "Take a look…",
   "49defc18ef5f6983": [["count"], " in use will be kept."],
   "e95cf79f821dcf2c": ["Pinged ", ["name"]],
@@ -23311,6 +23309,50 @@
   "832ae21964b70928": "People viewing this task",
   "8e2d8675860ad974": "Clear build caches",
   "01e0499110394de2": "Mark all read",
+  "d79541ea1bccf656": "Filter messages",
+  "910cc6e8624979c7": "All",
+  "390e2c9f6787978b": "Unread",
+  "f866b0e551be817b": "Mentions",
+  "62cd4cc4891c7fd4": "New",
+  "27824698ec2ac5d6": "Earlier",
+  "4f0e1a38df82f33a": ["Mark ", ["title"], " as read"],
+  "70130c3d39a795b0": "Mark as read",
+  "5133ca61a8c69ca5": "You're all caught up.",
+  "613772f379f73ae6": "No one has mentioned you yet.",
+  "ac52d6ecafb1bac6": "Unread:",
+  "5c72dfc9f4c6701e": [
+    "You in ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "c01fe22b1cb71060": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    "mentioned you in",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "224ea93bb3d782fc": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    "in",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "71be68ca15b2d4ee": [
     "Reply to ",
     {

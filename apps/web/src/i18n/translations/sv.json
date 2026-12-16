@@ -23363,7 +23363,6 @@
     " svarade inte. Enheten kan ha hängt sig eller kopplats bort."
   ],
   "d982d7e095fbfa5d": "Svarar på meddelande",
-  "e3fbc36c0983b9d5": "omnämnande",
   "ead990a5f49fd05a": "Stoppa granskningsloop",
   "35d9a872987b899f": "Inga Google-teammedlemmar än.",
   "27f1b6647cccd53a": "Oläsbar",
@@ -23406,13 +23405,6 @@
   "b488b44402534e44": "Använd ursprungligt ägarskap",
   "b60f2330a7556574": "Öppna granskningstråden",
   "f21bd0be96883e80": "Ingen leverantör är redo att granska.",
-  "13540218591f694b": [
-    "{count, plural, one {",
-    ["count"],
-    " oläst} other {",
-    ["count"],
-    " olästa}}"
-  ],
   "1f9f4d4c66230492": "Ta en titt…",
   "49defc18ef5f6983": [["count"], " som används behålls."],
   "e95cf79f821dcf2c": ["Pingade ", ["name"]],
@@ -23458,6 +23450,46 @@
   "832ae21964b70928": "Personer som tittar på den här uppgiften",
   "8e2d8675860ad974": "Rensa byggcacher",
   "01e0499110394de2": "Markera alla som lästa",
+  "d79541ea1bccf656": "Filtrera meddelanden",
+  "910cc6e8624979c7": "Alla",
+  "390e2c9f6787978b": "Olästa",
+  "f866b0e551be817b": "Omnämnanden",
+  "62cd4cc4891c7fd4": "Nya",
+  "27824698ec2ac5d6": "Tidigare",
+  "4f0e1a38df82f33a": ["Markera ", ["title"], " som läst"],
+  "70130c3d39a795b0": "Markera som läst",
+  "5133ca61a8c69ca5": "Du är ikapp.",
+  "613772f379f73ae6": "Ingen har nämnt dig än.",
+  "ac52d6ecafb1bac6": "Oläst:",
+  "5c72dfc9f4c6701e": [
+    "Du i ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "c01fe22b1cb71060": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " nämnde dig i ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "224ea93bb3d782fc": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " i ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "71be68ca15b2d4ee": [
     "Svar till ",
     {

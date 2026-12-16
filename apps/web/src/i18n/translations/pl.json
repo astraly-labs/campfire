@@ -25178,7 +25178,6 @@
     " nie odpowiada. Dysk może być zawieszony lub odłączony."
   ],
   "d982d7e095fbfa5d": "Odpowiedź na wiadomość",
-  "e3fbc36c0983b9d5": "wzmianka",
   "ead990a5f49fd05a": "Zatrzymaj pętlę recenzji",
   "35d9a872987b899f": "Brak członków zespołu z kontem Google.",
   "27f1b6647cccd53a": "Nieczytelne",
@@ -25243,7 +25242,6 @@
   "b488b44402534e44": "Użyj pierwotnego właściciela",
   "b60f2330a7556574": "Otwórz wątek recenzji",
   "f21bd0be96883e80": "Żaden dostawca nie jest gotowy do recenzji.",
-  "13540218591f694b": ["Nieprzeczytane: ", ["count"]],
   "1f9f4d4c66230492": "Rzuć okiem…",
   "49defc18ef5f6983": ["Używane (", ["count"], ") zostaną zachowane."],
   "e95cf79f821dcf2c": ["Wysłano ping do ", ["name"]],
@@ -25291,6 +25289,46 @@
   "832ae21964b70928": "Osoby oglądające to zadanie",
   "8e2d8675860ad974": "Wyczyść pamięci podręczne kompilacji",
   "01e0499110394de2": "Oznacz wszystkie jako przeczytane",
+  "d79541ea1bccf656": "Filtruj wiadomości",
+  "910cc6e8624979c7": "Wszystkie",
+  "390e2c9f6787978b": "Nieprzeczytane",
+  "f866b0e551be817b": "Wzmianki",
+  "62cd4cc4891c7fd4": "Nowe",
+  "27824698ec2ac5d6": "Wcześniejsze",
+  "4f0e1a38df82f33a": ["Oznacz ", ["title"], " jako przeczytane"],
+  "70130c3d39a795b0": "Oznacz jako przeczytane",
+  "5133ca61a8c69ca5": "Wszystko przeczytane.",
+  "613772f379f73ae6": "Nikt jeszcze o Tobie nie wspomniał.",
+  "ac52d6ecafb1bac6": "Nieprzeczytane:",
+  "5c72dfc9f4c6701e": [
+    "Ty w ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "c01fe22b1cb71060": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " wspomina o Tobie w ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "224ea93bb3d782fc": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " w ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "71be68ca15b2d4ee": [
     "Odpowiedź do ",
     {

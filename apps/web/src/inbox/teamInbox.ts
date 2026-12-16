@@ -9,9 +9,16 @@ export interface TeamInboxItem {
   readonly thread: EnvironmentThreadShell;
   readonly discussion: SideThreadShellSummary;
   readonly preview: SideThreadShellMessagePreview;
+  /** The preview is an unread message that mentions the current person. */
   readonly isMention: boolean;
   readonly unread: boolean;
+  /** The preview was written by the current person. */
+  readonly fromMe: boolean;
+  /** The newest message from someone else that mentions the current person, read or not. */
+  readonly latestMention: SideThreadShellMessagePreview | null;
 }
+
+export type TeamInboxFilter = "all" | "unread" | "mentions";
 
 function isAfter(left: string, right: string | null): boolean {
   return right === null || left > right;
@@ -52,20 +59,63 @@ export function deriveTeamInboxItems(input: {
       latestMention.author.subject !== input.currentSubject &&
       isAfter(latestMention.createdAt, lastReadAt);
 
+    const preview = mentionUnread ? latestMention : latestMessage;
     items.push({
       thread,
       discussion,
-      preview: mentionUnread ? latestMention : latestMessage,
+      preview,
       isMention: mentionUnread,
       unread: mentionUnread || latestUnread,
+      fromMe: preview.author.subject === input.currentSubject,
+      latestMention:
+        latestMention && latestMention.author.subject !== input.currentSubject
+          ? latestMention
+          : null,
     });
   }
 
+  return newestFirst(items);
+}
+
+function newestFirst(items: ReadonlyArray<TeamInboxItem>): ReadonlyArray<TeamInboxItem> {
   return items.toSorted(
     (left, right) =>
       right.preview.createdAt.localeCompare(left.preview.createdAt) ||
       left.thread.id.localeCompare(right.thread.id),
   );
+}
+
+/** What a filter lists, split into what is new and what was read. Mentions show the mention itself. */
+export function teamInboxSections(
+  items: ReadonlyArray<TeamInboxItem>,
+  filter: TeamInboxFilter,
+): {
+  readonly unread: ReadonlyArray<TeamInboxItem>;
+  readonly read: ReadonlyArray<TeamInboxItem>;
+} {
+  const listed =
+    filter === "mentions"
+      ? newestFirst(
+          items.flatMap((item) =>
+            item.latestMention
+              ? [
+                  {
+                    ...item,
+                    preview: item.latestMention,
+                    isMention: true,
+                    // Newer replies do not make a mention that was read new again.
+                    unread: item.isMention,
+                    fromMe: false,
+                  },
+                ]
+              : [],
+          ),
+        )
+      : items;
+  return {
+    unread: listed.filter((item) => item.unread),
+    read: filter === "unread" ? [] : listed.filter((item) => !item.unread),
+  };
 }
 
 export function countUnreadTeamInboxItems(items: ReadonlyArray<TeamInboxItem>): number {
