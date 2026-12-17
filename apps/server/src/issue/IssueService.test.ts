@@ -2,6 +2,7 @@ import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as TestClock from "effect/testing/TestClock";
 import {
   IssueTrackerAccountId,
   IssueTrackerKind,
@@ -161,6 +162,7 @@ function makeService(input: {
   readonly readBindings?: ReturnType<
     IssueTrackerBindings.IssueTrackerBindingsRepository["Service"]["list"]
   >;
+  readonly onProjectRead?: () => void;
 }) {
   return IssueService.IssueService.pipe(
     Effect.provide(
@@ -186,9 +188,10 @@ function makeService(input: {
             Layer.mock(ProjectService.ProjectService)({
               listShells: () => Effect.succeed(input.projects),
               getShell: (projectId) =>
-                Effect.succeed(
-                  Option.fromNullishOr(input.projects.find((p) => p.id === projectId)),
-                ),
+                Effect.sync(() => {
+                  input.onProjectRead?.();
+                  return Option.fromNullishOr(input.projects.find((p) => p.id === projectId));
+                }),
             }),
             Layer.mock(RepositoryIdentityResolver.RepositoryIdentityResolver)({
               resolve: () => Effect.succeed(null),
@@ -379,6 +382,40 @@ describe("IssueService", () => {
       yield* service.detail({ ...ref, refresh: true });
       yield* service.detail(ref);
       expect(reads).toBe(4);
+    }),
+  );
+
+  it.effect("resolves a project once for a burst of issue reads, and afresh for writes", () =>
+    Effect.gen(function* () {
+      let projectReads = 0;
+      let bindingReads = 0;
+      const service = yield* makeService({
+        projects: [project({ id: "web", repository: "acme/web" })],
+        trackers: [fakeTracker()],
+        readBindings: Effect.sync(() => (bindingReads++, new Map())),
+        onProjectRead: () => projectReads++,
+      });
+      const ref = { projectId: "web" as ProjectId, tracker: GITHUB, scope: "acme/web" };
+      const burst = Effect.forEach(
+        Array.from({ length: 40 }, (_, index) => `${index + 1}`),
+        (key) => service.detail({ ...ref, key }),
+        { concurrency: "unbounded" },
+      );
+      const issues = yield* burst;
+      expect(issues.map((read) => read.key).slice(0, 3)).toEqual(["1", "2", "3"]);
+      yield* burst;
+      expect([projectReads, bindingReads]).toEqual([1, 1]);
+
+      // A write must not act on a binding that Settings just changed.
+      yield* service.comment({ ...ref, key: "1", body: "ok" });
+      expect([projectReads, bindingReads]).toEqual([2, 2]);
+
+      yield* service.detail({ ...ref, key: "1", refresh: true });
+      expect([projectReads, bindingReads]).toEqual([3, 3]);
+
+      yield* TestClock.adjust("6 seconds");
+      yield* service.detail({ ...ref, key: "1" });
+      expect([projectReads, bindingReads]).toEqual([4, 4]);
     }),
   );
 

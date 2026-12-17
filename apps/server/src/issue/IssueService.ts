@@ -66,6 +66,10 @@ const SCOPE_CONCURRENCY = 4;
 // Every client polls linked issues; one shared read per window keeps them off the tracker's quota.
 const DETAIL_CACHE_TTL = Duration.seconds(30);
 const DETAIL_CACHE_CAPACITY = 512;
+// A reconnecting sidebar reads every linked issue at once. Resolving the project takes two queries,
+// so those reads share one answer; it expires soon enough for a Settings change to show.
+const SCOPE_CACHE_TTL = Duration.seconds(5);
+const SCOPE_CACHE_CAPACITY = 256;
 
 /** Equal by `key` alone, so the cache can run the read it carries on a miss. */
 class DetailRead implements Equal.Equal {
@@ -442,6 +446,12 @@ const make = Effect.gen(function* () {
       ),
     );
 
+  /** `requireProject` for detail reads only. Writes resolve afresh, so they never act on an old binding. */
+  const readScopes = yield* Cache.makeWith(requireProject, {
+    capacity: SCOPE_CACHE_CAPACITY,
+    timeToLive: (exit) => (Exit.isSuccess(exit) ? SCOPE_CACHE_TTL : Duration.zero),
+  });
+
   const requireWritable = (ref: IssueScopeRef, operation: string) =>
     requireProject(ref).pipe(
       Effect.filterOrFail(
@@ -645,11 +655,17 @@ const make = Effect.gen(function* () {
     capabilities: project.api.capabilities,
   });
 
-  const detail: IssueService["Service"]["detail"] = (input) =>
-    requireProject(input).pipe(
-      Effect.tap((project) =>
-        input.refresh === true ? invalidateDetail(project, input.key) : Effect.void,
-      ),
+  const detail: IssueService["Service"]["detail"] = (input) => {
+    const { projectId, tracker, host, scope } = input;
+    const ref: IssueScopeRef = { projectId, tracker, host, scope };
+    const resolved =
+      input.refresh === true
+        ? Cache.invalidate(readScopes, ref).pipe(
+            Effect.andThen(Cache.get(readScopes, ref)),
+            Effect.tap((project) => invalidateDetail(project, input.key)),
+          )
+        : Cache.get(readScopes, ref);
+    return resolved.pipe(
       Effect.flatMap((project) =>
         Cache.get(
           details,
@@ -667,6 +683,7 @@ const make = Effect.gen(function* () {
         ).pipe(Effect.map((issue) => toDetail(project, issue))),
       ),
     );
+  };
 
   const linkMetadata: IssueService["Service"]["linkMetadata"] = (input) =>
     requireProject(input).pipe(
