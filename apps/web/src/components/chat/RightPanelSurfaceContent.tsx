@@ -16,6 +16,7 @@ import { lazy, Suspense } from "react";
 import { LinkedThreadPane } from "./LinkedThreadPane";
 import SideThreadPane from "./SideThreadPane";
 import { ThreadSubagentsPanel } from "./ThreadSubagentsPanel";
+import { TeamDiscussionPanel } from "../../sidethread/TeamDiscussionPanel";
 import type { ComposerImageAttachment, DraftId } from "../../composerDraftStore";
 import type { ShortcutMatchContext } from "../../keybindings";
 import { trackRequiredChunkLoad } from "../../lib/chunkReloadGuard";
@@ -265,6 +266,8 @@ export function RightPanelSurfaceContent(props: {
       );
     case "subagents":
       return <ThreadSubagentsPanel key={scopedThreadKey(threadRef)} threadRef={threadRef} />;
+    case "team-discussion":
+      return <TeamDiscussionPanel visible={visible && props.activeSurfaceId === surface.id} />;
     case "thread":
       // Not lazy: revealing a suspended tiptap editor tears down its view and crashes the composer.
       return (

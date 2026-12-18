@@ -9,6 +9,8 @@ function item(id: string, unread: boolean): TeamInboxItem {
     discussion: {} as TeamInboxItem["discussion"],
     preview: { id: `message-${id}` } as TeamInboxItem["preview"],
     isMention: false,
+    fromMe: false,
+    latestMention: null,
     unread,
   };
 }

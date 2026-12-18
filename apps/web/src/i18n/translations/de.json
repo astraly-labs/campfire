@@ -23511,7 +23511,6 @@
   "97813c2f756beca3": "Zitat entfernen",
   "f7e5ef1aa3775cf1": "Speicherbelegung konnte nicht gelesen werden.",
   "2c96d6af09975b19": "Ping konnte nicht gesendet werden",
-  "58c9024be4791706": "Bild",
   "eebf9a4b0a40da66": "Datenträger",
   "a1cfd24a2acd4072": "Diese Visualisierung ist nicht verfügbar.",
   "c17d0fb8495d9259": [["time"], " · bearbeitet"],
@@ -23520,7 +23519,6 @@
   "32eb3bf2b174d4e7": "Ungelesene Team-Diskussion öffnen",
   "731f49cc59272f65": "Speichereinstellungen",
   "c7d18a71435cd215": "Erwähnungen und Aktivitäten aus Diskussionen, an denen du teilnimmst, erscheinen hier.",
-  "013aae97187a850d": "Noch keine Team-Nachrichten.",
   "609195eede9271fb": "Agent-Nachricht",
   "815e29cee59fb03d": ["Füge ", ["variable"], " hinzu, um die GIF-Suche zu aktivieren."],
   "2175794e1f3bda1f": "Review-Schleife gestartet",
@@ -23533,7 +23531,6 @@
   "2115a878140f9767": "Unter „Meine“ anzeigen",
   "a57d2bbe64f9e1e4": "Review-Schleife konnte nicht gestartet werden",
   "3bb09a76f9b8b2a6": [["handle"], " · online"],
-  "ec961b47ab2b9926": "Schreib dem Team… @ zum Erwähnen, # zum Verlinken eines Threads",
   "b04950b94e60326e": "GIPHY durchsuchen…",
   "17bd5f2cc656eb45": "Wird abgemeldet...",
   "f29ce811058f67c1": "GIF auswählen",
@@ -23591,7 +23588,7 @@
     },
     " hat nicht geantwortet. Das Laufwerk ist möglicherweise eingefroren oder getrennt."
   ],
-  "d982d7e095fbfa5d": "Antwort auf Nachricht",
+  "844f581f32518746": ["Antwort auf ", ["name"]],
   "ead990a5f49fd05a": "Review-Schleife beenden",
   "35d9a872987b899f": "Noch keine Google-Teammitglieder.",
   "27f1b6647cccd53a": "Nicht lesbar",
@@ -23629,7 +23626,6 @@
   "f1052e564b98132e": "Agent-Thread",
   "9ae700184edb0d32": "Ein Anbieterwechsel jetzt würde die laufende Runde beenden.",
   "ba69853da4056950": "Nachricht",
-  "ced6cc02ab63c662": "Reaktionen aktiviert",
   "5f65c009cc4d3b7b": "Teammitglieder",
   "b488b44402534e44": "Ursprüngliche Zugehörigkeit verwenden",
   "b60f2330a7556574": "Review-Thread öffnen",
@@ -23645,7 +23641,6 @@
   "84bfecb35c76eec7": "Review-Schleife konnte nicht gestoppt werden",
   "456e572d4682ad4d": "In Diskussion zitieren",
   "f11358cea37a7066": "Review-Schleife starten...",
-  "08f530722ccb52ef": "Team-Diskussion",
   "82463d72f8182c2f": ["Review-Schleife: ", ["status"]],
   "09cf8d9ad9b398fa": [
     [
@@ -23665,7 +23660,6 @@
   "9292f5029c64b4f9": "Antwort",
   "749c98dac941f75d": "Schleife starten",
   "1116f519001d692f": "Der Nebenthread hat die Nachricht nicht angenommen. Bitte versuche es erneut.",
-  "6489d139e6d8bede": "Ein gemeinsamer Nebenthread für diesen Agent-Thread.",
   "151baa0070a01896": "Warte, bis die Runde abgeschlossen ist",
   "f41ad7056b7dfa31": ["Zu ", ["name"], " in ", ["title"], " wechseln"],
   "c3286dd36cba1a1a": "GIF auswählen",
@@ -23720,19 +23714,6 @@
       "v": "v"
     }
   ],
-  "71be68ca15b2d4ee": [
-    "Antwort an ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    ":",
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
   "2d24b3e3e48acece": "GIF",
   "d983517bdb485214": "Diese Diskussion ist archiviert.",
   "3e10062deffdf3e5": [
@@ -23757,7 +23738,6 @@
     ". Gib Speicherplatz frei, sonst können Nachrichten möglicherweise nicht gespeichert werden."
   ],
   "947ceead44d7e97f": "Jetzt online",
-  "4f113bb0bc732b3d": "Entfernen",
   "96935c234242e108": "Ansehen lassen",
   "0cd4777e7f8e3943": "Neue Schleife starten...",
   "8748c5d75a58f27c": ["Mit ", ["emoji"], " reagieren"],
@@ -23783,5 +23763,13 @@
   "ef504ed071f69a44": "Wird gestartet...",
   "899b8bee70de1d0f": "Ein zweites Modell reviewt deinen lokalen Checkout dieses Pull Requests. Der Agent dieses Threads beantwortet jedes Review. Nichts wird gepusht, bis der Reviewer zustimmt. Dann pusht der Agent einmal und vermerkt das Review im Pull Request. Du bekommst eine Benachrichtigung, wenn die Schleife endet oder dich braucht.",
   "1938bd55c89b26c4": "Abmelden fehlgeschlagen",
-  "4702c49f21c1e148": [["bytes"], " auf ", ["label"], " freigegeben"]
+  "4702c49f21c1e148": [["bytes"], " auf ", ["label"], " freigegeben"],
+  "11aaa46d89fd2a3d": "Team-Diskussion",
+  "4b0714707a52c1ef": "Sprich mit deinen Teammitgliedern, getrennt vom Agenten.",
+  "dcdf600c730b214c": "Schreib dem Team… @ zum Erwähnen, # zum Verlinken eines Threads",
+  "e74cb8ceac2fe4e9": "Anhänge entfernen",
+  "e572fd3051ade8d4": "Bilder anhängen",
+  "f4698801cfc28718": "Besprich es mit deinem Team",
+  "f1ebda3752a7d6f2": "Nachrichten hier gehen an dein Team, nicht an den Agenten. Zitiere eine Agentenantwort mit „Diskutieren“ darunter.",
+  "f532284cbbd62020": "Bilder anhängen"
 }
