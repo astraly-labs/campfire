@@ -118,11 +118,12 @@
     "apps/web": {
       // Worktree setup (scripts/setup-worktree.ts) runs this directly, and evidence
       // fixtures run under node.
-      // Upstream's release workflow runs verify-built-boot; Campfire keeps its own workflows.
+      // Upstream's workflows run verify-built-boot and verify-eager-chunks; Campfire keeps its own workflows.
       "entry": [
         "src/epubPreviewMain.tsx!",
         "scripts/warm-dep-cache.ts",
         "scripts/verify-built-boot.ts",
+        "scripts/verify-eager-chunks.ts",
         "test/fixtures/**/*.mjs",
       ],
       // UI component modules are copied and adapted as cohesive sets. Keep their

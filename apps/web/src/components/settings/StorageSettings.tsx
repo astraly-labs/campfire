@@ -716,40 +716,38 @@ function DisksSection() {
   const clearNow = async () => {
     if (pending) return;
     setPending(true);
-    try {
-      await Promise.all(
-        clearable.map(async ({ environment }) => {
-          const result = await clear({ environmentId: environment.environmentId, input: {} });
-          if (result._tag === "Success") {
-            const failures = result.value.entries.filter((entry) => entry.outcome === "failed");
-            toastManager.add(
-              failures.length > 0
-                ? {
-                    type: "error",
-                    title: gt`${plural({ count: failures.length }, { one: part`${{ count: failures.length }} build cache couldn't be removed on ${{ label: environment.label }}`, other: part`${{ count: failures.length }} build caches couldn't be removed on ${{ label: environment.label }}` })}`,
-                    description: `${failures[0]!.path}: ${failures[0]!.reason}`,
-                  }
-                : {
-                    type: "success",
-                    title: gt`${{ bytes: formatBytes(result.value.bytesFreed) }} freed on ${{ label: environment.label }}`,
-                  },
-            );
-          } else if (!isAtomCommandInterrupted(result)) {
-            toastManager.add({
-              type: "error",
-              title: gt`Could not clear build caches on ${{ label: environment.label }}`,
-              description: atomCommandFailureMessage(result, await getMessages()),
-            });
-          }
-          appAtomRegistry.refresh(
-            serverEnvironment.storageUsage({ environmentId: environment.environmentId, input: {} }),
+    await Promise.all(
+      clearable.map(async ({ environment }) => {
+        const result = await clear({ environmentId: environment.environmentId, input: {} });
+        if (result._tag === "Success") {
+          const failures = result.value.entries.filter((entry) => entry.outcome === "failed");
+          toastManager.add(
+            failures.length > 0
+              ? {
+                  type: "error",
+                  title: gt`${plural({ count: failures.length }, { one: part`${{ count: failures.length }} build cache couldn't be removed on ${{ label: environment.label }}`, other: part`${{ count: failures.length }} build caches couldn't be removed on ${{ label: environment.label }}` })}`,
+                  description: `${failures[0]!.path}: ${failures[0]!.reason}`,
+                }
+              : {
+                  type: "success",
+                  title: gt`${{ bytes: formatBytes(result.value.bytesFreed) }} freed on ${{ label: environment.label }}`,
+                },
           );
-        }),
-      );
-    } finally {
+        } else if (!isAtomCommandInterrupted(result)) {
+          toastManager.add({
+            type: "error",
+            title: gt`Could not clear build caches on ${{ label: environment.label }}`,
+            description: atomCommandFailureMessage(result, await getMessages()),
+          });
+        }
+        appAtomRegistry.refresh(
+          serverEnvironment.storageUsage({ environmentId: environment.environmentId, input: {} }),
+        );
+      }),
+    ).finally(() => {
       setPending(false);
       setConfirming(false);
-    }
+    });
   };
 
   return (

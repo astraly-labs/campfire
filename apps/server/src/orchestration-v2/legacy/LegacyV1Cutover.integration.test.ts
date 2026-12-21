@@ -1041,6 +1041,12 @@ describe("orchestration v2 legacy v1 cutover", () => {
         );
         assert.deepStrictEqual(divergenceLog?.annotations.divergent, [
           "41:ThreadSummaryTimeline (this build: AuthSessionClientConnection)",
+          "44:ClearAutomaticProjectModelDefaults (this build: ProjectionThreadSideThreads)",
+          "45:ProjectionProjectsAutoPull (this build: ProjectionCollaborationIdentity)",
+          "46:RepairAutomaticSettlementTimestamps (this build: CanonicalizeProjectionSideThreads)",
+          "47:ProjectionProjectIcon (this build: ProjectionProjectsDefaultReviewModelSelection)",
+          "48:ProjectionThreadBranchPullRequest (this build: ProjectionThreadsReviewKind)",
+          "49:ProjectionThreadsActiveOrderKey (this build: ReconcileCollidedMigrationHistory)",
         ]);
         assert.equal(firstBoot.migration41Name, "ThreadSummaryTimeline");
 

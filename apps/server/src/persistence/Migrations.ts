@@ -45,6 +45,10 @@ const reconcileAllCollidedHistory = runInOrder([
   () => import("./Migrations/038_ProjectionThreadsPinOrderKey.ts"),
   () => import("./Migrations/039_ProjectionProjectsDefaultThreadEnvMode.ts"),
   () => import("./Migrations/043_ProjectionThreadsUnsettledAt.ts"),
+  () => import("./Migrations/044_ProjectionThreadSideThreads.ts"),
+  () => import("./Migrations/045_ProjectionCollaborationIdentity.ts"),
+  () => import("./Migrations/047_ProjectionProjectsDefaultReviewModelSelection.ts"),
+  () => import("./Migrations/048_ProjectionThreadsReviewKind.ts"),
 ]);
 
 // Upstream migrations 45-61 run as Campfire ids 51-67, and 62-173 as 72-183. Translate every
