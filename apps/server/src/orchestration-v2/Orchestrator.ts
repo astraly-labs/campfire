@@ -265,6 +265,7 @@ import {
 } from "./pullRequestReviewLoop.ts";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as ServerSettings from "../serverSettings.ts";
+import { ACCOUNT_FAILOVER_CLASSES } from "./accountFailover.ts";
 import { limitRecoveryCommand } from "./usageLimitRecovery.ts";
 
 const isMessageQuestionAnswer = Schema.is(
@@ -8554,7 +8555,11 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         command.dispatchMode.type !== "start_immediately" ||
         source === undefined ||
         (source.status !== "interrupted" &&
-          !(source.status === "failed" && limited?.class === "usage_limit")) ||
+          !(
+            source.status === "failed" &&
+            limited !== null &&
+            ACCOUNT_FAILOVER_CLASSES.has(limited.class)
+          )) ||
         latestExecutedRun(projection.runs)?.id !== source.id ||
         projection.thread.archivedAt !== null ||
         projection.thread.deletedAt !== null ||

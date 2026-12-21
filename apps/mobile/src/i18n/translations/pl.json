@@ -2938,6 +2938,8 @@
   "f10b70ce3d236ea6": "Pozwalaj agentom używać przeglądarki podglądu w aplikacji.",
   "053874d81eaeaa89": "Limity użycia",
   "0b9bf3c26e587da8": "Wznawiaj po limitach użycia",
+  "66dcc5de1d9d123d": "Kontynuuj na innym koncie",
+  "5b315b74706b19f5": "Gdy tura zatrzyma się na limicie użycia lub błędzie dostawcy, kontynuuj ją na następnym koncie tego samego dostawcy, z tym samym modelem i myśleniem. Każde konto jest próbowane raz.",
   "537b13fd9a0e132a": "Automatycznie wznawiaj wątki, gdy ich limity użycia się resetują. Możesz anulować automatyczne wznawianie w każdym wątku.",
   "f969738f6417c716": "Uśpij do resetu limitów",
   "a2311e0445c5d648": "Usypiaj wątki do czasu resetu ich limitów użycia. Włącz automatyczne wznawianie, aby kontynuować agenta po resecie.",

@@ -727,6 +727,15 @@ export function ServerSettingsScreen() {
                   ),
                 )}
                 {toggle(
+                  "failoverToOtherAccounts",
+                  m(msg("Continue on another account")),
+                  m(
+                    msg(
+                      "When a turn stops on a usage limit or a provider error, continue it on your next account of the same provider, with the same model and thinking. Tries each account once.",
+                    ),
+                  ),
+                )}
+                {toggle(
                   "snoozeLimitedThreads",
                   m(msg("Snooze until limits reset")),
                   m(

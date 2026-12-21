@@ -2854,6 +2854,8 @@
   "f10b70ce3d236ea6": "Autorise les agents à utiliser le navigateur d’aperçu intégré.",
   "053874d81eaeaa89": "Limites d’utilisation",
   "0b9bf3c26e587da8": "Reprendre après les limites d’utilisation",
+  "66dcc5de1d9d123d": "Continuer sur un autre compte",
+  "5b315b74706b19f5": "Quand un tour s’arrête sur une limite d’utilisation ou une erreur du fournisseur, le reprendre sur votre compte suivant du même fournisseur, avec le même modèle et la même réflexion. Chaque compte n’est essayé qu’une fois.",
   "537b13fd9a0e132a": "Reprend automatiquement les fils quand leurs limites d’utilisation sont réinitialisées. Vous pouvez annuler la reprise automatique dans chaque fil.",
   "f969738f6417c716": "Reporter jusqu’à la réinitialisation des limites",
   "a2311e0445c5d648": "Reporte les fils jusqu’à la réinitialisation de leurs limites d’utilisation. Activez la reprise automatique pour que l’agent continue après la réinitialisation.",

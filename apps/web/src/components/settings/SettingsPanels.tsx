@@ -582,6 +582,9 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(settings.autoResumeLimitedThreads !== DEFAULT_UNIFIED_SETTINGS.autoResumeLimitedThreads
       ? [gt`Resume after usage limits`]
       : []),
+    ...(settings.failoverToOtherAccounts !== DEFAULT_UNIFIED_SETTINGS.failoverToOtherAccounts
+      ? [gt`Continue on another account`]
+      : []),
     ...(settings.snoozeLimitedThreads !== DEFAULT_UNIFIED_SETTINGS.snoozeLimitedThreads
       ? [gt`Snooze until limits reset`]
       : []),
@@ -774,6 +777,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       sidebarAutoSettleKeepPullRequests: DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleKeepPullRequests,
       sidebarAutoSettleOnMerge: DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleOnMerge,
       autoResumeLimitedThreads: DEFAULT_UNIFIED_SETTINGS.autoResumeLimitedThreads,
+      failoverToOtherAccounts: DEFAULT_UNIFIED_SETTINGS.failoverToOtherAccounts,
       snoozeLimitedThreads: DEFAULT_UNIFIED_SETTINGS.snoozeLimitedThreads,
       snoozePresets: DEFAULT_UNIFIED_SETTINGS.snoozePresets,
       responseStreamingMode: DEFAULT_UNIFIED_SETTINGS.responseStreamingMode,
@@ -2169,6 +2173,22 @@ export function ThreadsSettingsPanel() {
                 updateSettings({ autoResumeLimitedThreads: Boolean(checked) })
               }
               aria-label={gt`Resume after usage limits`}
+            />
+          }
+        />
+        <SettingsRow
+          serverScoped
+          {...setting("failover-to-other-accounts")}
+          description={gt`When a turn stops on a usage limit or a provider error, continue it on your next account of the same provider, with the same model and thinking. Tries each account once.`}
+          settingKeys={["failoverToOtherAccounts"]}
+          control={
+            <ScopedSwitch
+              settingKeys={["failoverToOtherAccounts"]}
+              checked={settings.failoverToOtherAccounts}
+              onCheckedChange={(checked) =>
+                updateSettings({ failoverToOtherAccounts: Boolean(checked) })
+              }
+              aria-label={gt`Continue on another account`}
             />
           }
         />
