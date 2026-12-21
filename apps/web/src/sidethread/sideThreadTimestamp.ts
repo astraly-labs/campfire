@@ -1,7 +1,7 @@
 import type { TimestampFormat } from "@t3tools/contracts/settings";
-import { msg } from "gt-react";
+import { mSource, msg } from "gt-react";
 
-import { m, type MessageResolver } from "../i18n/messages";
+import type { MessageResolver } from "../i18n/messages";
 import { formatChatTimestampTooltip, formatDayAwareTimestamp } from "../timestampFormat";
 
 /**
@@ -12,7 +12,7 @@ export function sideThreadMessageTimestamp(
   message: { readonly createdAt: string; readonly editedAt?: string | undefined },
   timestampFormat: TimestampFormat,
   nowMs: number = Date.now(),
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): { readonly label: string; readonly title: string } {
   const label = formatDayAwareTimestamp(
     message.createdAt,

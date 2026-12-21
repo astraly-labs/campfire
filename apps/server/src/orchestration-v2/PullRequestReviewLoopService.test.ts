@@ -34,7 +34,7 @@ import * as Stream from "effect/Stream";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
 import * as ServerSettings from "../serverSettings.ts";
-import { CodexProviderCapabilitiesV2 } from "./Adapters/CodexAdapterV2.ts";
+import { CodexProviderCapabilities } from "./Adapters/CodexAdapterSupport.ts";
 import * as CommandReceiptStore from "./CommandReceiptStore.ts";
 import * as EffectOutbox from "./EffectOutbox.ts";
 import * as EventSink from "./EventSink.ts";
@@ -43,7 +43,7 @@ import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
 import * as PullRequestReviewLoopService from "./PullRequestReviewLoopService.ts";
 import * as ThreadManagementService from "./ThreadManagementService.ts";
-import * as ProviderReplayHarness from "./testkit/ProviderReplayHarness.ts";
+import * as ProviderReplayHarness from "../../testkit/ProviderReplayHarness.ts";
 
 const authorModel = {
   instanceId: ProviderInstanceId.make("codex"),
@@ -70,19 +70,19 @@ const scriptedAdapter = (
   model: ModelSelection,
   driverName: string,
   replies: Array<Reply>,
-): ProviderAdapter.ProviderAdapterV2["Service"] => {
+): ProviderAdapter.ProviderAdapter["Service"] => {
   const driver = ProviderDriverKind.make(driverName);
   return {
     instanceId: model.instanceId,
     driver,
-    getCapabilities: () => Effect.succeed(CodexProviderCapabilitiesV2),
+    getCapabilities: () => Effect.succeed(CodexProviderCapabilities),
     planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" }),
     openSession: (input) =>
       Effect.gen(function* () {
-        const events = yield* PubSub.unbounded<ProviderAdapter.ProviderAdapterV2Event>();
+        const events = yield* PubSub.unbounded<ProviderAdapter.ProviderAdapterEvent>();
         const now = yield* DateTime.now;
         const providerTurn = (
-          turn: ProviderAdapter.ProviderAdapterV2TurnInput,
+          turn: ProviderAdapter.ProviderAdapterTurnInput,
           status: "running" | "completed" | "failed" | "interrupted",
           at: DateTime.Utc,
         ) => ({
@@ -104,7 +104,7 @@ const scriptedAdapter = (
             completedAt: status === "running" ? null : at,
           },
         });
-        const finish = (turn: ProviderAdapter.ProviderAdapterV2TurnInput, reply: Reply) =>
+        const finish = (turn: ProviderAdapter.ProviderAdapterTurnInput, reply: Reply) =>
           Effect.gen(function* () {
             const at = yield* DateTime.now;
             const status = reply.status ?? "completed";
@@ -169,7 +169,7 @@ const scriptedAdapter = (
             status: "ready",
             cwd: input.runtimePolicy.cwd ?? "/workspace",
             model: input.modelSelection.model,
-            capabilities: CodexProviderCapabilitiesV2,
+            capabilities: CodexProviderCapabilities,
             createdAt: now,
             updatedAt: now,
             lastError: null,
@@ -210,7 +210,7 @@ const scriptedAdapter = (
           readThreadSnapshot: unsupported,
           rollbackThread: unsupported,
           forkThread: unsupported,
-        } satisfies ProviderAdapter.ProviderAdapterV2SessionRuntime;
+        } satisfies ProviderAdapter.ProviderAdapterSessionRuntime;
       }),
   };
 };

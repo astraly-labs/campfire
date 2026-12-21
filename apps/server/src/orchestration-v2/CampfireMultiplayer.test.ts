@@ -17,10 +17,10 @@ import {
   type ProviderSessionId,
 } from "@t3tools/contracts";
 import type {
-  ProviderAdapterV2,
-  ProviderAdapterV2Event,
-  ProviderAdapterV2SessionRuntime,
-  ProviderAdapterV2TurnInput,
+  ProviderAdapter,
+  ProviderAdapterEvent,
+  ProviderAdapterSessionRuntime,
+  ProviderAdapterTurnInput,
 } from "@t3tools/provider-core/server/ProviderAdapter";
 import { checkpointWorkspace } from "@t3tools/provider-testing/replayWorkspace";
 import * as DateTime from "effect/DateTime";
@@ -33,11 +33,11 @@ import * as Stream from "effect/Stream";
 import * as AuthSessions from "../persistence/AuthSessions.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as UserMemory from "../persistence/UserMemory.ts";
-import { CodexProviderCapabilitiesV2 } from "./Adapters/CodexAdapterV2.ts";
+import { CodexProviderCapabilities } from "./Adapters/CodexAdapterSupport.ts";
 import * as Orchestrator from "./Orchestrator.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
-import * as ProviderReplayHarness from "./testkit/ProviderReplayHarness.ts";
+import * as ProviderReplayHarness from "../../testkit/ProviderReplayHarness.ts";
 import * as TurnAuthorService from "./TurnAuthorService.ts";
 
 type MessageDispatch = Extract<OrchestrationV2Command, { readonly type: "message.dispatch" }>;
@@ -51,13 +51,13 @@ it.live(
   () =>
     Effect.gen(function* () {
       const starts = yield* Queue.unbounded<{
-        readonly turn: ProviderAdapterV2TurnInput;
+        readonly turn: ProviderAdapterTurnInput;
         readonly providerSessionId: ProviderSessionId;
       }>();
-      const adapter: ProviderAdapterV2["Service"] = {
+      const adapter: ProviderAdapter["Service"] = {
         instanceId,
         driver: ProviderDriverKind.make("codex"),
-        getCapabilities: () => Effect.succeed(CodexProviderCapabilitiesV2),
+        getCapabilities: () => Effect.succeed(CodexProviderCapabilities),
         planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" }),
         openSession: (input) =>
           Effect.gen(function* () {
@@ -90,7 +90,7 @@ it.live(
                 status: "ready",
                 cwd: input.runtimePolicy.cwd ?? "/workspace",
                 model: input.modelSelection.model,
-                capabilities: CodexProviderCapabilitiesV2,
+                capabilities: CodexProviderCapabilities,
                 createdAt: now,
                 updatedAt: now,
                 lastError: null,
@@ -113,7 +113,7 @@ it.live(
               readThreadSnapshot: unsupported,
               rollbackThread: unsupported,
               forkThread: unsupported,
-            } satisfies ProviderAdapterV2SessionRuntime;
+            } satisfies ProviderAdapterSessionRuntime;
           }),
       };
       const database = SqlitePersistence.layerMemory;
@@ -271,17 +271,17 @@ it.live("tells the provider who sent each turn and steer, with only that sender'
   Effect.gen(function* () {
     const sharedThreadId = ThreadId.make("thread:authors:shared");
     const liveThreadId = ThreadId.make("thread:authors:live");
-    const starts = yield* Queue.unbounded<ProviderAdapterV2TurnInput>();
+    const starts = yield* Queue.unbounded<ProviderAdapterTurnInput>();
     const steers = yield* Queue.unbounded<string>();
     const driver = ProviderDriverKind.make("codex");
-    const adapter: ProviderAdapterV2["Service"] = {
+    const adapter: ProviderAdapter["Service"] = {
       instanceId,
       driver,
-      getCapabilities: () => Effect.succeed(CodexProviderCapabilitiesV2),
+      getCapabilities: () => Effect.succeed(CodexProviderCapabilities),
       planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" }),
       openSession: (input) =>
         Effect.gen(function* () {
-          const events = yield* PubSub.unbounded<ProviderAdapterV2Event>();
+          const events = yield* PubSub.unbounded<ProviderAdapterEvent>();
           const now = yield* DateTime.now;
           return {
             instanceId,
@@ -294,7 +294,7 @@ it.live("tells the provider who sent each turn and steer, with only that sender'
               status: "ready",
               cwd: input.runtimePolicy.cwd ?? "/workspace",
               model: input.modelSelection.model,
-              capabilities: CodexProviderCapabilitiesV2,
+              capabilities: CodexProviderCapabilities,
               createdAt: now,
               updatedAt: now,
               lastError: null,
@@ -360,7 +360,7 @@ it.live("tells the provider who sent each turn and steer, with only that sender'
             readThreadSnapshot: unsupported,
             rollbackThread: unsupported,
             forkThread: unsupported,
-          } satisfies ProviderAdapterV2SessionRuntime;
+          } satisfies ProviderAdapterSessionRuntime;
         }),
     };
     const database = SqlitePersistence.layerMemory;

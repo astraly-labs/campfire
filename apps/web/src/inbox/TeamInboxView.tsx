@@ -1,4 +1,4 @@
-import { T, useGT, Var } from "gt-react";
+import { T, useGT, useMessages, Var } from "gt-react";
 import { AtSignIcon, BellIcon, CheckCheckIcon, CheckIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
@@ -12,7 +12,7 @@ import { WorkspacePageHeader } from "../components/WorkspacePageHeader";
 import { isElectron } from "../env";
 import { useNowMinute } from "../hooks/useNowMinute";
 import { cn } from "../lib/utils";
-import { formatRelativeTimeLabel } from "../timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import {
   countUnreadTeamInboxItems,
   teamInboxSections,
@@ -270,10 +270,11 @@ function TeamInboxRow({
 // Its own component so the minute tick re-renders the times, not the list. It reads that tick
 // because the compiler caches a render-time Date.now() on the timestamp.
 function InboxTime({ createdAt }: { readonly createdAt: string }) {
+  const m = useMessages();
   const nowMs = Date.parse(`${useNowMinute()}:00.000Z`);
   return (
     <time dateTime={createdAt} className="text-xs text-muted-foreground tabular-nums">
-      {formatRelativeTimeLabel(createdAt, nowMs)}
+      {formatRelativeTimeLabel(createdAt, m, nowMs)}
     </time>
   );
 }

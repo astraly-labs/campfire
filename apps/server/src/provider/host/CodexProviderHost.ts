@@ -25,13 +25,13 @@ const protocolError = (detail: string, payload?: unknown) =>
     detail,
     ...(payload === undefined ? {} : { payload }),
   });
-const isAdapterError = Schema.is(Adapter.ProviderAdapterV2Error);
+const isAdapterError = Schema.is(Adapter.ProviderAdapterError);
 type HostEvent = Extract<Protocol.ServerMessage, { readonly sequence: number }>;
 type Command = Extract<Protocol.ClientMessage, { readonly type: "command" }>;
 type SessionDescription = typeof Protocol.SessionDescription.Type;
 
 export interface HostedCodexAdapter {
-  readonly adapter: Adapter.ProviderAdapterV2["Service"];
+  readonly adapter: Adapter.ProviderAdapter["Service"];
   readonly setMcpSessions: (
     sessions: ReadonlyArray<typeof Protocol.McpSession.Type>,
   ) => Promise<void>;
@@ -40,8 +40,8 @@ export interface HostedCodexAdapter {
     runtime: typeof Protocol.EffectiveRuntime.Type | undefined,
     scope: Scope.Closeable,
   ) => Effect.Effect<
-    Adapter.ProviderAdapterV2SessionRuntime,
-    Adapter.ProviderAdapterV2Error | ProviderAdapterDriverCreateError
+    Adapter.ProviderAdapterSessionRuntime,
+    Adapter.ProviderAdapterError | ProviderAdapterDriverCreateError
   >;
   readonly close: () => Promise<void>;
 }
@@ -73,7 +73,7 @@ interface Launch {
 interface HostedSession {
   readonly input: typeof Protocol.OpenSession.Type;
   readonly launch: Launch;
-  readonly runtime: Adapter.ProviderAdapterV2SessionRuntime;
+  readonly runtime: Adapter.ProviderAdapterSessionRuntime;
   readonly scope: Scope.Closeable;
   readonly turns: Map<string, typeof Protocol.Turn.Type>;
   readonly starts: Map<string, Promise<void>>;
@@ -363,7 +363,7 @@ export async function startCodexProviderHostServer(options: CodexProviderHostSer
                 `Codex instance ${instanceId} applies its new configuration once its open sessions end. Retry after that.`,
               );
             const scope = await Effect.runPromise(Scope.make());
-            let runtime: Adapter.ProviderAdapterV2SessionRuntime;
+            let runtime: Adapter.ProviderAdapterSessionRuntime;
             try {
               runtime = await Effect.runPromise(hosted.openSession(input, effectiveRuntime, scope));
               if (state.failed) throw protocolError(state.failed);

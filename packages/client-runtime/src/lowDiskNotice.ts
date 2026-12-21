@@ -1,5 +1,5 @@
 import type { ServerLowDiskVolume } from "@t3tools/contracts";
-import { mFallback, msg } from "gt-i18n";
+import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 
 const GIB = 1024 ** 3;
@@ -26,7 +26,7 @@ function freeSpace(volume: ServerLowDiskVolume, resolve: M): string {
 /** The warning web and mobile show while the server reports low disk space. */
 export function lowDiskNotice(
   volumes: ReadonlyArray<ServerLowDiskVolume> | undefined,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): LowDiskNotice | null {
   if (volumes === undefined || volumes.length === 0) return null;
   const summary = volumes.map((volume) => freeSpace(volume, resolve)).join("; ");

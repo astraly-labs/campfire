@@ -11,7 +11,7 @@ const READ_BATCH = 4;
  */
 export function linkedIssuesState<Link>(
   links: ReadonlyArray<Link>,
-  read: (link: Link) => AsyncResult.AsyncResult<{ readonly state: IssueState }, unknown>,
+  read: (link: Link) => AsyncResult.AsyncResult<{ readonly state: IssueState } | null, unknown>,
 ): IssueState | null {
   const states: Array<IssueState | undefined> = [];
   for (let start = 0; start < links.length; start += READ_BATCH) {

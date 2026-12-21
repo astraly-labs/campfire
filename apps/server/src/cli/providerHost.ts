@@ -12,10 +12,8 @@ import * as ProviderEventLoggers from "@t3tools/provider-core/server/ProviderEve
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as PortScanner from "../preview/PortScanner.ts";
 import { ServerConfig } from "../config.ts";
-import {
-  createLocalCodexAdapterV2,
-  layerAppServerClientFactory,
-} from "../orchestration-v2/Adapters/CodexAdapterV2.ts";
+import { createLocalCodexAdapter } from "../orchestration-v2/Adapters/CodexAdapter.ts";
+import { layerAppServerClientFactory } from "../orchestration-v2/Adapters/CodexAdapterSupport.ts";
 import {
   startCodexProviderHostServer,
   type HostedCodexAdapter,
@@ -25,6 +23,7 @@ import {
   resolveManagedCodexHomeLayout,
 } from "../provider/CodexManagedHome.ts";
 import { managedCodexRuntimeProblem } from "../provider/CodexManagedRuntime.ts";
+import * as ServerSettings from "../serverSettings.ts";
 import { resolveServerConfig, sharedServerCommandFlags } from "./config.ts";
 
 export class CodexProviderHostStartupError extends Schema.TaggedError<CodexProviderHostStartupError>()(
@@ -39,7 +38,7 @@ const runCodexProviderHost = Effect.fn("runCodexProviderHost")(function* (
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const context = yield* Effect.context<
-    | Effect.Services<ReturnType<typeof createLocalCodexAdapterV2>>
+    | Effect.Services<ReturnType<typeof createLocalCodexAdapter>>
     | McpProviderSessions.McpProviderSessions
   >();
   const runPromise = Effect.runPromiseWith(context);
@@ -60,11 +59,12 @@ const runCodexProviderHost = Effect.fn("runCodexProviderHost")(function* (
             const continuation = { offer: hooks.continuation, take: Effect.never };
             const make = (
               resolveRuntime?: NonNullable<
-                Parameters<typeof createLocalCodexAdapterV2>[1]
+                Parameters<typeof createLocalCodexAdapter>[1]
               >["resolveRuntime"],
             ) =>
-              createLocalCodexAdapterV2(configuration, {
+              createLocalCodexAdapter(configuration, {
                 onUsageLimits: hooks.usage,
+                remembersToolApprovals: false,
                 ...(resolveRuntime === undefined ? {} : { resolveRuntime }),
               }).pipe(
                 Effect.provideService(
@@ -138,6 +138,7 @@ const runCodexProviderHost = Effect.fn("runCodexProviderHost")(function* (
 });
 
 // The host process cannot feed the server's preview scanner, so hosted agents stay untracked.
+// Nor may it write the settings file its server owns; the adapter only sees defaults here.
 const layerHost = Layer.mergeAll(
   IdAllocator.layer,
   McpProviderSessions.layer,
@@ -149,7 +150,7 @@ const layerHost = Layer.mergeAll(
       ),
     ),
   ),
-).pipe(Layer.provideMerge(PortScanner.layerTest));
+).pipe(Layer.provideMerge(Layer.mergeAll(PortScanner.layerTest, ServerSettings.layerTest())));
 export const providerHostCommand = Command.make("provider-host", {
   ...sharedServerCommandFlags,
 }).pipe(

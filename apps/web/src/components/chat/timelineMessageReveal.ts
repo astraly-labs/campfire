@@ -1,6 +1,6 @@
 import type { LegendListRef } from "@legendapp/list/react";
 import type { MessageId, RunId } from "@t3tools/contracts";
-import { msg } from "gt-react";
+import { getMessages, msg } from "gt-react";
 import { useEffect, useRef, type RefObject } from "react";
 import { create } from "zustand";
 
@@ -8,7 +8,6 @@ import {
   resolveAssistantCitationRange,
   type AssistantTextSelector,
 } from "~/lib/assistantTextSelection";
-import { m } from "~/i18n/messages";
 import { toastManager } from "../ui/toast";
 
 const REVEAL_HIGHLIGHT_MS = 2_000;
@@ -183,11 +182,13 @@ export function useTimelineMessageReveal(input: {
         return;
       case "missing":
         settle(pending, false);
-        toastManager.add({
-          type: "warning",
-          title: m(msg("Could not find the quoted message")),
-          description: m(msg("It may have been removed from this thread.")),
-        });
+        void getMessages().then((m) =>
+          toastManager.add({
+            type: "warning",
+            title: m(msg("Could not find the quoted message")),
+            description: m(msg("It may have been removed from this thread.")),
+          }),
+        );
         return;
     }
   }, [

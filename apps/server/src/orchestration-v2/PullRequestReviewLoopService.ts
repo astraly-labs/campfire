@@ -46,6 +46,7 @@ import {
   type ReviewLoopDecision,
   reviewLoopEndText,
   reviewLoopStepProgress,
+  reviewsLoop,
   type ReviewThreadFacts,
 } from "./pullRequestReviewLoop.ts";
 import * as ThreadManagementService from "./ThreadManagementService.ts";
@@ -246,7 +247,7 @@ export const make = Effect.gen(function* () {
           ? { status: "deleted" }
           : thread.archivedAt !== null
             ? { status: "archived" }
-            : !holdsMarker(thread, link, loop.id)
+            : !reviewsLoop(thread, link, loop.id)
               ? { status: "missing" }
               : {
                   status: "live",

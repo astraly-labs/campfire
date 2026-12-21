@@ -126,6 +126,11 @@ const tokenFromBytes = (bytes: Uint8Array): string => Buffer.from(bytes).toStrin
 const idleMs = (since: AliveMark, now: AliveMark): number =>
   Math.max(now.wallMs - since.wallMs, now.monotonicMs - since.monotonicMs);
 
+const latestAliveMark = (previous: AliveMark, next: AliveMark): AliveMark => ({
+  wallMs: next.wallMs,
+  monotonicMs: Math.max(previous.monotonicMs, next.monotonicMs),
+});
+
 const getHttpMcpEndpointHost = (address: NetAddress.IpAddress): string =>
   NetAddress.isUnspecified(address)
     ? "127.0.0.1"
@@ -238,14 +243,16 @@ const makeWithOptions = Effect.fn("McpSessionRegistry.make")(function* (
   const modifyRecords = <A>(
     update: (
       records: ReadonlyMap<string, CredentialRecord>,
+      alive: AliveMark,
     ) => readonly [A, ReadonlyMap<string, CredentialRecord>],
     forcePersist = false,
   ) =>
     SynchronizedRef.modifyEffect(state, ({ records }) =>
       Effect.gen(function* () {
-        const [result, next] = update(records);
+        const alive = yield* currentAliveMark;
+        const [result, next] = update(records, alive);
         if (next !== records) {
-          const { wallMs } = yield* currentAliveMark;
+          const { wallMs } = alive;
           if (forcePersist || wallMs - lastPersistedAt >= PERSIST_INTERVAL_MS) {
             yield* persist(next);
             lastPersistedAt = wallMs;
@@ -311,8 +318,7 @@ const makeWithOptions = Effect.fn("McpSessionRegistry.make")(function* (
   })(function* (rawToken) {
     if (rawToken.length === 0) return undefined;
     const tokenHash = yield* hashToken(rawToken);
-    const alive = yield* currentAliveMark;
-    return yield* modifyRecords((records) => {
+    return yield* modifyRecords((records, alive) => {
       const record = records.get(tokenHash);
       if (!record || record.expired) return [undefined, records] as const;
       if (idleMs(record.lastAlive, alive) > livenessWindowMs) {
@@ -321,19 +327,22 @@ const makeWithOptions = Effect.fn("McpSessionRegistry.make")(function* (
         return [undefined, next] as const;
       }
       const next = new Map(records);
-      next.set(tokenHash, { ...record, lastAlive: alive });
+      next.set(tokenHash, { ...record, lastAlive: latestAliveMark(record.lastAlive, alive) });
       return [record.scope, next] as const;
     });
   });
 
   const touch: McpSessionRegistryShape["touch"] = Effect.fn("McpSessionRegistry.touch")(
     function* (threadId) {
-      const alive = yield* currentAliveMark;
-      yield* modifyRecords((records) => {
+      yield* modifyRecords((records, alive) => {
         const next = new Map(records);
         for (const [tokenHash, record] of records) {
           if (record.scope.thread.threadId === threadId) {
-            next.set(tokenHash, { ...record, lastAlive: alive, expired: false });
+            next.set(tokenHash, {
+              ...record,
+              lastAlive: latestAliveMark(record.lastAlive, alive),
+              expired: false,
+            });
           }
         }
         return [undefined, next] as const;

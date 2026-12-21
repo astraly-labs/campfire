@@ -34,7 +34,7 @@ const emptyHostedState = (): HostedRecoveryState => ({
 export class HostedProviderRecovery extends Context.Reference<{
   readonly preserve: (
     reattach: boolean,
-  ) => Effect.Effect<HostedRecoveryState, Adapter.ProviderAdapterV2Error>;
+  ) => Effect.Effect<HostedRecoveryState, Adapter.ProviderAdapterError>;
 }>("t3/HostedProviderRecovery", {
   defaultValue: () => ({ preserve: () => Effect.succeed(emptyHostedState()) }),
 }) {}
@@ -51,8 +51,8 @@ export const layer = Layer.effect(
     let preserved: HostedRecoveryState = emptyHostedState();
     let restored = false;
     const reattachHosted = Effect.fn("HostedProviderRecovery.reattach")(function* (
-      adapter: Adapter.ProviderAdapterV2["Service"],
-      hosted: Adapter.ProviderAdapterV2HostedSession,
+      adapter: Adapter.ProviderAdapter["Service"],
+      hosted: Adapter.ProviderAdapterHostedSession,
       threadIds: ReadonlySet<ThreadId>,
     ) {
       for (const config of hosted.mcpSessions) {
@@ -126,7 +126,7 @@ export const layer = Layer.effect(
         const relatedProviderThreadIds = relatedSubagents.flatMap((agent) =>
           agent.providerThreadId === null ? [] : [agent.providerThreadId],
         );
-        const resumeEvents: Array<Adapter.ProviderAdapterV2Event> = [
+        const resumeEvents: Array<Adapter.ProviderAdapterEvent> = [
           ...projection.turnItems
             .filter(
               (item) =>
@@ -221,7 +221,7 @@ export const layer = Layer.effect(
     // One unrecoverable hosted session must not keep the server from starting. Its runs are not
     // preserved, so startup recovery interrupts them like any other lost runtime.
     const discardHosted = Effect.fn("HostedProviderRecovery.discard")(function* (
-      hosted: Adapter.ProviderAdapterV2HostedSession,
+      hosted: Adapter.ProviderAdapterHostedSession,
       threadIds: ReadonlySet<ThreadId>,
       cause: unknown,
     ) {
@@ -249,7 +249,7 @@ export const layer = Layer.effect(
         const sessionIds = new Set<ProviderSessionId>();
         const runIds = new Set<RunId>();
         preserved = { threadIds: threadIdsToPreserve, sessionIds, runIds };
-        const runtimes: Array<Adapter.ProviderAdapterV2SessionRuntime> = [];
+        const runtimes: Array<Adapter.ProviderAdapterSessionRuntime> = [];
         for (const instanceId of yield* registry.list()) {
           const adapter = yield* registry.get(instanceId);
           if (!adapter.hostedSessions) continue;

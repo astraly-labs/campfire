@@ -1,5 +1,6 @@
 import { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
+import { mSource } from "gt-react";
 
 import {
   detectSideThreadTrigger,
@@ -120,6 +121,7 @@ describe("matchThreadLinkItems", () => {
       environmentId,
       excludeThreadId: ThreadId.make("current"),
       query,
+      resolve: mSource,
     }).map((item) => (item.type === "thread" ? item.thread.threadId : null));
 
   it("offers only active threads from this environment, never the current one", () => {
@@ -159,6 +161,7 @@ describe("matchThreadLinkItems", () => {
       environmentId,
       excludeThreadId: ThreadId.make("current"),
       query: "",
+      resolve: mSource,
     });
     expect(item && suggestionToken(item)).toBe("#Fix login bug ");
   });

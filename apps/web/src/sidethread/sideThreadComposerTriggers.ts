@@ -1,8 +1,9 @@
 import type { CollaborationUser, EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { detectComposerTrigger } from "@t3tools/shared/composerTrigger";
 
 import type { ComposerCommandItem } from "../components/chat/ComposerCommandMenu";
-import { formatRelativeTimeLabel } from "../timestampFormat";
+import type { MessageResolver } from "../i18n/messages";
 import { mentionHandleForGoogleUser } from "./takeALook";
 
 const SIDE_THREAD_SUGGESTION_LIMIT = 8;
@@ -86,6 +87,7 @@ export function matchThreadLinkItems(input: {
   readonly environmentId: EnvironmentId;
   readonly excludeThreadId: ThreadId;
   readonly query: string;
+  readonly resolve: MessageResolver;
 }): SideThreadSuggestionItem[] {
   const query = input.query.toLocaleLowerCase();
   return input.threads
@@ -104,7 +106,7 @@ export function matchThreadLinkItems(input: {
       type: "thread",
       thread: { environmentId: thread.environmentId, threadId: thread.id },
       label: thread.title,
-      description: formatRelativeTimeLabel(thread.updatedAt),
+      description: formatRelativeTimeLabel(thread.updatedAt, input.resolve),
     }));
 }
 

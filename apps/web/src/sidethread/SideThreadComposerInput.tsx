@@ -15,7 +15,7 @@ import {
 import { useComposerTriggerState } from "../components/chat/useComposerTriggerState";
 import { extendReplacementRangeForTrailingSpace, replaceTextRange } from "../composer-logic";
 import { useTheme } from "../hooks/useTheme";
-import { useThreadShells } from "../state/entities";
+import { useVisibleThreadShells } from "../state/entities";
 import {
   detectSideThreadTrigger,
   matchMentionItems,
@@ -52,6 +52,7 @@ export function SideThreadComposerInput(props: {
   const m = useMessages();
   const listId = useId();
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const composerRef = useRef<HTMLDivElement | null>(null);
   const { resolvedTheme } = useTheme();
   const [focused, setFocused] = useState(false);
   const { trigger, setTrigger, dismissTrigger } = useComposerTriggerState<SideThreadTrigger>(
@@ -64,7 +65,7 @@ export function SideThreadComposerInput(props: {
 
   const activeTrigger = props.suggestionsEnabled && focused ? trigger : null;
   // Subscribe to every thread shell only while the `#` menu needs them.
-  const threads = useThreadShells(activeTrigger?.kind === "thread");
+  const threads = useVisibleThreadShells(activeTrigger?.kind === "thread");
   const matchItems = (): SideThreadSuggestionItem[] => {
     if (activeTrigger === null) return [];
     return activeTrigger.kind === "mention"
@@ -73,6 +74,7 @@ export function SideThreadComposerInput(props: {
           threads,
           environmentId,
           excludeThreadId: threadId,
+          resolve: m,
           query: activeTrigger.query,
         });
   };
@@ -148,12 +150,13 @@ export function SideThreadComposerInput(props: {
   };
 
   return (
-    <div className="relative">
+    <div ref={composerRef} className="relative">
       {activeTrigger ? (
         // Tucked behind the textarea's top edge like the agent composer's menu drawer.
         <div className="absolute inset-x-3 bottom-full z-10 -mb-[calc(1rem+1px)]">
           <ComposerCommandMenu
             listId={listId}
+            composerFormRef={composerRef}
             items={items}
             resolvedTheme={resolvedTheme}
             isLoading={false}
@@ -163,6 +166,7 @@ export function SideThreadComposerInput(props: {
             activeItemId={activeItemId}
             onHighlightedItemChange={(itemId) => setHighlight({ itemId, searchKey })}
             onSelect={pick}
+            onDismiss={() => setTrigger(null)}
           />
         </div>
       ) : null}

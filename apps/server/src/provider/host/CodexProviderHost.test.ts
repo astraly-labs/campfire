@@ -32,10 +32,8 @@ import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import { TestClock } from "effect/testing";
-import {
-  CodexProviderCapabilitiesV2,
-  canReuseCodexContextUsage,
-} from "../../orchestration-v2/Adapters/CodexAdapterV2.ts";
+import { canReuseCodexContextUsage } from "../../orchestration-v2/Adapters/CodexAdapter.ts";
+import { CodexProviderCapabilities } from "../../orchestration-v2/Adapters/CodexAdapterSupport.ts";
 import {
   managedCodexLaunchArgs,
   managedCodexRuntimeProblem,
@@ -65,7 +63,7 @@ const session = {
   status: "running",
   cwd: "/workspace",
   model: "gpt-5.4",
-  capabilities: CodexProviderCapabilitiesV2,
+  capabilities: CodexProviderCapabilities,
   createdAt: now,
   updatedAt: now,
   lastError: null,
@@ -87,7 +85,7 @@ const providerThread = {
   createdAt: now,
   updatedAt: now,
 } as const;
-const turn: Adapter.ProviderAdapterV2TurnInput = {
+const turn: Adapter.ProviderAdapterTurnInput = {
   appThread: {
     id: threadId,
     projectId: ProjectId.make("project"),
@@ -392,7 +390,7 @@ const answer = (socket: NodeNet.Socket, message: Protocol.ClientMessage) => {
       requestId: message.requestId,
       result:
         message.operation === "capabilities"
-          ? Protocol.encode(Protocol.Capabilities, CodexProviderCapabilitiesV2)
+          ? Protocol.encode(Protocol.Capabilities, CodexProviderCapabilities)
           : Protocol.encode(Schema.Void, undefined),
     }),
   );
@@ -462,7 +460,7 @@ const makeFixture = (
     const fs = yield* FileSystem.FileSystem;
     const temp = yield* fs.makeTempDirectoryScoped({ prefix: "campfire-host-" });
     const socketPath = `${temp}/host.sock`;
-    const events = yield* Queue.unbounded<Adapter.ProviderAdapterV2Event>();
+    const events = yield* Queue.unbounded<Adapter.ProviderAdapterEvent>();
     const closed = yield* Queue.unbounded<void>();
     let opens = 0;
     let closes = 0;
@@ -475,10 +473,10 @@ const makeFixture = (
     const unsupported = Effect.fail(
       new Adapter.ProviderAdapterProtocolError({ driver, detail: "Unused fake operation." }),
     );
-    const adapter = Adapter.ProviderAdapterV2.of({
+    const adapter = Adapter.ProviderAdapter.of({
       instanceId,
       driver,
-      getCapabilities: () => Effect.succeed(CodexProviderCapabilitiesV2),
+      getCapabilities: () => Effect.succeed(CodexProviderCapabilities),
       planSelectionTransition: () => Effect.succeed(turnScopedSelectionTransition()),
       openSession: () =>
         Effect.gen(function* () {
@@ -512,7 +510,7 @@ const makeFixture = (
             readThreadSnapshot: () => unsupported,
             rollbackThread: () => unsupported,
             forkThread: () => unsupported,
-          } satisfies Adapter.ProviderAdapterV2SessionRuntime;
+          } satisfies Adapter.ProviderAdapterSessionRuntime;
         }),
     });
     const start = () =>
@@ -580,7 +578,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, McpProviderSession
           yield* firstSession.startTurn(turn);
           yield* Scope.close(firstScope, Exit.void);
           expect(fixture.counts()).toEqual({ opens: 1, starts: 1, closes: 0 });
-          const offlineEvent: Adapter.ProviderAdapterV2Event = {
+          const offlineEvent: Adapter.ProviderAdapterEvent = {
             type: "provider_thread.updated",
             driver,
             providerThread: { ...providerThread, status: "idle" },
@@ -868,7 +866,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, McpProviderSession
         const retired = yield* first
           .openSession(openInput)
           .pipe(Effect.provideService(Scope.Scope, firstScope));
-        const status = (lastError: string): Adapter.ProviderAdapterV2Event => ({
+        const status = (lastError: string): Adapter.ProviderAdapterEvent => ({
           type: "provider_session.updated",
           driver,
           providerSession: { ...session, lastError },
@@ -1037,7 +1035,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, McpProviderSession
         yield* Effect.addFinalizer(() => Scope.close(replacementScope, Exit.void));
         const replacement = yield* fixture.connect(replacementScope);
         expect(Exit.isFailure(yield* Fiber.join(failedStream))).toBe(true);
-        expect(yield* replacement.getCapabilities()).toEqual(CodexProviderCapabilitiesV2);
+        expect(yield* replacement.getCapabilities()).toEqual(CodexProviderCapabilities);
         expect(fixture.counts().closes).toBe(0);
       }),
     );
@@ -1169,7 +1167,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, McpProviderSession
         yield* Effect.promise(() => thirdConfigured.promise);
         expect(yield* client.getCapabilities().pipe(Effect.exit)).toMatchObject({
           _tag: "Success",
-          value: CodexProviderCapabilitiesV2,
+          value: CodexProviderCapabilities,
         });
       }),
     );
@@ -1310,7 +1308,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, McpProviderSession
         });
         silent = false;
         yield* Effect.promise(() => answered.promise);
-        expect(yield* client.getCapabilities()).toEqual(CodexProviderCapabilitiesV2);
+        expect(yield* client.getCapabilities()).toEqual(CodexProviderCapabilities);
       }),
     );
     it.effect("fails visibly and stops the native runtime when the replay buffer is full", () =>

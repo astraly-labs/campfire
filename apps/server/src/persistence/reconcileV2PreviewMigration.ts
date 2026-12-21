@@ -2,9 +2,6 @@ import * as Effect from "effect/Effect";
 import * as Migrator from "effect/sql/Migrator";
 import * as SqlClient from "effect/sql/SqlClient";
 
-import PullRequestFilesViewed from "./Migrations/053_PullRequestFilesViewed.ts";
-import AutoSettleDisabledAt from "./Migrations/054_ProjectionThreadsAutoSettleDisabledAt.ts";
-
 type MigrationRow = { readonly id: number; readonly name: string };
 
 // The fork reserves 1–50 for Campfire, so upstream's V2 preview ids 53/54 are 59/60 here
@@ -66,10 +63,16 @@ export const reconcileV2PreviewMigration = Effect.fn("reconcileV2PreviewMigratio
       }
       const executed: Array<readonly [number, string]> = [];
       if (previewId === 59) {
-        yield* PullRequestFilesViewed;
+        const pullRequestFilesViewed = yield* Effect.promise(
+          () => import("./Migrations/053_PullRequestFilesViewed.ts"),
+        );
+        yield* pullRequestFilesViewed.default;
         executed.push([59, "PullRequestFilesViewed"]);
       }
-      yield* AutoSettleDisabledAt;
+      const autoSettleDisabledAt = yield* Effect.promise(
+        () => import("./Migrations/054_ProjectionThreadsAutoSettleDisabledAt.ts"),
+      );
+      yield* autoSettleDisabledAt.default;
       executed.push([60, "ProjectionThreadsAutoSettleDisabledAt"]);
       // Move the later entry first to avoid a primary-key collision.
       yield* sql`UPDATE effect_sql_migrations SET migration_id = 62 WHERE migration_id = 61 AND name = 'RemoveRedundantProjectionIndexes'`;

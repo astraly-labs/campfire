@@ -43,7 +43,7 @@ import {
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../components/ui/tooltip";
 import { useClientSettings } from "../hooks/useSettings";
 import { notifyPresenceTyping } from "../presence/presence";
-import { useThreadShells } from "../state/entities";
+import { useQuietThreadShells } from "../state/entities";
 import { threadEnvironment } from "../state/threads";
 import { useAtomCommand } from "../state/use-atom-command";
 import { buildThreadRouteParams } from "../threadRoutes";
@@ -129,7 +129,7 @@ export function SideThreadDrawer(props: {
   const sideThreadId = sideThreadIdForThread(threadId);
   const sideThread = (thread.sideThreads ?? []).find((entry) => entry.id === sideThreadId) ?? null;
   const parentMessages = new Map(thread.messages.map((message) => [message.id, message] as const));
-  const allThreads = useThreadShells(open);
+  const allThreads = useQuietThreadShells();
   const navigate = useNavigate();
   const timestampFormat = useClientSettings((settings) => settings.timestampFormat);
   const create = useAtomCommand(threadEnvironment.createSideThread, {

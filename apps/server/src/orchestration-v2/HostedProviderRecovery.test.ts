@@ -13,7 +13,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Ref from "effect/Ref";
 import * as McpSessionRegistry from "../mcp/McpSessionRegistry.ts";
-import { CodexProviderCapabilitiesV2 } from "./Adapters/CodexAdapterV2.ts";
+import { CodexProviderCapabilities } from "./Adapters/CodexAdapterSupport.ts";
 import * as HostedProviderRecovery from "./HostedProviderRecovery.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
@@ -27,7 +27,7 @@ const now = DateTime.makeUnsafe("2026-11-18T00:00:00.000Z");
 const hostedSession = (
   id: string,
   stop: Effect.Effect<void>,
-): Adapter.ProviderAdapterV2HostedSession => ({
+): Adapter.ProviderAdapterHostedSession => ({
   input: {
     threadId: ThreadId.make(`thread-${id}`),
     providerSessionId: ProviderSessionId.make(id),
@@ -42,7 +42,7 @@ const hostedSession = (
     status: "running",
     cwd: "/workspace",
     model: "gpt-5.4",
-    capabilities: CodexProviderCapabilitiesV2,
+    capabilities: CodexProviderCapabilities,
     createdAt: now,
     updatedAt: now,
     lastError: null,
@@ -55,9 +55,9 @@ it.effect("stops a hosted session it cannot reattach instead of failing startup"
   Effect.gen(function* () {
     const stopped = yield* Ref.make<ReadonlyArray<string>>([]);
     const released = yield* Ref.make<ReadonlyArray<string>>([]);
-    const adapter = yield* Adapter.ProviderAdapterV2.pipe(
+    const adapter = yield* Adapter.ProviderAdapter.pipe(
       Effect.provide(
-        Layer.mock(Adapter.ProviderAdapterV2)({
+        Layer.mock(Adapter.ProviderAdapter)({
           instanceId,
           driver,
           hostedSessions: Effect.succeed([

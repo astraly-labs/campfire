@@ -31,7 +31,7 @@ import {
 import * as Adapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as Schema from "effect/Schema";
 
-export const PROTOCOL_VERSION = 6;
+export const PROTOCOL_VERSION = 7;
 export const MAX_FRAME_BYTES = 16 * 1024 * 1024;
 export const MAX_BUFFER_BYTES = 64 * 1024 * 1024;
 export const MAX_COMMAND_RECEIPTS = 10_000;
@@ -40,7 +40,7 @@ export const OpenSession = Schema.Struct({
   threadId: ThreadId,
   providerSessionId: ProviderSessionId,
   modelSelection: ModelSelection,
-  runtimePolicy: Adapter.ProviderAdapterV2RuntimePolicy,
+  runtimePolicy: Adapter.ProviderAdapterRuntimePolicy,
   resumeFromSession: Schema.optionalKey(OrchestrationV2ProviderSession),
   initialNativeThreadId: Schema.optionalKey(Schema.String),
   initialProviderItemIdentityVersion: Schema.optionalKey(Schema.Literal(2)),
@@ -78,7 +78,7 @@ export const EnsureThread = Schema.Struct({
   threadId: ThreadId,
   title: Schema.optionalKey(Schema.String),
   modelSelection: ModelSelection,
-  runtimePolicy: Adapter.ProviderAdapterV2RuntimePolicy,
+  runtimePolicy: Adapter.ProviderAdapterRuntimePolicy,
   providerSessionId: Schema.optionalKey(ProviderSessionId),
   existingProviderThread: Schema.optionalKey(OrchestrationV2ProviderThread),
 });
@@ -86,7 +86,7 @@ export const ResumeThread = Schema.Struct({
   providerThread: OrchestrationV2ProviderThread,
   threadId: Schema.optionalKey(ThreadId),
   modelSelection: Schema.optionalKey(ModelSelection),
-  runtimePolicy: Schema.optionalKey(Adapter.ProviderAdapterV2RuntimePolicy),
+  runtimePolicy: Schema.optionalKey(Adapter.ProviderAdapterRuntimePolicy),
 });
 export const Turn = Schema.Struct({
   appThread: OrchestrationV2AppThread,
@@ -99,9 +99,9 @@ export const Turn = Schema.Struct({
   attemptId: RunAttemptId,
   rootNodeId: NodeId,
   providerThread: OrchestrationV2ProviderThread,
-  message: Adapter.ProviderAdapterV2TurnMessage,
+  message: Adapter.ProviderAdapterTurnMessage,
   modelSelection: ModelSelection,
-  runtimePolicy: Adapter.ProviderAdapterV2RuntimePolicy,
+  runtimePolicy: Adapter.ProviderAdapterRuntimePolicy,
   appContext: Schema.optionalKey(
     Schema.Array(Schema.Struct({ key: Schema.String, text: Schema.String })),
   ),
@@ -111,7 +111,7 @@ export const Steer = Schema.Struct({
   runId: RunId,
   providerThread: OrchestrationV2ProviderThread,
   providerTurnId: ProviderTurnId,
-  message: Adapter.ProviderAdapterV2TurnMessage,
+  message: Adapter.ProviderAdapterTurnMessage,
 });
 export const Interrupt = Schema.Struct({
   providerThread: OrchestrationV2ProviderThread,
@@ -155,7 +155,7 @@ export const Fork = Schema.Struct({
   targetThreadId: ThreadId,
   ownerNodeId: Schema.optionalKey(NodeId),
   modelSelection: Schema.optionalKey(ModelSelection),
-  runtimePolicy: Schema.optionalKey(Adapter.ProviderAdapterV2RuntimePolicy),
+  runtimePolicy: Schema.optionalKey(Adapter.ProviderAdapterRuntimePolicy),
 });
 export const InjectHistory = Schema.Struct({
   providerThread: OrchestrationV2ProviderThread,
@@ -196,7 +196,7 @@ export const McpResourceInput = Schema.Struct({ ...McpToolsInput.fields, uri: Sc
 export const McpTools = Schema.Array(
   Schema.Struct({
     name: Schema.String,
-    // Apps reject a tool without one; see ProviderAdapterV2McpTool.
+    // Apps reject a tool without one; see ProviderAdapterMcpTool.
     inputSchema: Schema.Unknown,
     _meta: Schema.optionalKey(Schema.Unknown),
     annotations: Schema.optionalKey(Schema.Unknown),
@@ -340,7 +340,7 @@ export const ServerMessage = Schema.Union([
   Schema.Struct({
     type: Schema.Literal("error"),
     requestId: Schema.String,
-    error: Adapter.ProviderAdapterV2Error,
+    error: Adapter.ProviderAdapterError,
   }),
   Schema.Struct({ type: Schema.Literal("fatal"), detail: Schema.String }),
   Schema.Struct({
@@ -348,7 +348,7 @@ export const ServerMessage = Schema.Union([
     lease: Schema.Number,
     sequence: Schema.Number,
     sessionId: ProviderSessionId,
-    event: Adapter.ProviderAdapterV2Event,
+    event: Adapter.ProviderAdapterEvent,
   }),
   Schema.Struct({
     type: Schema.Literal("usage"),

@@ -28,7 +28,7 @@ import * as Protocol from "./Protocol.ts";
 
 const CODEX = ProviderDriverKind.make("codex");
 const HANDSHAKE_DEADLINE = "10 seconds";
-const isAdapterError = Schema.is(Adapter.ProviderAdapterV2Error);
+const isAdapterError = Schema.is(Adapter.ProviderAdapterError);
 const error = (detail: string, payload?: unknown) =>
   new Adapter.ProviderAdapterProtocolError({
     driver: CODEX,
@@ -46,7 +46,7 @@ interface OperationCodecs<A, I, B, J> {
 interface PendingCommand {
   readonly command: Omit<Command, "lease">;
   readonly resolve: (value: unknown) => void;
-  readonly reject: (cause: Adapter.ProviderAdapterV2Error) => void;
+  readonly reject: (cause: Adapter.ProviderAdapterError) => void;
   // A reattach asks for a session of the host that sent the session list.
   readonly reattach: boolean;
   // The host process that received the command, if any did.
@@ -62,7 +62,7 @@ export interface RemoteCodexAdapterOptions {
   /** A managed instance sends only a runtime that matches its owning server's identity. */
   readonly managedIdentity?: Effect.Effect<ManagedCodexIdentity, ProviderSetupError>;
   readonly canReuseContextUsage: NonNullable<
-    Adapter.ProviderAdapterV2SessionRuntime["canReuseContextUsage"]
+    Adapter.ProviderAdapterSessionRuntime["canReuseContextUsage"]
   >;
 }
 
@@ -77,7 +77,7 @@ export const makeRemoteCodexAdapter = Effect.fn("makeRemoteCodexAdapter")(functi
   const runPromise = Effect.runPromiseWith(services);
   const queues = new Map<
     ProviderSessionId,
-    Queue.Queue<Adapter.ProviderAdapterV2Event, Adapter.ProviderAdapterV2Error>
+    Queue.Queue<Adapter.ProviderAdapterEvent, Adapter.ProviderAdapterError>
   >();
   const reattachable = new Map<ProviderSessionId, SessionDescription>();
   // The last host frame before each fresh session: earlier frames belong to a session it replaced.
@@ -94,7 +94,7 @@ export const makeRemoteCodexAdapter = Effect.fn("makeRemoteCodexAdapter")(functi
   let ready = false;
   let replay = false;
   let closed = false;
-  let terminalError: Adapter.ProviderAdapterV2Error | undefined;
+  let terminalError: Adapter.ProviderAdapterError | undefined;
   let cursor = 0;
   let receivedCursor = 0;
   let pendingDeliveryBytes = 0;
@@ -102,10 +102,10 @@ export const makeRemoteCodexAdapter = Effect.fn("makeRemoteCodexAdapter")(functi
   let reconnect: NodeJS.Timeout | undefined;
   let hungUp = false;
   // Set once a reconnect finds no compatible host before its deadline. Commands fail with it.
-  let outage: Adapter.ProviderAdapterV2Error | undefined;
+  let outage: Adapter.ProviderAdapterError | undefined;
   let deadline: Fiber.Fiber<void> | undefined;
   let markConfigured: (() => void) | undefined;
-  let failStartup: ((cause: Adapter.ProviderAdapterV2Error) => void) | undefined;
+  let failStartup: ((cause: Adapter.ProviderAdapterError) => void) | undefined;
   const configured = new Promise<void>((resolve, reject) => {
     markConfigured = resolve;
     failStartup = reject;
@@ -129,12 +129,12 @@ export const makeRemoteCodexAdapter = Effect.fn("makeRemoteCodexAdapter")(functi
     dispatch(entry);
   };
   // A rejection handler can queue or reject commands itself, so empty the map first.
-  const rejectAll = (cause: Adapter.ProviderAdapterV2Error) => {
+  const rejectAll = (cause: Adapter.ProviderAdapterError) => {
     const commands = [...pending.values()];
     pending.clear();
     for (const command of commands) command.reject(cause);
   };
-  const fail = (cause: Adapter.ProviderAdapterV2Error) => {
+  const fail = (cause: Adapter.ProviderAdapterError) => {
     if (terminalError !== undefined) return;
     terminalError = cause;
     runFork(
@@ -436,14 +436,14 @@ export const makeRemoteCodexAdapter = Effect.fn("makeRemoteCodexAdapter")(functi
   // The host answers a close once the session has stopped, which can be after its caller gave up.
   const stopping = new Map<
     ProviderSessionId,
-    Deferred.Deferred<void, Adapter.ProviderAdapterV2Error>
+    Deferred.Deferred<void, Adapter.ProviderAdapterError>
   >();
   const stopSession = Effect.fn("RemoteCodexAdapter.stopSession")(
     function* (sessionId: ProviderSessionId) {
       launches.delete(sessionId);
       let stopped = stopping.get(sessionId);
       if (stopped === undefined) {
-        const close = yield* Deferred.make<void, Adapter.ProviderAdapterV2Error>();
+        const close = yield* Deferred.make<void, Adapter.ProviderAdapterError>();
         stopping.set(sessionId, close);
         runFork(
           call(Protocol.Operations.closeSession, undefined, sessionId).pipe(
@@ -516,7 +516,7 @@ export const makeRemoteCodexAdapter = Effect.fn("makeRemoteCodexAdapter")(functi
   );
   // An earlier hosted session of a managed instance can still run on another login.
   if (managed) yield* hostedSessions;
-  return Adapter.ProviderAdapterV2.of({
+  return Adapter.ProviderAdapter.of({
     instanceId: options.instanceId,
     driver: CODEX,
     getCapabilities: Effect.fn("RemoteCodexAdapter.getCapabilities")(function () {
@@ -576,8 +576,8 @@ export const makeRemoteCodexAdapter = Effect.fn("makeRemoteCodexAdapter")(functi
         freshAfter.set(input.providerSessionId, receivedCursor);
       }
       const queue = yield* Queue.bounded<
-        Adapter.ProviderAdapterV2Event,
-        Adapter.ProviderAdapterV2Error
+        Adapter.ProviderAdapterEvent,
+        Adapter.ProviderAdapterError
       >(512);
       queues.set(input.providerSessionId, queue);
       yield* Effect.addFinalizer(() =>
@@ -619,7 +619,7 @@ export const makeRemoteCodexAdapter = Effect.fn("makeRemoteCodexAdapter")(functi
               ),
         );
       const supports = (method: string) => description.methods.includes(method);
-      const ensureThread: Adapter.ProviderAdapterV2SessionRuntime["ensureThread"] = (payload) =>
+      const ensureThread: Adapter.ProviderAdapterSessionRuntime["ensureThread"] = (payload) =>
         mcpForThread(payload.threadId).pipe(
           Effect.flatMap((mcpSessions) =>
             sessionCall(Protocol.Operations.ensureThread, payload, {
@@ -627,7 +627,7 @@ export const makeRemoteCodexAdapter = Effect.fn("makeRemoteCodexAdapter")(functi
             }),
           ),
         );
-      const resumeThread: Adapter.ProviderAdapterV2SessionRuntime["resumeThread"] = (payload) =>
+      const resumeThread: Adapter.ProviderAdapterSessionRuntime["resumeThread"] = (payload) =>
         mcpForThread(payload.threadId ?? payload.providerThread.appThreadId).pipe(
           Effect.flatMap((mcpSessions) =>
             sessionCall(Protocol.Operations.resumeThread, payload, {
@@ -637,7 +637,7 @@ export const makeRemoteCodexAdapter = Effect.fn("makeRemoteCodexAdapter")(functi
         );
       const start = (
         operation: "startTurn" | "compactThread",
-        payload: Adapter.ProviderAdapterV2TurnInput,
+        payload: Adapter.ProviderAdapterTurnInput,
       ) =>
         enableReplay.pipe(
           Effect.andThen(
@@ -670,7 +670,7 @@ export const makeRemoteCodexAdapter = Effect.fn("makeRemoteCodexAdapter")(functi
         startTurn: (payload) => start("startTurn", payload),
         ...(supports("compactThread")
           ? {
-              compactThread: (payload: Adapter.ProviderAdapterV2TurnInput) =>
+              compactThread: (payload: Adapter.ProviderAdapterTurnInput) =>
                 start("compactThread", payload),
             }
           : {}),
@@ -685,7 +685,7 @@ export const makeRemoteCodexAdapter = Effect.fn("makeRemoteCodexAdapter")(functi
         ...(supports("injectHistory")
           ? {
               injectHistory: (
-                payload: Adapter.ProviderAdapterV2HistoricalContext & {
+                payload: Adapter.ProviderAdapterHistoricalContext & {
                   readonly providerThread: typeof Protocol.ProviderThread.Type;
                 },
               ) => sessionCall(Protocol.Operations.injectHistory, payload),
@@ -727,7 +727,7 @@ export const makeRemoteCodexAdapter = Effect.fn("makeRemoteCodexAdapter")(functi
               },
             }
           : {}),
-      } satisfies Adapter.ProviderAdapterV2SessionRuntime;
+      } satisfies Adapter.ProviderAdapterSessionRuntime;
     }),
   });
 });

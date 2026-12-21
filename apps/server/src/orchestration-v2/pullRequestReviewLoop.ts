@@ -18,6 +18,7 @@ import type {
   ReviewLoopScopingPhase,
   RunId,
   ThreadId,
+  ThreadPullRequestKey,
   ThreadPullRequestLink,
 } from "@t3tools/contracts";
 import { ReviewLoopFindingId } from "@t3tools/contracts";
@@ -29,10 +30,16 @@ import {
 import { runRanAfter } from "@t3tools/shared/orchestrationV2ThreadError";
 import {
   liveAuthorLoop,
+  reviewerMarker,
   reviewLoopPhaseKey,
   type LiveReviewLoopAuthor,
 } from "@t3tools/shared/pullRequestReviewLoop";
 import * as DateTime from "effect/DateTime";
+
+import {
+  threadPullRequestKeysEqual,
+  threadPullRequestsOf,
+} from "../sourceControl/threadPullRequests.ts";
 
 const MAX_REVIEW_CHARS = 20_000;
 const MAX_AUTHOR_REPLY_CHARS = 8_000;
@@ -906,6 +913,23 @@ export function endLinkAutomation(link: ThreadPullRequestLink, now: string): Thr
     ...rest,
     reviewLoop: { ...loop, phase: endedReviewLoopPhase(loop.phase, "stopped", now) },
   };
+}
+
+/**
+ * Whether `thread` still reviews this loop. An unlinked pull request keeps its marker until the
+ * reactor releases it, but it no longer takes part.
+ */
+export function reviewsLoop(
+  thread: OrchestrationV2AppThread,
+  key: ThreadPullRequestKey,
+  loopId: ReviewLoopId,
+): boolean {
+  return threadPullRequestsOf(thread).some(
+    (link) =>
+      link.source !== "stack-dismissed" &&
+      threadPullRequestKeysEqual(link, key) &&
+      reviewerMarker(link)?.id === loopId,
+  );
 }
 
 /** A fork copies the thread's links, but must never own or review the original's loop. */
