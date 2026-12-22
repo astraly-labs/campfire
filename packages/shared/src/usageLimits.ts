@@ -150,7 +150,7 @@ export function exhaustedUsageWindow(
 }
 
 /** Whether new work on `model` can start on this provider instance now. */
-export function canStartWorkOn(
+function canStartWorkOn(
   provider: ServerProvider | undefined,
   model: string,
   now: number,
