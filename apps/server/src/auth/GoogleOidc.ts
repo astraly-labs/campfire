@@ -23,6 +23,8 @@ export interface GoogleOidcIdentity {
   readonly googleSubject: string;
   readonly email: string;
   readonly displayName: string;
+  /** Google's `hd` claim, present only for accounts an organization manages. */
+  readonly hostedDomain?: string;
   readonly profilePictureUrl?: string;
 }
 
@@ -128,6 +130,17 @@ function normalizeReturnTo(value: string | undefined): string | undefined {
   return `${resolved.pathname}${resolved.search}${resolved.hash}`;
 }
 
+// Anyone can open a personal Google account on a company address and keep it after leaving, so a
+// domain match counts only for an account an organization manages.
+const isAllowedIdentity = (config: GoogleOidcConfig, identity: GoogleOidcIdentity): boolean => {
+  const email = identity.email.toLowerCase();
+  return (
+    config.allowedEmails.includes(email) ||
+    (identity.hostedDomain !== undefined &&
+      config.allowedDomains.includes(email.slice(email.lastIndexOf("@") + 1)))
+  );
+};
+
 export const makeGoogleOidcFlow = Effect.fn("GoogleOidc.makeFlow")(function* <R>(
   config: GoogleOidcConfig,
   tokenClient: GoogleOidcTokenClient<R>,
@@ -210,10 +223,14 @@ export const makeGoogleOidcFlow = Effect.fn("GoogleOidc.makeFlow")(function* <R>
         codeVerifier: transaction.codeVerifier,
         nonce: transaction.nonce,
       });
-      if (!config.allowedEmails.includes(identity.email.toLowerCase())) {
+      if (!isAllowedIdentity(config, identity)) {
         return yield* new GoogleOidcIdentityNotAllowedError({ email: identity.email });
       }
-      return { identity, returnTo: transaction.returnTo };
+      const linkedSubject = config.accountLinks.get(identity.email.toLowerCase());
+      return {
+        identity: linkedSubject === undefined ? identity : { ...identity, subject: linkedSubject },
+        returnTo: transaction.returnTo,
+      };
     },
   );
 
@@ -292,6 +309,9 @@ const makeGoogleOidcTokenClient = Effect.fn("makeGoogleOidcTokenClient")(functio
         googleSubject: claims.sub,
         email,
         displayName,
+        ...(typeof claims.hd === "string" && claims.hd.length > 0
+          ? { hostedDomain: claims.hd }
+          : {}),
         ...(typeof claims.picture === "string" && claims.picture.length > 0
           ? { profilePictureUrl: claims.picture }
           : {}),

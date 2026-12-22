@@ -97,6 +97,7 @@ export CAMPFIRE_DEPLOYMENT CAMPFIRE_RELEASE CAMPFIRE_NODE CAMPFIRE_PRODUCTION_HO
 export T3CODE_PORT T3CODE_TAILSCALE_SERVE_PORT
 export T3CODE_GOOGLE_OIDC_CLIENT_ID T3CODE_GOOGLE_OIDC_CLIENT_SECRET
 export T3CODE_GOOGLE_OIDC_REDIRECT_URI T3CODE_GOOGLE_OIDC_ALLOWED_EMAILS
+export T3CODE_GOOGLE_OIDC_ALLOWED_DOMAINS T3CODE_GOOGLE_OIDC_ACCOUNT_LINKS
 
 # shellcheck disable=SC2016
 "$CAMPFIRE_NODE" -e '
@@ -129,6 +130,13 @@ export T3CODE_GOOGLE_OIDC_REDIRECT_URI T3CODE_GOOGLE_OIDC_ALLOWED_EMAILS
   if (emails.length < 1 || emails.length > 20 || new Set(emails.map((email) => email.toLowerCase())).size !== emails.length ||
       emails.some((email) => !/^[^@\s,]+@[^@\s,]+\.[^@\s,]+$/.test(email))) {
     fail("Google allowlist must contain one to twenty unique email addresses");
+  }
+  const list = (value) => (value ?? "").split(",").map((entry) => entry.trim()).filter(Boolean);
+  if (list(process.env.T3CODE_GOOGLE_OIDC_ALLOWED_DOMAINS).some((domain) => !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(domain))) {
+    fail("Google allowed domains must be bare domains such as example.com");
+  }
+  if (list(process.env.T3CODE_GOOGLE_OIDC_ACCOUNT_LINKS).some((link) => !/^[^@\s,=]+@[^@\s,=]+=google:\d+$/i.test(link))) {
+    fail("Google account links must look like email=google:<account id>");
   }
 ' || exit $?
 

@@ -83,6 +83,8 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
               clientSecret: "client-secret",
               redirectUri: new URL("https://campfire.example.ts.net/auth/google/callback"),
               allowedEmails: ["alice@example.com"],
+              allowedDomains: [],
+              accountLinks: new Map(),
             },
           }),
         ),

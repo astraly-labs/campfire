@@ -68,6 +68,9 @@ export interface GoogleOidcConfig {
   readonly clientSecret: string;
   readonly redirectUri: URL;
   readonly allowedEmails: ReadonlyArray<string>;
+  readonly allowedDomains: ReadonlyArray<string>;
+  /** Email to the account subject it signs in as, for people whose Google account changed. */
+  readonly accountLinks: ReadonlyMap<string, string>;
 }
 
 export class ServerConfig extends Context.Service<

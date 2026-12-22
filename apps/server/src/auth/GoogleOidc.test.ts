@@ -21,6 +21,8 @@ const config: GoogleOidcConfig = {
   clientSecret: "google-client-secret",
   redirectUri: new URL("https://campfire.example.ts.net/auth/google/callback"),
   allowedEmails: ["alice@example.com"],
+  allowedDomains: ["corp.example"],
+  accountLinks: new Map([["alice@corp.example", "google:alice-sub"]]),
 };
 
 const alice: GoogleOidcIdentity = {
@@ -119,6 +121,38 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("GoogleOidcFlow",
         .pipe(Effect.flip);
 
       expect(error).toBeInstanceOf(GoogleOidcIdentityNotAllowedError);
+    }),
+  );
+
+  it.effect("admits an allowed domain only for managed accounts and keeps linked accounts", () =>
+    Effect.gen(function* () {
+      const signIn = (identity: Partial<GoogleOidcIdentity>) =>
+        Effect.gen(function* () {
+          const flow = yield* makeGoogleOidcFlow(config, {
+            exchangeAndVerify: () =>
+              Effect.succeed({ ...alice, subject: "google:new-sub", ...identity }),
+          });
+          const started = yield* flow.begin();
+          const { identity: admitted } = yield* flow.complete({
+            code: "code",
+            state: started.authorizationUrl.searchParams.get("state")!,
+            binding: started.binding,
+          });
+          return admitted.subject;
+        });
+
+      const managed = { hostedDomain: "corp.example" };
+      expect(yield* signIn({ email: "bob@corp.example", ...managed })).toBe("google:new-sub");
+      expect(yield* signIn({ email: "alice@corp.example", ...managed })).toBe("google:alice-sub");
+      for (const refused of [
+        { email: "bob@corp.example" },
+        { email: "bob@evil-corp.example", ...managed },
+        { email: "bob@sub.corp.example", ...managed },
+      ]) {
+        expect(yield* signIn(refused).pipe(Effect.flip)).toBeInstanceOf(
+          GoogleOidcIdentityNotAllowedError,
+        );
+      }
     }),
   );
 

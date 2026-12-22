@@ -105,7 +105,9 @@ https://<mac-mini-magicdns>.<tailnet>.ts.net:10000/auth/google/callback
 
 The scheme, host, port, path, case, and trailing slash must match exactly. Campfire requests only
 `openid profile email`, verifies issuer/signature/audience/nonce, requires `email_verified`, and
-then applies the explicit email allowlist. It never persists Google's access or refresh token.
+then applies the email and domain allowlists. A Campfire account follows Google's account ID, not the
+email address: renaming an address keeps the account, while a new Google account needs an account
+link. It never persists Google's access or refresh token.
 When Google OIDC is configured in web mode, startup prints the Campfire URL and does not create or
 print an automatic pairing credential. An authenticated administrator may still explicitly create
 a short-lived pairing link for a mobile or bot client when needed.
@@ -124,6 +126,10 @@ T3CODE_GOOGLE_OIDC_CLIENT_ID='...apps.googleusercontent.com'
 T3CODE_GOOGLE_OIDC_CLIENT_SECRET='...'
 T3CODE_GOOGLE_OIDC_REDIRECT_URI='https://<magicdns>/auth/google/callback'
 T3CODE_GOOGLE_OIDC_ALLOWED_EMAILS='alice@example.com,bob@example.com,...'
+# Optional: everyone whose Google Workspace account is on one of these domains.
+# T3CODE_GOOGLE_OIDC_ALLOWED_DOMAINS='example.com'
+# Optional: keep someone's Campfire account when they move to a different Google account.
+# T3CODE_GOOGLE_OIDC_ACCOUNT_LINKS='alice@new.example=google:<old account id>'
 T3CODE_OTLP_SERVICE_NAME='campfire-mac-mini'
 # Recommended when an OTLP collector is reachable on the tailnet:
 # T3CODE_OTLP_TRACES_URL='http://127.0.0.1:4318/v1/traces'

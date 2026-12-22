@@ -154,6 +154,14 @@ const EnvServerConfig = Config.all({
     Config.option,
     Config.map(Option.getOrUndefined),
   ),
+  googleOidcAllowedDomains: Config.String("T3CODE_GOOGLE_OIDC_ALLOWED_DOMAINS").pipe(
+    Config.option,
+    Config.map(Option.getOrUndefined),
+  ),
+  googleOidcAccountLinks: Config.String("T3CODE_GOOGLE_OIDC_ACCOUNT_LINKS").pipe(
+    Config.option,
+    Config.map(Option.getOrUndefined),
+  ),
   lan: Config.Boolean("T3CODE_LAN").pipe(Config.option, Config.map(Option.getOrUndefined)),
 });
 
@@ -177,36 +185,61 @@ const DevAuthTokenConfig = Config.Redacted("T3CODE_DEV_AUTH_TOKEN").pipe(
   Config.map(Option.getOrUndefined),
 );
 
+const parseLowercaseList = (value: string | undefined): ReadonlyArray<string> =>
+  Array.from(
+    new Set(
+      (value ?? "")
+        .split(",")
+        .map((entry) => entry.trim().toLowerCase())
+        .filter((entry) => entry.length > 0),
+    ),
+  );
+
+const parseGoogleAccountLinks = (value: string | undefined): ReadonlyMap<string, string> =>
+  new Map(
+    parseLowercaseList(value).map((entry) => {
+      const link = /^([^@\s=]+@[^@\s=]+)=(google:\d+)$/.exec(entry);
+      if (link === null) {
+        throw new Error("Google OIDC account links must look like email=google:<account id>.");
+      }
+      return [link[1]!, link[2]!] as const;
+    }),
+  );
+
 export function parseGoogleOidcConfig(input: {
   readonly clientId?: string;
   readonly clientSecret?: string;
   readonly redirectUri?: string;
   readonly allowedEmails?: string;
+  readonly allowedDomains?: string;
+  readonly accountLinks?: string;
 }): ServerConfig.GoogleOidcConfig | undefined {
   const clientId = input.clientId?.trim();
   const clientSecret = input.clientSecret?.trim();
   const redirectUriValue = input.redirectUri?.trim();
-  const allowedEmails = Array.from(
-    new Set(
-      (input.allowedEmails ?? "")
-        .split(",")
-        .map((email) => email.trim().toLowerCase())
-        .filter((email) => email.length > 0),
-    ),
-  );
-  if (!clientId && !clientSecret && !redirectUriValue && allowedEmails.length === 0) {
+  const allowedEmails = parseLowercaseList(input.allowedEmails);
+  const allowedDomains = parseLowercaseList(input.allowedDomains);
+  const hasAllowlist = allowedEmails.length > 0 || allowedDomains.length > 0;
+  if (!clientId && !clientSecret && !redirectUriValue && !hasAllowlist) {
     return undefined;
   }
-  if (!clientId || !clientSecret || !redirectUriValue || allowedEmails.length === 0) {
+  if (!clientId || !clientSecret || !redirectUriValue || !hasAllowlist) {
     throw new Error(
-      "Google OIDC requires client ID, client secret, redirect URI, and at least one allowed email.",
+      "Google OIDC requires client ID, client secret, redirect URI, and at least one allowed email or domain.",
     );
   }
   const redirectUri = new URL(redirectUriValue);
   if (redirectUri.protocol !== "https:" && redirectUri.hostname !== "localhost") {
     throw new Error("Google OIDC redirect URI must use HTTPS (except localhost development).");
   }
-  return { clientId, clientSecret, redirectUri, allowedEmails };
+  return {
+    clientId,
+    clientSecret,
+    redirectUri,
+    allowedEmails,
+    allowedDomains,
+    accountLinks: parseGoogleAccountLinks(input.accountLinks),
+  };
 }
 
 export interface CliServerFlags {
@@ -290,6 +323,8 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
       : {}),
     ...(env.googleOidcRedirectUri ? { redirectUri: env.googleOidcRedirectUri } : {}),
     ...(env.googleOidcAllowedEmails ? { allowedEmails: env.googleOidcAllowedEmails } : {}),
+    ...(env.googleOidcAllowedDomains ? { allowedDomains: env.googleOidcAllowedDomains } : {}),
+    ...(env.googleOidcAccountLinks ? { accountLinks: env.googleOidcAccountLinks } : {}),
   });
   const normalizedFlags = {
     mode: flags.mode ?? Option.none(),

@@ -122,6 +122,15 @@ write_env staging "$campfire_fake_node24" "$campfire_staging_home" \
   'https://fixture.tail000000.ts.net:10000/auth/google/callback'
 "$campfire_repo_root/ops/macos/campfire-preflight.sh" "$campfire_env_file" >/dev/null
 
+cat >>"$campfire_env_file" <<EOF
+T3CODE_GOOGLE_OIDC_ALLOWED_DOMAINS='corp.example'
+T3CODE_GOOGLE_OIDC_ACCOUNT_LINKS='alice@corp.example=google:123'
+EOF
+"$campfire_repo_root/ops/macos/campfire-preflight.sh" "$campfire_env_file" >/dev/null
+sed -i '' "s/='corp.example'/='@corp.example'/" "$campfire_env_file"
+expect_failure "$campfire_repo_root/ops/macos/campfire-preflight.sh" "$campfire_env_file"
+sed -i '' "s/='@corp.example'/='corp.example'/" "$campfire_env_file"
+
 campfire_twenty_emails=$(seq 1 20 | sed 's/.*/user&@example.com/' | paste -sd, -)
 sed -i '' "s/alice@example.com,bob@example.com/$campfire_twenty_emails/" "$campfire_env_file"
 "$campfire_repo_root/ops/macos/campfire-preflight.sh" "$campfire_env_file" >/dev/null

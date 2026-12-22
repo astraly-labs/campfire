@@ -982,6 +982,8 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodePlatformCrypto.layer))(
               clientSecret: "secret",
               redirectUri: new URL("https://team.ts.net:10000/auth/google/callback"),
               allowedEmails: ["alice@example.com"],
+              allowedDomains: [],
+              accountLinks: new Map(),
             },
           }),
         ),

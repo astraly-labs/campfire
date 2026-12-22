@@ -81,12 +81,16 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
         clientSecret: " client-secret ",
         redirectUri: "https://campfire.example.ts.net/auth/google/callback",
         allowedEmails: " Alice@Example.com, bob@example.com,alice@example.com ",
+        allowedDomains: " Corp.example ",
+        accountLinks: "Alice@corp.example=google:123",
       }),
     ).toEqual({
       clientId: "client-id",
       clientSecret: "client-secret",
       redirectUri: new URL("https://campfire.example.ts.net/auth/google/callback"),
       allowedEmails: ["alice@example.com", "bob@example.com"],
+      allowedDomains: ["corp.example"],
+      accountLinks: new Map([["alice@corp.example", "google:123"]]),
     });
   });
 
@@ -100,6 +104,15 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
         allowedEmails: "alice@example.com",
       }),
     ).toThrow("must use HTTPS");
+    expect(() =>
+      parseGoogleOidcConfig({
+        clientId: "client-id",
+        clientSecret: "client-secret",
+        redirectUri: "https://campfire.example.ts.net/auth/google/callback",
+        allowedEmails: "alice@example.com",
+        accountLinks: "alice@corp.example=123",
+      }),
+    ).toThrow("account links");
   });
 
   const defaultObservabilityConfig = {
