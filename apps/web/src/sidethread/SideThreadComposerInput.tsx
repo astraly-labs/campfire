@@ -1,6 +1,6 @@
 import type { CollaborationUser, EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { msg, useGT, useMessages } from "gt-react";
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 
 import {
@@ -12,6 +12,7 @@ import {
   nudgeComposerMenuItemId,
   resolveComposerMenuActiveItemId,
 } from "../components/chat/composerMenuHighlight";
+import { ComposerSurface } from "../components/chat/ComposerSurface";
 import { useComposerTriggerState } from "../components/chat/useComposerTriggerState";
 import { extendReplacementRangeForTrailingSpace, replaceTextRange } from "../composer-logic";
 import { useTheme } from "../hooks/useTheme";
@@ -46,6 +47,8 @@ export function SideThreadComposerInput(props: {
   readonly onThreadLinkPicked: (link: PickedThreadLink) => void;
   /** Receives pasted images; without it an image paste falls through to the browser. */
   readonly onPasteImages: ((files: ReadonlyArray<File>) => void) | undefined;
+  /** Shown inside the composer card, under the text: the attach buttons and Send. */
+  readonly footer: ReactNode;
 }) {
   const { value, onValueChange, onSubmit, environmentId, threadId, team, currentSubject } = props;
   const gt = useGT();
@@ -119,7 +122,7 @@ export function SideThreadComposerInput(props: {
     if (activeTrigger && !event.nativeEvent.isComposing) {
       if (event.key === "Escape") {
         event.preventDefault();
-        // The sheet closes on an Escape that reaches the document.
+        // Escape closes the menu only, not whatever holds the composer.
         event.stopPropagation();
         dismissTrigger(activeTrigger);
         return;
@@ -142,7 +145,8 @@ export function SideThreadComposerInput(props: {
         return;
       }
     }
-    if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+    // Enter sends as in the agent composer; Shift+Enter starts a new line.
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
       setTrigger(null);
       onSubmit();
@@ -152,7 +156,7 @@ export function SideThreadComposerInput(props: {
   return (
     <div ref={composerRef} className="relative">
       {activeTrigger ? (
-        // Tucked behind the textarea's top edge like the agent composer's menu drawer.
+        // Tucked behind the card's top edge like the agent composer's menu drawer.
         <div className="absolute inset-x-3 bottom-full z-10 -mb-[calc(1rem+1px)]">
           <ComposerCommandMenu
             listId={listId}
@@ -170,37 +174,44 @@ export function SideThreadComposerInput(props: {
           />
         </div>
       ) : null}
-      <textarea
-        ref={textareaRef}
-        value={value}
-        onChange={(event) => {
-          onValueChange(event.target.value);
-          syncTrigger(event.target);
-        }}
-        onSelect={(event) => syncTrigger(event.currentTarget)}
-        onFocus={(event) => {
-          setFocused(true);
-          syncTrigger(event.currentTarget);
-        }}
-        onBlur={() => setFocused(false)}
-        onKeyDown={onKeyDown}
-        onPaste={(event) => {
-          const images = imageFiles(event.clipboardData.files);
-          if (images.length === 0 || !props.onPasteImages) return;
-          event.preventDefault();
-          props.onPasteImages(images);
-        }}
-        aria-controls={activeTrigger && items.length > 0 ? listId : undefined}
-        aria-activedescendant={
-          activeTrigger && activeItemId
-            ? composerSuggestionOptionId(listId, activeItemId)
-            : undefined
-        }
-        maxLength={20_000}
-        rows={4}
-        placeholder={gt`Write to the team… @ to mention, # to link a thread`}
-        className="relative z-20 w-full resize-none rounded-xl border bg-background p-3 text-sm outline-none focus:ring-2 focus:ring-inset focus:ring-ring"
-      />
+      <ComposerSurface.Shell className="z-20">
+        <ComposerSurface.Host>
+          <textarea
+            ref={textareaRef}
+            data-workspace-focus-default
+            data-team-discussion-input
+            value={value}
+            onChange={(event) => {
+              onValueChange(event.target.value);
+              syncTrigger(event.target);
+            }}
+            onSelect={(event) => syncTrigger(event.currentTarget)}
+            onFocus={(event) => {
+              setFocused(true);
+              syncTrigger(event.currentTarget);
+            }}
+            onBlur={() => setFocused(false)}
+            onKeyDown={onKeyDown}
+            onPaste={(event) => {
+              const images = imageFiles(event.clipboardData.files);
+              if (images.length === 0 || !props.onPasteImages) return;
+              event.preventDefault();
+              props.onPasteImages(images);
+            }}
+            aria-controls={activeTrigger && items.length > 0 ? listId : undefined}
+            aria-activedescendant={
+              activeTrigger && activeItemId
+                ? composerSuggestionOptionId(listId, activeItemId)
+                : undefined
+            }
+            maxLength={20_000}
+            rows={1}
+            placeholder={gt`Message the team… @ to mention, # to link a thread`}
+            className="relative block max-h-48 min-h-11 w-full resize-none bg-transparent px-3.5 pt-3 pb-1 text-sm outline-none field-sizing-content placeholder:text-placeholder"
+          />
+          <div className="relative flex items-center gap-1 px-2 pb-2">{props.footer}</div>
+        </ComposerSurface.Host>
+      </ComposerSurface.Shell>
     </div>
   );
 }

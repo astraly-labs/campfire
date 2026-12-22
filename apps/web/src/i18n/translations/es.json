@@ -23591,7 +23591,6 @@
   "97813c2f756beca3": "Quitar la cita",
   "f7e5ef1aa3775cf1": "No se pudo leer el uso del disco.",
   "2c96d6af09975b19": "No se pudo enviar el aviso",
-  "58c9024be4791706": "Imagen",
   "eebf9a4b0a40da66": "Discos",
   "a1cfd24a2acd4072": "Esta visualización no está disponible.",
   "c17d0fb8495d9259": [["time"], " · editado"],
@@ -23600,7 +23599,6 @@
   "32eb3bf2b174d4e7": "Abrir la discusión del equipo sin leer",
   "731f49cc59272f65": "Ajustes de almacenamiento",
   "c7d18a71435cd215": "Aquí aparecerán las menciones y la actividad de las discusiones en las que participas.",
-  "013aae97187a850d": "Aún no hay mensajes del equipo.",
   "609195eede9271fb": "Mensaje del agente",
   "815e29cee59fb03d": ["Añade ", ["variable"], " para activar la búsqueda de GIF."],
   "2175794e1f3bda1f": "Bucle de revisión iniciado",
@@ -23613,7 +23611,6 @@
   "2115a878140f9767": "Mostrar en Míos",
   "a57d2bbe64f9e1e4": "No se pudo iniciar el bucle de revisión",
   "3bb09a76f9b8b2a6": [["handle"], " · en línea"],
-  "ec961b47ab2b9926": "Escribe al equipo… @ para mencionar, # para enlazar un hilo",
   "b04950b94e60326e": "Buscar en GIPHY…",
   "17bd5f2cc656eb45": "Cerrando sesión...",
   "f29ce811058f67c1": "Seleccionar GIF",
@@ -23671,7 +23668,7 @@
     },
     " no respondió. Es posible que su unidad esté bloqueada o desconectada."
   ],
-  "d982d7e095fbfa5d": "Respondiendo al mensaje",
+  "844f581f32518746": ["Respondiendo a ", ["name"]],
   "ead990a5f49fd05a": "Detener bucle de revisión",
   "35d9a872987b899f": "Aún no hay compañeros de Google.",
   "27f1b6647cccd53a": "Ilegible",
@@ -23709,7 +23706,6 @@
   "f1052e564b98132e": "Hilo de agente",
   "9ae700184edb0d32": "Cambiar de proveedor ahora detendría el turno en curso.",
   "ba69853da4056950": "Mensaje",
-  "ced6cc02ab63c662": "reacciones activadas",
   "5f65c009cc4d3b7b": "Compañeros de equipo",
   "b488b44402534e44": "Usar la propiedad original",
   "b60f2330a7556574": "Abrir el hilo de revisión",
@@ -23725,7 +23721,6 @@
   "84bfecb35c76eec7": "No se pudo detener el bucle de revisión",
   "456e572d4682ad4d": "Citar en la discusión",
   "f11358cea37a7066": "Iniciar bucle de revisión...",
-  "08f530722ccb52ef": "Discusión del equipo",
   "82463d72f8182c2f": ["Bucle de revisión: ", ["status"]],
   "09cf8d9ad9b398fa": [
     [
@@ -23745,7 +23740,6 @@
   "9292f5029c64b4f9": "Responder",
   "749c98dac941f75d": "Iniciar el bucle",
   "1116f519001d692f": "El hilo lateral no aceptó el mensaje. Vuelve a intentarlo.",
-  "6489d139e6d8bede": "Un hilo lateral compartido para este hilo de agente.",
   "151baa0070a01896": "Espera a que termine el turno",
   "f41ad7056b7dfa31": ["Unirse a ", ["name"], " en ", ["title"]],
   "c3286dd36cba1a1a": "Elegir un GIF",
@@ -23799,19 +23793,6 @@
       "v": "v"
     }
   ],
-  "71be68ca15b2d4ee": [
-    "Responder a ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    ":",
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
   "2d24b3e3e48acece": "GIF",
   "d983517bdb485214": "Esta discusión está archivada.",
   "3e10062deffdf3e5": [
@@ -23833,7 +23814,6 @@
   "639a54f34fd1a836": "Cierra la sesión de Campfire en este navegador. Puedes volver a iniciar sesión con Google.",
   "a8473c1306d2a7ea": [["places"], ". Libera espacio o es posible que los mensajes no se guarden."],
   "947ceead44d7e97f": "En línea ahora",
-  "4f113bb0bc732b3d": "Quitar",
   "96935c234242e108": "Echar un vistazo",
   "0cd4777e7f8e3943": "Iniciar un nuevo bucle...",
   "8748c5d75a58f27c": ["Reaccionar con ", ["emoji"]],
@@ -24209,5 +24189,13 @@
   "c92bbabf1eecd3d7": "Solicitudes de acceso a T3 Connect",
   "af82430ae1f4707a": "Recibe una notificación cuando una máquina solicite unirse. Si descartas la notificación o rechazas la solicitud, se silenciarán las notificaciones durante 24 horas.",
   "01a419e11bbdf6df": "Añadir máquina",
-  "db97f5806fa2df30": "Nombre declarado"
+  "db97f5806fa2df30": "Nombre declarado",
+  "11aaa46d89fd2a3d": "Discusión del equipo",
+  "4b0714707a52c1ef": "Coméntalo con tu equipo, aparte del agente.",
+  "dcdf600c730b214c": "Escribe al equipo… @ para mencionar, # para enlazar un hilo",
+  "e74cb8ceac2fe4e9": "Quitar adjuntos",
+  "e572fd3051ade8d4": "Adjuntar imágenes",
+  "f4698801cfc28718": "Coméntalo con tu equipo",
+  "f1ebda3752a7d6f2": "Los mensajes de aquí van a tu equipo, no al agente. Cita una respuesta del agente con Discutir, debajo de ella.",
+  "f532284cbbd62020": "Adjuntar imágenes"
 }

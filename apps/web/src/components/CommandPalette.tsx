@@ -88,6 +88,7 @@ import {
   TextSearchIcon,
   UserPlusIcon,
   WorkflowIcon,
+  UsersIcon,
 } from "lucide-react";
 import { openThreadFind } from "./chat/threadFindStore";
 import { preloadThreadPullRequestsPanel } from "./chat/rightPanelSurfacePreload";
@@ -163,6 +164,7 @@ import {
   waitForProject,
 } from "../state/entities";
 import { visibleLinkedThreads } from "@t3tools/client-runtime/state/threads";
+import { openTeamDiscussion } from "../collaboration/threadCollaborationContext";
 import { filterSearchableThreads } from "@t3tools/client-runtime/state/thread-search";
 import {
   resolveThreadActionProjectRef,
@@ -1870,6 +1872,16 @@ function OpenCommandPaletteDialog(props: {
       icon: <BotIcon className={ITEM_ICON_CLASS} />,
       run: async () => {
         useRightPanelStore.getState().open(threadRef, "subagents");
+      },
+    });
+    actionItems.push({
+      kind: "action",
+      value: "action:open-team-discussion",
+      searchTerms: ["team", "discussion", "discuss", "teammates", "chat", "panel"],
+      title: gt`Open team discussion`,
+      icon: <UsersIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        openTeamDiscussion(threadRef);
       },
     });
   }

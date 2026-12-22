@@ -44,6 +44,16 @@ describe("closedViewStore", () => {
     expect(useClosedViewStore.getState().entries.map((entry) => entry.id)).toEqual([publicId]);
   });
 
+  it("can reopen a closed team discussion tab after a reload", async () => {
+    const id = useClosedViewStore.getState().remember({
+      kind: "panel-tab",
+      threadRef: refA,
+      surface: { id: "team-discussion", kind: "team-discussion" },
+    });
+    await useClosedViewStore.persist.rehydrate();
+    expect(useClosedViewStore.getState().entries.map((entry) => entry.id)).toEqual([id]);
+  });
+
   it("removes private metadata and malformed entries from history saved by earlier versions", async () => {
     const store = useClosedViewStore.getState();
     const sideChatId = store.remember({

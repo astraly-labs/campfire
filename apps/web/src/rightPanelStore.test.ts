@@ -544,6 +544,20 @@ describe("rightPanelStore", () => {
     expect(merged.activeSurfaceId).toBe(hosted.id);
   });
 
+  it("keeps an open team discussion tab across a reload", () => {
+    useRightPanelStore.getState().open(refA, "team-discussion");
+    const saved = JSON.parse(
+      JSON.stringify({ byThreadKey: useRightPanelStore.getState().byThreadKey }),
+    );
+    const panel = selectThreadRightPanelState(
+      migratePersistedRightPanelState(saved).byThreadKey,
+      refA,
+    );
+    expect(panel.surfaces).toEqual([{ id: "team-discussion", kind: "team-discussion" }]);
+    expect(panel.activeSurfaceId).toBe("team-discussion");
+    expect(panel.isOpen).toBe(true);
+  });
+
   it("keeps side chat tabs saved before they became thread surfaces", () => {
     const migrated = migratePersistedRightPanelState({
       byThreadKey: {

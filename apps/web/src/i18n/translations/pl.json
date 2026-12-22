@@ -25280,7 +25280,6 @@
   "97813c2f756beca3": "Usuń cytat",
   "f7e5ef1aa3775cf1": "Nie udało się odczytać użycia dysku.",
   "2c96d6af09975b19": "Nie udało się wysłać pingu",
-  "58c9024be4791706": "Obraz",
   "eebf9a4b0a40da66": "Dyski",
   "a1cfd24a2acd4072": "Ta wizualizacja jest niedostępna.",
   "c17d0fb8495d9259": [["time"], " · edytowano"],
@@ -25289,7 +25288,6 @@
   "32eb3bf2b174d4e7": "Otwórz nieprzeczytaną dyskusję zespołu",
   "731f49cc59272f65": "Ustawienia pamięci",
   "c7d18a71435cd215": "Tutaj pojawią się wzmianki i aktywność z dyskusji, w których uczestniczysz.",
-  "013aae97187a850d": "Brak wiadomości zespołu.",
   "609195eede9271fb": "Wiadomość agenta",
   "815e29cee59fb03d": ["Dodaj ", ["variable"], ", aby włączyć wyszukiwanie GIF-ów."],
   "2175794e1f3bda1f": "Rozpoczęto pętlę recenzji",
@@ -25302,7 +25300,6 @@
   "2115a878140f9767": "Pokaż w Moich",
   "a57d2bbe64f9e1e4": "Nie udało się rozpocząć pętli recenzji",
   "3bb09a76f9b8b2a6": [["handle"], " · online"],
-  "ec961b47ab2b9926": "Napisz do zespołu… @, aby wspomnieć, #, aby podlinkować wątek",
   "b04950b94e60326e": "Szukaj w GIPHY…",
   "17bd5f2cc656eb45": "Wylogowywanie...",
   "f29ce811058f67c1": "Wybierz GIF",
@@ -25374,7 +25371,7 @@
     },
     " nie odpowiada. Dysk może być zawieszony lub odłączony."
   ],
-  "d982d7e095fbfa5d": "Odpowiedź na wiadomość",
+  "844f581f32518746": ["Odpowiadanie na ", ["name"]],
   "ead990a5f49fd05a": "Zatrzymaj pętlę recenzji",
   "35d9a872987b899f": "Brak członków zespołu z kontem Google.",
   "27f1b6647cccd53a": "Nieczytelne",
@@ -25434,7 +25431,6 @@
   "f1052e564b98132e": "Wątek agenta",
   "9ae700184edb0d32": "Zmiana dostawcy teraz zatrzyma trwającą turę.",
   "ba69853da4056950": "Wiadomość",
-  "ced6cc02ab63c662": "reakcje włączone",
   "5f65c009cc4d3b7b": "Członkowie zespołu",
   "b488b44402534e44": "Użyj pierwotnego właściciela",
   "b60f2330a7556574": "Otwórz wątek recenzji",
@@ -25450,7 +25446,6 @@
   "84bfecb35c76eec7": "Nie udało się zatrzymać pętli recenzji",
   "456e572d4682ad4d": "Zacytuj w dyskusji",
   "f11358cea37a7066": "Rozpocznij pętlę recenzji...",
-  "08f530722ccb52ef": "Dyskusja zespołu",
   "82463d72f8182c2f": ["Pętla recenzji: ", ["status"]],
   "09cf8d9ad9b398fa": [
     [
@@ -25472,7 +25467,6 @@
   "9292f5029c64b4f9": "Odpowiedz",
   "749c98dac941f75d": "Rozpocznij pętlę",
   "1116f519001d692f": "Wątek poboczny nie przyjął wiadomości. Spróbuj ponownie.",
-  "6489d139e6d8bede": "Jeden wspólny wątek poboczny dla tego wątku agenta.",
   "151baa0070a01896": "Poczekaj na zakończenie tury",
   "f41ad7056b7dfa31": ["Dołącz do ", ["name"], " w ", ["title"]],
   "c3286dd36cba1a1a": "Wybierz GIF",
@@ -25526,19 +25520,6 @@
       "v": "v"
     }
   ],
-  "71be68ca15b2d4ee": [
-    "Odpowiedź do ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    ":",
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
   "2d24b3e3e48acece": "GIF",
   "d983517bdb485214": "Ta dyskusja jest zarchiwizowana.",
   "3e10062deffdf3e5": ["Załączniki: ", ["count"]],
@@ -25557,7 +25538,6 @@
     ". Zwolnij trochę miejsca, inaczej zapisywanie wiadomości może się nie udać."
   ],
   "947ceead44d7e97f": "Teraz online",
-  "4f113bb0bc732b3d": "Wyczyść",
   "96935c234242e108": "Rzuć okiem",
   "0cd4777e7f8e3943": "Rozpocznij nową pętlę...",
   "8748c5d75a58f27c": ["Zareaguj ", ["emoji"]],
@@ -25953,5 +25933,13 @@
   "c92bbabf1eecd3d7": "Prośby o dołączenie do T3 Connect",
   "af82430ae1f4707a": "Wyświetl powiadomienie, gdy maszyna poprosi o dołączenie. Zamknięcie powiadomienia lub odrzucenie prośby wycisza nowe powiadomienia na 24 godziny.",
   "01a419e11bbdf6df": "Dodaj maszynę",
-  "db97f5806fa2df30": "Zgłoszona nazwa"
+  "db97f5806fa2df30": "Zgłoszona nazwa",
+  "11aaa46d89fd2a3d": "Dyskusja zespołu",
+  "4b0714707a52c1ef": "Omów to z zespołem, z dala od agenta.",
+  "dcdf600c730b214c": "Napisz do zespołu… @, aby wspomnieć, #, aby podlinkować wątek",
+  "e74cb8ceac2fe4e9": "Usuń załączniki",
+  "e572fd3051ade8d4": "Załącz obrazy",
+  "f4698801cfc28718": "Omów to z zespołem",
+  "f1ebda3752a7d6f2": "Wiadomości tutaj trafiają do zespołu, nie do agenta. Zacytuj odpowiedź agenta przyciskiem Dyskutuj pod nią.",
+  "f532284cbbd62020": "Załącz obrazy"
 }

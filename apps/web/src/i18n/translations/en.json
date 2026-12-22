@@ -23287,7 +23287,6 @@
   "97813c2f756beca3": "Remove quote",
   "f7e5ef1aa3775cf1": "Could not read disk usage.",
   "2c96d6af09975b19": "Could not send ping",
-  "58c9024be4791706": "Image",
   "eebf9a4b0a40da66": "Disks",
   "a1cfd24a2acd4072": "This visualization is unavailable.",
   "c17d0fb8495d9259": [["time"], " · edited"],
@@ -23296,7 +23295,6 @@
   "32eb3bf2b174d4e7": "Open unread team discussion",
   "731f49cc59272f65": "Storage settings",
   "c7d18a71435cd215": "Mentions and activity from discussions you participate in will appear here.",
-  "013aae97187a850d": "No team messages yet.",
   "609195eede9271fb": "Agent message",
   "815e29cee59fb03d": ["Add ", ["variable"], " to enable GIF search."],
   "2175794e1f3bda1f": "Review loop started",
@@ -23309,7 +23307,6 @@
   "2115a878140f9767": "Show in Mine",
   "a57d2bbe64f9e1e4": "Could not start the review loop",
   "3bb09a76f9b8b2a6": [["handle"], " · online"],
-  "ec961b47ab2b9926": "Write to the team… @ to mention, # to link a thread",
   "b04950b94e60326e": "Search GIPHY…",
   "17bd5f2cc656eb45": "Signing out...",
   "f29ce811058f67c1": "Select GIF",
@@ -23367,7 +23364,7 @@
     },
     " did not respond. Its drive may be frozen or unplugged."
   ],
-  "d982d7e095fbfa5d": "Replying to message",
+  "844f581f32518746": ["Replying to ", ["name"]],
   "ead990a5f49fd05a": "Stop review loop",
   "35d9a872987b899f": "No Google teammates yet.",
   "27f1b6647cccd53a": "Unreadable",
@@ -23405,7 +23402,6 @@
   "f1052e564b98132e": "Agent thread",
   "9ae700184edb0d32": "Switching providers now would stop the running turn.",
   "ba69853da4056950": "Message",
-  "ced6cc02ab63c662": "reactions enabled",
   "5f65c009cc4d3b7b": "Teammates",
   "b488b44402534e44": "Use original ownership",
   "b60f2330a7556574": "Open review thread",
@@ -23421,7 +23417,6 @@
   "84bfecb35c76eec7": "Could not stop the review loop",
   "456e572d4682ad4d": "Quote in discussion",
   "f11358cea37a7066": "Start review loop...",
-  "08f530722ccb52ef": "Team discussion",
   "82463d72f8182c2f": ["Review loop: ", ["status"]],
   "09cf8d9ad9b398fa": [
     [
@@ -23441,7 +23436,6 @@
   "9292f5029c64b4f9": "Reply",
   "749c98dac941f75d": "Start loop",
   "1116f519001d692f": "The side thread did not accept the message. Please retry.",
-  "6489d139e6d8bede": "One shared side thread for this agent thread.",
   "151baa0070a01896": "Wait for the turn to finish",
   "f41ad7056b7dfa31": ["Join ", ["name"], " in ", ["title"]],
   "c3286dd36cba1a1a": "Pick a GIF",
@@ -23499,19 +23493,6 @@
       "v": "v"
     }
   ],
-  "71be68ca15b2d4ee": [
-    "Reply to ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    ":",
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
   "2d24b3e3e48acece": "GIF",
   "d983517bdb485214": "This discussion is archived.",
   "3e10062deffdf3e5": [["count"], " attachment(s)"],
@@ -23527,7 +23508,6 @@
   "639a54f34fd1a836": "Sign out of Campfire in this browser. You can sign in again with Google.",
   "a8473c1306d2a7ea": [["places"], ". Free some space or messages may fail to save."],
   "947ceead44d7e97f": "Online now",
-  "4f113bb0bc732b3d": "Clear",
   "96935c234242e108": "Take a Look",
   "0cd4777e7f8e3943": "Start new loop...",
   "8748c5d75a58f27c": ["React with ", ["emoji"]],
@@ -23896,5 +23876,13 @@
   "c92bbabf1eecd3d7": "T3 Connect join requests",
   "af82430ae1f4707a": "Show a notification when a machine asks to join. Dismissing or rejecting a request silences new notifications for 24 hours.",
   "01a419e11bbdf6df": "Add machine",
-  "db97f5806fa2df30": "Reported name"
+  "db97f5806fa2df30": "Reported name",
+  "11aaa46d89fd2a3d": "Team discussion",
+  "4b0714707a52c1ef": "Talk it over with your teammates, apart from the agent.",
+  "dcdf600c730b214c": "Message the team… @ to mention, # to link a thread",
+  "e74cb8ceac2fe4e9": "Remove attachments",
+  "e572fd3051ade8d4": "Attach images",
+  "f4698801cfc28718": "Talk it over with your team",
+  "f1ebda3752a7d6f2": "Messages here go to your teammates, not the agent. Quote an agent reply with Discuss under it.",
+  "f532284cbbd62020": "Attach images"
 }

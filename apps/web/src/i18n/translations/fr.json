@@ -23699,7 +23699,6 @@
   "97813c2f756beca3": "Retirer la citation",
   "f7e5ef1aa3775cf1": "Impossible de lire l’utilisation du disque.",
   "2c96d6af09975b19": "Impossible d’envoyer le ping",
-  "58c9024be4791706": "Image",
   "eebf9a4b0a40da66": "Disques",
   "a1cfd24a2acd4072": "Cette visualisation n’est pas disponible.",
   "c17d0fb8495d9259": [["time"], " · modifié"],
@@ -23708,7 +23707,6 @@
   "32eb3bf2b174d4e7": "Ouvrir la discussion d’équipe non lue",
   "731f49cc59272f65": "Paramètres de stockage",
   "c7d18a71435cd215": "Les mentions et l’activité des discussions auxquelles vous participez apparaîtront ici.",
-  "013aae97187a850d": "Aucun message d’équipe pour l’instant.",
   "609195eede9271fb": "Message de l’agent",
   "815e29cee59fb03d": ["Ajoutez ", ["variable"], " pour activer la recherche de GIF."],
   "2175794e1f3bda1f": "Boucle de revue lancée",
@@ -23721,7 +23719,6 @@
   "2115a878140f9767": "Afficher dans Les miens",
   "a57d2bbe64f9e1e4": "Impossible de lancer la boucle de revue",
   "3bb09a76f9b8b2a6": [["handle"], " · en ligne"],
-  "ec961b47ab2b9926": "Écrivez à l’équipe… @ pour mentionner, # pour lier un fil",
   "b04950b94e60326e": "Rechercher sur GIPHY…",
   "17bd5f2cc656eb45": "Déconnexion...",
   "f29ce811058f67c1": "Sélectionner le GIF",
@@ -23779,7 +23776,7 @@
     },
     " n’a pas répondu. Son disque est peut-être bloqué ou débranché."
   ],
-  "d982d7e095fbfa5d": "Réponse au message",
+  "844f581f32518746": ["Réponse à ", ["name"]],
   "ead990a5f49fd05a": "Arrêter la boucle de revue",
   "35d9a872987b899f": "Aucun coéquipier Google pour l’instant.",
   "27f1b6647cccd53a": "Illisible",
@@ -23817,7 +23814,6 @@
   "f1052e564b98132e": "Fil d’agent",
   "9ae700184edb0d32": "Changer de fournisseur maintenant arrêterait le tour en cours.",
   "ba69853da4056950": "Message",
-  "ced6cc02ab63c662": "réactions activées",
   "5f65c009cc4d3b7b": "Coéquipiers",
   "b488b44402534e44": "Utiliser la propriété d’origine",
   "b60f2330a7556574": "Ouvrir le fil de revue",
@@ -23833,7 +23829,6 @@
   "84bfecb35c76eec7": "Impossible d’arrêter la boucle de revue",
   "456e572d4682ad4d": "Citer dans la discussion",
   "f11358cea37a7066": "Démarrer la boucle de revue...",
-  "08f530722ccb52ef": "Discussion d’équipe",
   "82463d72f8182c2f": ["Boucle de revue : ", ["status"]],
   "09cf8d9ad9b398fa": [
     [
@@ -23853,7 +23848,6 @@
   "9292f5029c64b4f9": "Répondre",
   "749c98dac941f75d": "Lancer la boucle",
   "1116f519001d692f": "Le fil annexe n’a pas accepté le message. Veuillez réessayer.",
-  "6489d139e6d8bede": "Un fil annexe partagé pour ce fil d’agent.",
   "151baa0070a01896": "Attendez la fin du tour",
   "f41ad7056b7dfa31": ["Rejoindre ", ["name"], " dans ", ["title"]],
   "c3286dd36cba1a1a": "Choisir un GIF",
@@ -23907,19 +23901,6 @@
       "v": "v"
     }
   ],
-  "71be68ca15b2d4ee": [
-    "Répondre à ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " :",
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
   "2d24b3e3e48acece": "GIF",
   "d983517bdb485214": "Cette discussion est archivée.",
   "3e10062deffdf3e5": [
@@ -23944,7 +23925,6 @@
     ". Libérez de l’espace, sinon l’enregistrement des messages pourrait échouer."
   ],
   "947ceead44d7e97f": "En ligne",
-  "4f113bb0bc732b3d": "Retirer",
   "96935c234242e108": "Jeter un œil",
   "0cd4777e7f8e3943": "Lancer une nouvelle boucle...",
   "8748c5d75a58f27c": ["Réagir avec ", ["emoji"]],
@@ -24320,5 +24300,13 @@
   "c92bbabf1eecd3d7": "Demandes d’accès à T3 Connect",
   "af82430ae1f4707a": "Afficher une notification lorsqu’une machine demande à rejoindre T3 Connect. Fermer la notification ou refuser la demande suspend les notifications pendant 24 heures.",
   "01a419e11bbdf6df": "Ajouter une machine",
-  "db97f5806fa2df30": "Nom déclaré"
+  "db97f5806fa2df30": "Nom déclaré",
+  "11aaa46d89fd2a3d": "Discussion d’équipe",
+  "4b0714707a52c1ef": "Échangez avec vos coéquipiers, à l’écart de l’agent.",
+  "dcdf600c730b214c": "Écrivez à l’équipe… @ pour mentionner, # pour lier un fil",
+  "e74cb8ceac2fe4e9": "Retirer les pièces jointes",
+  "e572fd3051ade8d4": "Joindre des images",
+  "f4698801cfc28718": "Échangez avec votre équipe",
+  "f1ebda3752a7d6f2": "Les messages d’ici vont à vos coéquipiers, pas à l’agent. Citez une réponse de l’agent avec Discuter, sous cette réponse.",
+  "f532284cbbd62020": "Joindre des images"
 }

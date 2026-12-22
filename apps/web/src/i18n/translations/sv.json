@@ -23428,7 +23428,6 @@
   "97813c2f756beca3": "Ta bort citatet",
   "f7e5ef1aa3775cf1": "Kunde inte läsa diskanvändningen.",
   "2c96d6af09975b19": "Kunde inte skicka pinget",
-  "58c9024be4791706": "Bild",
   "eebf9a4b0a40da66": "Diskar",
   "a1cfd24a2acd4072": "Den här visualiseringen är inte tillgänglig.",
   "c17d0fb8495d9259": [["time"], " · redigerat"],
@@ -23437,7 +23436,6 @@
   "32eb3bf2b174d4e7": "Öppna teamets olästa diskussion",
   "731f49cc59272f65": "Lagringsinställningar",
   "c7d18a71435cd215": "Omnämnanden och aktivitet från diskussioner du deltar i visas här.",
-  "013aae97187a850d": "Inga teammeddelanden än.",
   "609195eede9271fb": "Agentmeddelande",
   "815e29cee59fb03d": ["Lägg till ", ["variable"], " för att aktivera GIF-sökning."],
   "2175794e1f3bda1f": "Granskningsloopen har startat",
@@ -23450,7 +23448,6 @@
   "2115a878140f9767": "Visa under Mina",
   "a57d2bbe64f9e1e4": "Kunde inte starta granskningsloopen",
   "3bb09a76f9b8b2a6": [["handle"], " · online"],
-  "ec961b47ab2b9926": "Skriv till teamet… @ för att nämna, # för att länka en tråd",
   "b04950b94e60326e": "Sök på GIPHY…",
   "17bd5f2cc656eb45": "Loggar ut...",
   "f29ce811058f67c1": "Välj GIF",
@@ -23508,7 +23505,7 @@
     },
     " svarade inte. Enheten kan ha hängt sig eller kopplats bort."
   ],
-  "d982d7e095fbfa5d": "Svarar på meddelande",
+  "844f581f32518746": ["Svarar på ", ["name"]],
   "ead990a5f49fd05a": "Stoppa granskningsloop",
   "35d9a872987b899f": "Inga Google-teammedlemmar än.",
   "27f1b6647cccd53a": "Oläsbar",
@@ -23546,7 +23543,6 @@
   "f1052e564b98132e": "Agenttråd",
   "9ae700184edb0d32": "Att byta leverantör nu skulle stoppa den pågående omgången.",
   "ba69853da4056950": "Meddelande",
-  "ced6cc02ab63c662": "reaktioner aktiverade",
   "5f65c009cc4d3b7b": "Teammedlemmar",
   "b488b44402534e44": "Använd ursprungligt ägarskap",
   "b60f2330a7556574": "Öppna granskningstråden",
@@ -23562,7 +23558,6 @@
   "84bfecb35c76eec7": "Kunde inte stoppa granskningsloopen",
   "456e572d4682ad4d": "Citera i diskussionen",
   "f11358cea37a7066": "Starta granskningsloop...",
-  "08f530722ccb52ef": "Teamets diskussion",
   "82463d72f8182c2f": ["Granskningsloop: ", ["status"]],
   "09cf8d9ad9b398fa": [
     [
@@ -23582,7 +23577,6 @@
   "9292f5029c64b4f9": "Svar",
   "749c98dac941f75d": "Starta loop",
   "1116f519001d692f": "Sidotråden tog inte emot meddelandet. Försök igen.",
-  "6489d139e6d8bede": "En delad sidotråd för den här agenttråden.",
   "151baa0070a01896": "Vänta tills omgången är klar",
   "f41ad7056b7dfa31": ["Anslut till ", ["name"], " i ", ["title"]],
   "c3286dd36cba1a1a": "Välj en GIF",
@@ -23636,19 +23630,6 @@
       "v": "v"
     }
   ],
-  "71be68ca15b2d4ee": [
-    "Svar till ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    ":",
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
   "2d24b3e3e48acece": "GIF",
   "d983517bdb485214": "Den här diskussionen är arkiverad.",
   "3e10062deffdf3e5": [
@@ -23670,7 +23651,6 @@
   "639a54f34fd1a836": "Logga ut från Campfire i den här webbläsaren. Du kan logga in igen med Google.",
   "a8473c1306d2a7ea": [["places"], ". Frigör utrymme, annars kanske meddelanden inte kan sparas."],
   "947ceead44d7e97f": "Online nu",
-  "4f113bb0bc732b3d": "Rensa",
   "96935c234242e108": "Ta en titt",
   "0cd4777e7f8e3943": "Starta ny loop...",
   "8748c5d75a58f27c": ["Reagera med ", ["emoji"]],
@@ -24042,5 +24022,13 @@
   "c92bbabf1eecd3d7": "Förfrågningar om att gå med i T3 Connect",
   "af82430ae1f4707a": "Visa en avisering när en maskin vill ansluta. Om du stänger aviseringen eller avslår förfrågan tystas nya aviseringar i 24 timmar.",
   "01a419e11bbdf6df": "Lägg till maskin",
-  "db97f5806fa2df30": "Rapporterat namn"
+  "db97f5806fa2df30": "Rapporterat namn",
+  "11aaa46d89fd2a3d": "Teamets diskussion",
+  "4b0714707a52c1ef": "Prata med dina teammedlemmar, utanför agenten.",
+  "dcdf600c730b214c": "Skriv till teamet… @ för att nämna, # för att länka en tråd",
+  "e74cb8ceac2fe4e9": "Ta bort bilagor",
+  "e572fd3051ade8d4": "Bifoga bilder",
+  "f4698801cfc28718": "Prata med ditt team",
+  "f1ebda3752a7d6f2": "Meddelanden här går till ditt team, inte till agenten. Citera ett agentsvar med Diskutera under det.",
+  "f532284cbbd62020": "Bifoga bilder"
 }

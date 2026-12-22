@@ -10,7 +10,7 @@ import {
   requestTeamNotificationPermission,
   teamNotificationPermission,
 } from "../notifications/teamInboxNotifications";
-import { useSideThreadUiStore } from "../sidethread/sideThreadUiStore";
+import { openTeamDiscussion } from "../collaboration/threadCollaborationContext";
 import { threadEnvironment } from "../state/threads";
 import { useAtomCommand } from "../state/use-atom-command";
 import { buildThreadRouteParams } from "../threadRoutes";
@@ -18,7 +18,6 @@ import { buildThreadRouteParams } from "../threadRoutes";
 function TeamInboxRouteView() {
   const navigate = useNavigate();
   const items = useTeamInboxItems();
-  const requestOpen = useSideThreadUiStore((state) => state.requestOpen);
   const markRead = useAtomCommand(threadEnvironment.markSideThreadRead, {
     reportDefect: false,
     reportFailure: false,
@@ -29,7 +28,7 @@ function TeamInboxRouteView() {
 
   const openItem = (item: TeamInboxItem) => {
     const threadRef = scopeThreadRef(item.thread.environmentId, item.thread.id);
-    requestOpen(threadRef);
+    openTeamDiscussion(threadRef);
     void navigate({
       to: "/$environmentId/$threadId",
       params: buildThreadRouteParams(threadRef),

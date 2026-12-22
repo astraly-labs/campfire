@@ -1,28 +1,32 @@
-import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { T, useGT } from "gt-react";
 import { MessageCircleIcon } from "lucide-react";
 import type { MessageId, OrchestrationV2ThreadProjection } from "@t3tools/contracts";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
-import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
+import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { sideThreadIdForThread } from "@t3tools/shared/sideThread";
 import { useGoogleTeam } from "./googleTeam";
-import { SideThreadDrawer } from "../sidethread/SideThreadDrawer";
 import { TakeALookButton } from "../sidethread/TakeALookButton";
 import {
   sideThreadDraftQuoteFromCitation,
   type SideThreadDraftQuote,
 } from "../sidethread/sideThreadQuote";
-import { useSideThreadUiStore } from "../sidethread/sideThreadUiStore";
 import { AssistantSelectionToolbar } from "../components/chat/AssistantSelectionToolbar";
 import { PresenceAvatarStack } from "../presence/PresenceAvatarStack";
 import { useThreadPresence } from "../presence/presence";
+import { selectActiveRightPanel, useRightPanelStore } from "../rightPanelStore";
 import { Button } from "../components/ui/button";
 import {
+  openTeamDiscussion,
   ThreadCollaborationContext,
   useThreadCollaboration,
   type CollaborationContext,
 } from "./threadCollaborationContext";
 
+/**
+ * Gives a thread's views its team discussion. The discussion itself shows as the side panel's
+ * team discussion tab, which reads the draft from here so it survives closing the tab.
+ */
 export function ThreadCollaborationProvider(props: {
   readonly thread: EnvironmentThreadShell;
   readonly projection: Pick<OrchestrationV2ThreadProjection, "sideThreads" | "messages"> | null;
@@ -31,19 +35,11 @@ export function ThreadCollaborationProvider(props: {
   const { thread, projection } = props;
   const threadRef = scopeThreadRef(thread.environmentId, thread.id);
   const team = useGoogleTeam(thread.environmentId);
-  const [discussionOpen, setDiscussionOpen] = useState(false);
-  // Like the draft text, a pending quote outlives closing the drawer.
+  const [draft, setDraft] = useState("");
   const [draftQuote, setDraftQuote] = useState<SideThreadDraftQuote | null>(null);
-  const requestedThreadKey = useSideThreadUiStore((state) => state.requestedThreadKey);
-  const consumeRequest = useSideThreadUiStore((state) => state.consumeOpenRequest);
-  const threadKey = scopedThreadKey(threadRef);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Consumes a one-shot open request that the inbox or a notification left in the store.
-  useEffect(() => {
-    if (requestedThreadKey !== threadKey) return;
-    // oxlint-disable-next-line react/set-state-in-effect -- The request is consumed with the open it causes.
-    setDiscussionOpen(true);
-    consumeRequest(threadKey);
-  }, [requestedThreadKey, threadKey, consumeRequest]);
+  const discussionShown = useRightPanelStore(
+    (state) => selectActiveRightPanel(state.byThreadKey, threadRef) === "team-discussion",
+  );
   const sideThread = projection?.sideThreads?.find(
     (entry) => entry.id === sideThreadIdForThread(thread.id),
   );
@@ -52,43 +48,33 @@ export function ThreadCollaborationProvider(props: {
     (marker) => marker.user.subject === team.current?.subject,
   )?.lastReadAt;
   const unread =
-    !discussionOpen &&
+    !discussionShown &&
     latest !== undefined &&
     team.current !== null &&
     latest.author.subject !== team.current.subject &&
     (readAt === undefined || latest.createdAt > readAt);
-  const context: CollaborationContext = {
-    threadRef,
-    team,
-    unread,
-    messageCount: sideThread?.messages.length ?? 0,
-    open: (messageId) => {
-      if (messageId) setDraftQuote({ messageId, excerpt: null });
-      setDiscussionOpen(true);
-    },
-    quote: (citation) => {
-      setDraftQuote(sideThreadDraftQuoteFromCitation(citation));
-      setDiscussionOpen(true);
-    },
-  };
-  return (
-    <ThreadCollaborationContext value={projection ? context : null}>
-      {props.children}
-      {projection ? (
-        <SideThreadDrawer
-          environmentId={thread.environmentId}
-          threadId={thread.id}
-          thread={projection}
-          team={team.members}
-          currentSubject={team.current?.subject ?? null}
-          open={discussionOpen}
-          quote={draftQuote}
-          onQuoteChange={setDraftQuote}
-          onClose={() => setDiscussionOpen(false)}
-        />
-      ) : null}
-    </ThreadCollaborationContext>
-  );
+  const context: CollaborationContext | null = projection
+    ? {
+        threadRef,
+        projection,
+        team,
+        unread,
+        messageCount: sideThread?.messages.length ?? 0,
+        draft,
+        setDraft,
+        draftQuote,
+        setDraftQuote,
+        open: (messageId) => {
+          if (messageId) setDraftQuote({ messageId, excerpt: null });
+          openTeamDiscussion(threadRef);
+        },
+        quote: (citation) => {
+          setDraftQuote(sideThreadDraftQuoteFromCitation(citation));
+          openTeamDiscussion(threadRef);
+        },
+      }
+    : null;
+  return <ThreadCollaborationContext value={context}>{props.children}</ThreadCollaborationContext>;
 }
 
 export function ThreadCollaborationToolbar() {

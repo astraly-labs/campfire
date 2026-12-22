@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 import type { TeamInboxItem } from "../inbox/teamInbox";
 import { useTeamInboxItems } from "../inbox/useTeamInboxItems";
-import { useSideThreadUiStore } from "../sidethread/sideThreadUiStore";
+import { openTeamDiscussion } from "../collaboration/threadCollaborationContext";
 import { buildThreadRouteParams } from "../threadRoutes";
 
 function notificationsSupported(): boolean {
@@ -44,7 +44,6 @@ function appIsBackgrounded(): boolean {
 
 export function useTeamInboxNotifications() {
   const navigate = useNavigate();
-  const requestOpen = useSideThreadUiStore((state) => state.requestOpen);
   const items = useTeamInboxItems();
   const previousKeysRef = useRef<Set<string> | null>(null);
 
@@ -85,7 +84,7 @@ export function useTeamInboxNotifications() {
             // Best-effort on platforms that do not expose window focus.
           }
           const threadRef = scopeThreadRef(item.thread.environmentId, item.thread.id);
-          requestOpen(threadRef);
+          openTeamDiscussion(threadRef);
           void navigate({
             to: "/$environmentId/$threadId",
             params: buildThreadRouteParams(threadRef),
@@ -95,5 +94,5 @@ export function useTeamInboxNotifications() {
         { once: true },
       );
     }
-  }, [items, navigate, requestOpen]);
+  }, [items, navigate]);
 }

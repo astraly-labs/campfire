@@ -5005,7 +5005,8 @@ export default function ChatView(props: ChatViewProps) {
       <ThreadCollaborationProvider
         key={routeThreadKey}
         thread={activeThread}
-        projection={isServerThread ? serverProjection : null}
+        // A side chat shown in the panel has no team discussion of its own; its panel is the parent's.
+        projection={isServerThread && !embedded ? serverProjection : null}
       >
         {content}
       </ThreadCollaborationProvider>

@@ -23600,7 +23600,6 @@
   "97813c2f756beca3": "Remover citação",
   "f7e5ef1aa3775cf1": "Não foi possível ler o uso do disco.",
   "2c96d6af09975b19": "Não foi possível enviar o aviso",
-  "58c9024be4791706": "Imagem",
   "eebf9a4b0a40da66": "Discos",
   "a1cfd24a2acd4072": "Esta visualização não está disponível.",
   "c17d0fb8495d9259": [["time"], " · editada"],
@@ -23609,7 +23608,6 @@
   "32eb3bf2b174d4e7": "Abrir a discussão da equipe não lida",
   "731f49cc59272f65": "Configurações de armazenamento",
   "c7d18a71435cd215": "Menções e atividades das discussões de que você participa aparecerão aqui.",
-  "013aae97187a850d": "Nenhuma mensagem da equipe ainda.",
   "609195eede9271fb": "Mensagem do agente",
   "815e29cee59fb03d": ["Adicione ", ["variable"], " para ativar a busca de GIFs."],
   "2175794e1f3bda1f": "Ciclo de revisão iniciado",
@@ -23622,7 +23620,6 @@
   "2115a878140f9767": "Mostrar em Minhas",
   "a57d2bbe64f9e1e4": "Não foi possível iniciar o ciclo de revisão",
   "3bb09a76f9b8b2a6": [["handle"], " · online"],
-  "ec961b47ab2b9926": "Escreva para a equipe… @ para mencionar, # para vincular uma thread",
   "b04950b94e60326e": "Pesquisar no GIPHY…",
   "17bd5f2cc656eb45": "Saindo...",
   "f29ce811058f67c1": "Selecionar GIF",
@@ -23680,7 +23677,7 @@
     },
     " não respondeu. A unidade pode estar travada ou desconectada."
   ],
-  "d982d7e095fbfa5d": "Respondendo à mensagem",
+  "844f581f32518746": ["Respondendo a ", ["name"]],
   "ead990a5f49fd05a": "Parar loop de revisão",
   "35d9a872987b899f": "Nenhum colega do Google ainda.",
   "27f1b6647cccd53a": "Ilegível",
@@ -23718,7 +23715,6 @@
   "f1052e564b98132e": "Thread de agente",
   "9ae700184edb0d32": "Trocar de provedor agora interromperia o turno em andamento.",
   "ba69853da4056950": "Mensagem",
-  "ced6cc02ab63c662": "reações ativadas",
   "5f65c009cc4d3b7b": "Colegas de equipe",
   "b488b44402534e44": "Usar a propriedade original",
   "b60f2330a7556574": "Abrir a thread de revisão",
@@ -23734,7 +23730,6 @@
   "84bfecb35c76eec7": "Não foi possível parar o ciclo de revisão",
   "456e572d4682ad4d": "Citar na discussão",
   "f11358cea37a7066": "Iniciar loop de revisão...",
-  "08f530722ccb52ef": "Discussão da equipe",
   "82463d72f8182c2f": ["Ciclo de revisão: ", ["status"]],
   "09cf8d9ad9b398fa": [
     [
@@ -23754,7 +23749,6 @@
   "9292f5029c64b4f9": "Resposta",
   "749c98dac941f75d": "Iniciar ciclo",
   "1116f519001d692f": "A thread paralela não aceitou a mensagem. Tente novamente.",
-  "6489d139e6d8bede": "Uma thread paralela compartilhada para esta thread de agente.",
   "151baa0070a01896": "Aguarde o turno terminar",
   "f41ad7056b7dfa31": ["Juntar-se a ", ["name"], " em ", ["title"]],
   "c3286dd36cba1a1a": "Escolher um GIF",
@@ -23808,19 +23802,6 @@
       "v": "v"
     }
   ],
-  "71be68ca15b2d4ee": [
-    "Responder a ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    ":",
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
   "2d24b3e3e48acece": "GIF",
   "d983517bdb485214": "Esta discussão está arquivada.",
   "3e10062deffdf3e5": [
@@ -23842,7 +23823,6 @@
   "639a54f34fd1a836": "Saia do Campfire neste navegador. Você pode entrar novamente com o Google.",
   "a8473c1306d2a7ea": [["places"], ". Libere espaço ou as mensagens podem não ser salvas."],
   "947ceead44d7e97f": "Online agora",
-  "4f113bb0bc732b3d": "Limpar",
   "96935c234242e108": "Dar uma olhada",
   "0cd4777e7f8e3943": "Iniciar novo ciclo...",
   "8748c5d75a58f27c": ["Reagir com ", ["emoji"]],
@@ -24215,5 +24195,13 @@
   "c92bbabf1eecd3d7": "Solicitações de entrada no T3 Connect",
   "af82430ae1f4707a": "Mostrar uma notificação quando uma máquina solicitar acesso. Dispensar a notificação ou rejeitar a solicitação silencia novas notificações por 24 horas.",
   "01a419e11bbdf6df": "Adicionar máquina",
-  "db97f5806fa2df30": "Nome informado"
+  "db97f5806fa2df30": "Nome informado",
+  "11aaa46d89fd2a3d": "Discussão da equipe",
+  "4b0714707a52c1ef": "Converse com sua equipe, separado do agente.",
+  "dcdf600c730b214c": "Escreva para a equipe… @ para mencionar, # para vincular uma thread",
+  "e74cb8ceac2fe4e9": "Remover anexos",
+  "e572fd3051ade8d4": "Anexar imagens",
+  "f4698801cfc28718": "Converse com sua equipe",
+  "f1ebda3752a7d6f2": "As mensagens aqui vão para sua equipe, não para o agente. Cite uma resposta do agente com Discutir, abaixo dela.",
+  "f532284cbbd62020": "Anexar imagens"
 }

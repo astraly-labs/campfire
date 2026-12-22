@@ -56,6 +56,7 @@ import {
   MessagesSquare,
   Plus,
   TerminalSquare,
+  UsersIcon,
   Volume2Icon,
   VolumeOffIcon,
   WorkflowIcon,
@@ -132,6 +133,7 @@ import { isElementOfAnyWindow, useOwnerWindow } from "~/lib/ownerWindow";
 import { surfaceShortcutKey } from "~/lib/surfaceShortcutKey";
 import { textDirection } from "~/textDirection";
 import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
+import { useThreadCollaboration } from "../collaboration/threadCollaborationContext";
 
 export interface RightPanelTabsHandle {
   closeSelectedTabs: () => boolean;
@@ -366,6 +368,23 @@ function SurfaceMenuItem(props: {
   return <DisabledReasonTooltip reason={props.disabledReason} trigger={item} />;
 }
 
+/** The team discussion entry of the add menus, where the thread has a team discussion. */
+function useTeamDiscussionActions() {
+  const collaboration = useThreadCollaboration();
+  if (!collaboration) return [];
+  return [
+    {
+      label: msg("Team discussion"),
+      description: msg("Talk it over with your teammates, apart from the agent."),
+      icon: UsersIcon,
+      shortcut: "C",
+      available: true,
+      disabledReason: "",
+      onClick: () => collaboration.open(),
+    },
+  ];
+}
+
 function RightPanelEmptyState(props: {
   open: boolean;
   onAddBrowser: () => void;
@@ -395,6 +414,7 @@ function RightPanelEmptyState(props: {
   const gt = useGT();
   const messages = useMessages();
   const [highlight, setHighlight] = useState(-1);
+  const teamDiscussionActions = useTeamDiscussionActions();
 
   const actions = [
     {
@@ -483,6 +503,7 @@ function RightPanelEmptyState(props: {
           },
         ]
       : []),
+    ...teamDiscussionActions,
   ] as const;
 
   type SurfaceAction = (typeof actions)[number];
@@ -683,6 +704,8 @@ function surfaceTitle(
       return resolve(msg("Linked items"));
     case "subagents":
       return resolve(msg("Subagents"));
+    case "team-discussion":
+      return resolve(msg("Team discussion"));
     case "issue":
       // A git host numbers its issues; a tracker with keys of its own, such as Linear, names them.
       return /^\d+$/.test(surface.key) ? `#${surface.key}` : surface.key;
@@ -800,6 +823,8 @@ function SurfaceIcon({
           ) : null}
         </>
       );
+    case "team-discussion":
+      return <TeamDiscussionTabIcon />;
     case "issue":
       return <IssueSurfaceIcon surface={surface} environmentId={environmentId} />;
     case "thread":
@@ -817,6 +842,19 @@ function SurfaceIcon({
         <Smartphone className="size-3 shrink-0" />
       );
   }
+}
+
+/** Marks the tab while teammates wrote messages this person has not read. */
+function TeamDiscussionTabIcon() {
+  const unread = useThreadCollaboration()?.unread === true;
+  return (
+    <>
+      <UsersIcon className="size-3 shrink-0" />
+      {unread ? (
+        <span className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-info" aria-hidden />
+      ) : null}
+    </>
+  );
 }
 
 const SIDE_CHAT_STATE_LABELS = {
@@ -1370,6 +1408,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
     });
   };
 
+  const teamDiscussionActions = useTeamDiscussionActions();
   const addSurfaceActions = [
     {
       label: msg("Browser"),
@@ -1454,6 +1493,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
           },
         ]
       : []),
+    ...teamDiscussionActions,
   ] as const;
   const canAddSurface = addSurfaceActions.some((action) => action.available);
 
