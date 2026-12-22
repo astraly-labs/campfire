@@ -2828,6 +2828,8 @@
   "f10b70ce3d236ea6": "Agenten den In-App-Vorschau-Browser nutzen lassen.",
   "053874d81eaeaa89": "Nutzungslimits",
   "0b9bf3c26e587da8": "Nach Nutzungslimits fortsetzen",
+  "66dcc5de1d9d123d": "Mit einem anderen Konto fortfahren",
+  "5b315b74706b19f5": "Wenn ein Turn an einem Nutzungslimit oder einem Anbieterfehler stoppt, wird er mit deinem nächsten Konto desselben Anbieters fortgesetzt, mit demselben Modell und Denkmodus. Jedes Konto wird einmal versucht.",
   "537b13fd9a0e132a": "Threads automatisch fortsetzen, wenn ihre Nutzungslimits zurückgesetzt werden. Du kannst das automatische Fortsetzen in jedem Thread abbrechen.",
   "f969738f6417c716": "Bis zum Zurücksetzen der Limits zurückstellen",
   "a2311e0445c5d648": "Threads zurückstellen, bis ihre Nutzungslimits zurückgesetzt werden. Aktiviere automatisches Fortsetzen, damit der Agent nach dem Zurücksetzen weiterarbeitet.",

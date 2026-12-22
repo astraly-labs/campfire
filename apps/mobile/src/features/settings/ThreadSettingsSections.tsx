@@ -213,6 +213,7 @@ export function AutoSettleSettingsRows(props: {
   const writeToAll = (
     patch: Partial<AutoSettleSettings> & {
       autoResumeLimitedThreads?: boolean;
+      failoverToOtherAccounts?: boolean;
       snoozeLimitedThreads?: boolean;
     },
   ) => props.write(patch);
@@ -247,6 +248,14 @@ export function AutoSettleSettingsRows(props: {
             value={uniformMobileSetting(displayTargets, "autoResumeLimitedThreads")}
             disabled={disabledFor("autoResumeLimitedThreads")}
             onValueChange={(value) => writeToAll({ autoResumeLimitedThreads: value })}
+          />
+          <SettingsSwitchRow
+            icon="arrow.triangle.2.circlepath"
+            label={gt`Continue on another account`}
+            subtitle={gt`When a turn stops on a usage limit or a provider error, continue it on your next account of the same provider, with the same model and thinking. Tries each account once.`}
+            value={uniformMobileSetting(displayTargets, "failoverToOtherAccounts")}
+            disabled={disabledFor("failoverToOtherAccounts")}
+            onValueChange={(value) => writeToAll({ failoverToOtherAccounts: value })}
           />
           <SettingsSwitchRow
             icon="clock"

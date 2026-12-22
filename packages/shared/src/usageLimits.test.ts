@@ -24,6 +24,7 @@ import {
   usageLimitDisplayPercent,
   resolveNewThreadModelSelection,
   unshownFailedHubAccounts,
+  accountFailoverSelection,
 } from "./usageLimits.ts";
 
 const now = Date.parse("2026-09-03T12:00:00.000Z");
@@ -53,6 +54,118 @@ function provider(overrides: Partial<ServerProvider>): ServerProvider {
     ...overrides,
   };
 }
+
+describe("account failover", () => {
+  const claude = ProviderDriverKind.make("claudeAgent");
+  const model = { slug: "claude-opus-5-5", name: "Opus", isCustom: false, capabilities: null };
+  const account = (id: string, overrides: Partial<ServerProvider> = {}) =>
+    provider({
+      instanceId: ProviderInstanceId.make(id),
+      driver: claude,
+      models: [model],
+      ...overrides,
+    });
+  const failed = {
+    instanceId: ProviderInstanceId.make("claude_1"),
+    model: model.slug,
+    options: [{ id: "effort", value: "max" }],
+  };
+  const next = (providers: ReadonlyArray<ServerProvider>, tried = ["claude_1"]) =>
+    accountFailoverSelection({
+      failed,
+      tried: new Set(tried.map((id) => ProviderInstanceId.make(id))),
+      providers,
+      now,
+      settings,
+      projectId: null,
+    })?.instanceId ?? null;
+  const settings = {
+    ...DEFAULT_SERVER_SETTINGS,
+    providerInstances: Object.fromEntries(
+      ["claude_1", "claude_2", "claude_3"].map((id) => [id, { driver: claude, config: {} }]),
+    ),
+  };
+  const exhausted = {
+    usageLimits: {
+      checkedAt: "2026-09-03T11:00:00.000Z",
+      windows: [{ ...window, usedPercent: 100 }],
+    },
+  };
+
+  it("keeps the model and its options on the next account", () => {
+    expect(
+      accountFailoverSelection({
+        failed,
+        tried: new Set([failed.instanceId]),
+        providers: [account("claude_1"), account("claude_2")],
+        now,
+        settings,
+        projectId: null,
+      }),
+    ).toEqual({ ...failed, instanceId: ProviderInstanceId.make("claude_2") });
+  });
+  it.each([
+    [
+      "the next account in provider order",
+      [account("claude_1"), account("claude_3"), account("claude_2")],
+      ["claude_1"],
+      "claude_3",
+    ],
+    [
+      "past an account already tried",
+      [account("claude_1"), account("claude_2"), account("claude_3")],
+      ["claude_1", "claude_2"],
+      "claude_3",
+    ],
+    [
+      "past another provider kind",
+      [
+        account("claude_1"),
+        account("codex", { driver: ProviderDriverKind.make("codex") }),
+        account("claude_2"),
+      ],
+      ["claude_1"],
+      "claude_2",
+    ],
+    [
+      "past an account out of usage",
+      [account("claude_1"), account("claude_2", exhausted), account("claude_3")],
+      ["claude_1"],
+      "claude_3",
+    ],
+    [
+      "past a signed-out account",
+      [
+        account("claude_1"),
+        account("claude_2", { auth: { status: "unauthenticated" } }),
+        account("claude_3"),
+      ],
+      ["claude_1"],
+      "claude_3",
+    ],
+    [
+      "past an account without the model",
+      [account("claude_1"), account("claude_2", { models: [] }), account("claude_3")],
+      ["claude_1"],
+      "claude_3",
+    ],
+    [
+      "nothing once every account was tried",
+      [account("claude_1"), account("claude_2")],
+      ["claude_1", "claude_2"],
+      null,
+    ],
+    ["nothing when the failed account is gone", [account("claude_2")], ["claude_1"], null],
+    [
+      "nothing for an account the project turned off",
+      [account("claude_1"), account("claude_4")],
+      ["claude_1"],
+      null,
+    ],
+  ] as const)("picks %s", (_name, providers, tried, expected) => {
+    expect(next(providers, [...tried])).toBe(expected);
+  });
+});
 
 describe("new thread model fallback", () => {
   const selection = { instanceId: ProviderInstanceId.make("codex"), model: "gpt-6.1-sol" };

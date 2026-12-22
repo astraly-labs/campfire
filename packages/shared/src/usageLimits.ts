@@ -149,6 +149,58 @@ export function exhaustedUsageWindow(
   }
 }
 
+/** Whether new work on `model` can start on this provider instance now. */
+export function canStartWorkOn(
+  provider: ServerProvider | undefined,
+  model: string,
+  now: number,
+  scope: { readonly settings?: ServerSettings; readonly projectId?: ProjectId | null },
+): provider is ServerProvider {
+  return (
+    provider !== undefined &&
+    provider.enabled &&
+    provider.installed &&
+    provider.auth.status !== "unauthenticated" &&
+    isProviderAvailable(provider) &&
+    exhaustedUsageWindow(provider, now, model) === undefined &&
+    (scope.settings === undefined ||
+      resolveProjectProviderInstanceEnabled(
+        scope.settings,
+        scope.projectId ?? null,
+        provider.instanceId,
+      ))
+  );
+}
+
+/**
+ * The next account of the failed selection's provider kind that can run the same model with the
+ * same options, in provider order. `tried` must hold every account already used, the failed one too.
+ */
+export function accountFailoverSelection(input: {
+  readonly failed: ModelSelection;
+  readonly tried: ReadonlySet<ProviderInstanceId>;
+  readonly providers: readonly ServerProvider[];
+  readonly now: number;
+  readonly settings: ServerSettings;
+  readonly projectId: ProjectId | null;
+}): ModelSelection | null {
+  const driver = input.providers.find(
+    (provider) => provider.instanceId === input.failed.instanceId,
+  )?.driver;
+  if (driver === undefined) return null;
+  const next = input.providers.find(
+    (provider) =>
+      provider.driver === driver &&
+      !input.tried.has(provider.instanceId) &&
+      // An ACP registry driver covers several agents: only one advertising the model is the same.
+      provider.models.some(
+        (model) => model.slug === input.failed.model || model.aliases?.includes(input.failed.model),
+      ) &&
+      canStartWorkOn(provider, input.failed.model, input.now, input),
+  );
+  return next === undefined ? null : { ...input.failed, instanceId: next.instanceId };
+}
+
 export function resolveNewThreadModelSelection(input: {
   readonly defaultSelection: ModelSelection | null;
   readonly explicitSelection?: ModelSelection | null;
@@ -169,17 +221,7 @@ export function resolveNewThreadModelSelection(input: {
   if (
     !provider ||
     !window ||
-    !fallback?.enabled ||
-    !fallback.installed ||
-    fallback.auth.status === "unauthenticated" ||
-    !isProviderAvailable(fallback) ||
-    exhaustedUsageWindow(fallback, input.now, input.fallbackSelection.model) ||
-    (input.settings &&
-      !resolveProjectProviderInstanceEnabled(
-        input.settings,
-        input.projectId ?? null,
-        fallback.instanceId,
-      ))
+    !canStartWorkOn(fallback, input.fallbackSelection.model, input.now, input)
   )
     return unchanged;
   return {

@@ -2812,6 +2812,8 @@
   "f10b70ce3d236ea6": "Allow agents to use the in-app preview browser.",
   "053874d81eaeaa89": "Usage limits",
   "0b9bf3c26e587da8": "Resume after usage limits",
+  "66dcc5de1d9d123d": "Continue on another account",
+  "5b315b74706b19f5": "When a turn stops on a usage limit or a provider error, continue it on your next account of the same provider, with the same model and thinking. Tries each account once.",
   "537b13fd9a0e132a": "Automatically resume threads when their usage limits reset. You can cancel auto-resume in each thread.",
   "f969738f6417c716": "Snooze until limits reset",
   "a2311e0445c5d648": "Snooze threads until their usage limits reset. Enable auto-resume to continue the agent after the reset.",

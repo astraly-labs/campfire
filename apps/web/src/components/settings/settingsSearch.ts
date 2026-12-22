@@ -571,6 +571,14 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("usage quota rate limit reset recover continue")],
   },
   {
+    id: "failover-to-other-accounts",
+    title: msg("Continue on another account"),
+    to: "/settings/threads",
+    searchTerms: [
+      msg("usage quota rate limit provider error failover fallback account switch continue"),
+    ],
+  },
+  {
     id: "working-shelf",
     title: msg("Working section"),
     to: "/settings/general",
