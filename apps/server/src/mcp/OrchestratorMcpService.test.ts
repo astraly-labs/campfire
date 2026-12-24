@@ -68,6 +68,7 @@ import * as ServerConfig from "../config.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import { CodexProviderCapabilities } from "../orchestration-v2/Adapters/CodexAdapterSupport.ts";
 import * as CommandReceiptStore from "../orchestration-v2/CommandReceiptStore.ts";
+import * as DelegateLaunches from "../orchestration-v2/DelegateLaunches.ts";
 import * as EffectWorker from "../orchestration-v2/EffectWorker.ts";
 import * as EventSink from "../orchestration-v2/EventSink.ts";
 import * as EventStore from "../orchestration-v2/EventStore.ts";
@@ -391,6 +392,7 @@ interface McpServiceOverrides {
     real: ProviderRegistry.ProviderRegistry["Service"],
   ) => ProviderRegistry.ProviderRegistry["Service"];
   readonly adapterInstanceIds?: ReadonlyArray<ProviderInstanceId>;
+  readonly quotaBlocks?: ReadonlyArray<DelegateLaunches.QuotaBlock>;
   readonly wrapThreads?: (
     real: ThreadManagementService.ThreadManagementService["Service"],
   ) => ThreadManagementService.ThreadManagementService["Service"];
@@ -475,6 +477,19 @@ const layerOrchestratorMcp = (
         Layer.effect(
           ProjectService.ProjectService,
           Effect.map(ProjectService.ProjectService, wrap),
+        ),
+      ),
+    );
+  }
+  if (overrides.quotaBlocks !== undefined) {
+    const quotaBlocks = Effect.succeed(overrides.quotaBlocks);
+    layer = layer.pipe(
+      Layer.provide(
+        Layer.effect(
+          DelegateLaunches.DelegateLaunches,
+          Effect.map(DelegateLaunches.DelegateLaunches, (real) =>
+            DelegateLaunches.DelegateLaunches.of({ ...real, quotaBlocks }),
+          ),
         ),
       ),
     );
@@ -2276,6 +2291,75 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
         );
       }),
   );
+
+  it.effect("steers agents away from accounts and models that reached their usage limit", () => {
+    const exhausted = codexInstanceId;
+    const open = ProviderInstanceId.make("codex_open");
+    const refusedUntil = "2026-12-26T21:58:00.000Z";
+    const snapshot = (instanceId: ProviderInstanceId) => {
+      const provider = providerSnapshot({
+        instanceId,
+        driver: ProviderDriverKind.make("codex"),
+        model: "gpt-5.4",
+      });
+      return {
+        ...provider,
+        models: [...provider.models, { ...provider.models[0]!, slug: "gpt-limited" }],
+      };
+    };
+    return Effect.gen(function* () {
+      const service = yield* OrchestratorMcpService.OrchestratorMcpService;
+      const { providers } = yield* service.capabilities(scope);
+      const byId = new Map(providers.map((provider) => [provider.providerInstanceId, provider]));
+      assert.isFalse(byId.get(exhausted)!.canRunChildTask);
+      assert.deepEqual(byId.get(exhausted)!.constraints, [
+        `Usage limit reached until ${refusedUntil}.`,
+      ]);
+      assert.isTrue(byId.get(open)!.canRunChildTask);
+      assert.deepEqual(
+        byId.get(open)!.models.map((model) => [model.id, model.usageLimitedUntil]),
+        [
+          ["gpt-5.4", undefined],
+          ["gpt-limited", refusedUntil],
+        ],
+      );
+
+      const refusal = (target: OrchestratorMcpTarget) =>
+        service
+          .delegateTask(scope, { task: "Review", target, clientRequestId: "limited" })
+          .pipe(Effect.flip);
+      const byInstance = yield* refusal({ providerInstanceId: exhausted });
+      assert.equal(byInstance.code, "provider_unavailable");
+      assert.include(byInstance.message, refusedUntil);
+      const byDriver = yield* refusal({
+        driverKind: ProviderDriverKind.make("codex"),
+        model: "gpt-limited",
+      });
+      assert.include(byDriver.message, "Every codex instance has reached its usage limit");
+    }).pipe(
+      Effect.provide(
+        layerOrchestratorMcp({
+          providers: [snapshot(exhausted), snapshot(open)],
+          settings: {
+            providerInstances: {
+              [exhausted]: { driver: ProviderDriverKind.make("codex") },
+              [open]: { driver: ProviderDriverKind.make("codex") },
+            },
+          },
+          adapterInstanceIds: [exhausted, open],
+          quotaBlocks: [
+            { instanceId: exhausted, model: null, refusedUntil },
+            { instanceId: open, model: "gpt-limited", refusedUntil },
+          ],
+          wrapThreads: (real) =>
+            ThreadManagementService.ThreadManagementService.of({
+              ...real,
+              getThreadRecords: () => Effect.succeed(parentProjection([])),
+            }),
+        }),
+      ),
+    );
+  });
 
   describe("listed models", () => {
     const opencodeInstanceId = ProviderInstanceId.make("opencode");

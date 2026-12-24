@@ -22,6 +22,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Queue from "effect/Queue";
+import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import type * as Scope from "effect/Scope";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
@@ -33,6 +34,20 @@ import type { EffectOutboxError } from "./EffectOutbox.ts";
 const OBSERVATION_MS = 30_000;
 const MAX_RECOVERY_WINDOW = 24;
 const BACKOFF_MS = 2_000;
+// A weekly allowance can reopen days later, and nothing tells the parent that its child waits.
+// Beyond this, refuse the launch so the parent, or account failover, can use another account.
+const QUOTA_PATIENCE_MS = 5 * 60_000;
+
+export class DelegateQuotaError extends Schema.TaggedError<DelegateQuotaError>()(
+  "DelegateQuotaError",
+  { resetAt: Schema.String },
+) {
+  override get message(): string {
+    return usageLimitMessage(this.resetAt);
+  }
+}
+
+export const usageLimitMessage = (resetAt: string) => `Usage limit reached until ${resetAt}.`;
 
 type Pressure =
   | { readonly phase: "healthy" }
@@ -157,8 +172,17 @@ interface Job {
   readonly arrival: number;
   parentTurn: number;
   grantOrder?: number;
-  ready: Deferred.Deferred<void>;
+  ready: Deferred.Deferred<void, DelegateQuotaError>;
 }
+
+/** An instance, or one of its models, whose allowance is used up. A null model means all of them. */
+export interface QuotaBlock {
+  readonly instanceId: ProviderInstanceId;
+  readonly model: string | null;
+  /** Set when launches are refused until then; otherwise they wait for the allowance. */
+  readonly refusedUntil: string | null;
+}
+
 interface QuotaHold {
   readonly model?: string | Pick<ServerProviderUsageWindow, "id" | "modelIds">;
   readonly probeUntil?: number;
@@ -312,19 +336,26 @@ function limit(account: Account, now: number, until = now) {
   });
 }
 
-function modelBlocked({ modelResets }: Account, model: string | undefined) {
-  return (
-    model &&
-    modelResets.size &&
-    (modelResets.has(model) ||
-      modelResets
-        .values()
-        .some(
-          ({ model: window }) =>
-            typeof window === "object" &&
-            (window.modelIds?.includes(model) ?? windowLimitsModel(window, model)),
-        ))
+function modelHolds({ modelResets }: Account, model: string | undefined) {
+  if (!model) return [];
+  return [...modelResets].flatMap(([key, hold]) =>
+    key === model ||
+    (typeof hold.model === "object" &&
+      (hold.model.modelIds?.includes(model) ?? windowLimitsModel(hold.model, model)))
+      ? [hold]
+      : [],
   );
+}
+
+const modelBlocked = (account: Account, model: string | undefined) =>
+  modelHolds(account, model).length > 0;
+
+function refusedUntil(account: Account, model: string | undefined, now: number) {
+  const reset = Math.max(
+    account.quota?.reset ?? 0,
+    ...modelHolds(account, model).map((hold) => hold.reset),
+  );
+  return reset - now > QUOTA_PATIENCE_MS ? DateTime.formatIso(DateTime.makeUnsafe(reset)) : null;
 }
 
 function nextJob(account: Account, waiting: ReadonlySet<string>) {
@@ -352,7 +383,7 @@ function nextJob(account: Account, waiting: ReadonlySet<string>) {
 export class DelegateLaunches extends Context.Service<
   DelegateLaunches,
   {
-    readonly quotaBlocks: Effect.Effect<readonly [ProviderInstanceId, string | null][]>;
+    readonly quotaBlocks: Effect.Effect<readonly QuotaBlock[]>;
     readonly acquire: (
       instanceId: ProviderInstanceId,
       parent: ThreadId,
@@ -361,8 +392,11 @@ export class DelegateLaunches extends Context.Service<
       model?: string,
       checkout?: string,
     ) => Effect.Effect<
-      { valid: Effect.Effect<boolean>; retry: Effect.Effect<void, EffectOutboxError> },
-      EffectOutboxError,
+      {
+        valid: Effect.Effect<boolean>;
+        retry: Effect.Effect<void, EffectOutboxError | DelegateQuotaError>;
+      },
+      EffectOutboxError | DelegateQuotaError,
       Scope.Scope
     >;
     readonly accepted: (attemptId: RunAttemptId) => Effect.Effect<void>;
@@ -678,6 +712,12 @@ const make = Effect.gen(function* () {
           limit(account, now);
         }
       }
+      for (const job of pending) {
+        const resetAt = refusedUntil(account, job.model, now);
+        if (resetAt === null) continue;
+        pending.delete(job);
+        yield* Deferred.fail(job.ready, new DelegateQuotaError({ resetAt }));
+      }
       const blockedUntil = quotaDeadline(account.quota);
       if (blockedUntil > now) {
         deadline = Math.min(deadline, blockedUntil);
@@ -747,30 +787,35 @@ const make = Effect.gen(function* () {
   return DelegateLaunches.of({
     quotaBlocks: Effect.gen(function* () {
       const now = yield* Clock.currentTimeMillis;
-      const blocked: [ProviderInstanceId, string | null][] = [];
+      const blocked: QuotaBlock[] = [];
       for (const { instanceId, driverKind, snapshot } of yield* instances.listInstances) {
         const { key } = yield* accountKey(instanceId);
         const account = accounts.get(key);
         if (driverKind !== "opencode") {
-          if (quotaDeadline(account?.quota) > now) {
-            blocked.push([instanceId, null]);
+          if (!account) continue;
+          if (quotaDeadline(account.quota) > now) {
+            blocked.push({
+              instanceId,
+              model: null,
+              refusedUntil: refusedUntil(account, undefined, now),
+            });
             continue;
           }
-          if (!account?.modelResets.size) continue;
+          if (!account.modelResets.size) continue;
         }
         // A delegate's run keeps the model name its parent typed, which can be an alias.
         for (const { slug, aliases = [] } of (yield* snapshot.getSnapshot).models)
           for (const model of [slug, ...aliases]) {
             const pool = accounts.get(launchKey(key, model));
             if (pool && (quotaDeadline(pool.quota) > now || modelBlocked(pool, model)))
-              blocked.push([instanceId, model]);
+              blocked.push({ instanceId, model, refusedUntil: refusedUntil(pool, model, now) });
           }
       }
       return blocked;
     }),
     acquire: Effect.fn("DelegateLaunches.acquire")(
       function* (instanceId, parent, attemptId, slot, model, checkout) {
-        const ready = yield* Deferred.make<void>();
+        const ready = yield* Deferred.make<void, DelegateQuotaError>();
         const { key, provider } = yield* accountKey(instanceId);
         const job = yield* Effect.acquireRelease(
           Effect.sync(() => {
@@ -808,8 +853,9 @@ const make = Effect.gen(function* () {
           if (slot.setResendWaiting) yield* slot.setResendWaiting(true);
           yield* slot.release;
           yield* signal;
-          yield* Deferred.await(job.ready);
+          const admitted = yield* Effect.exit(Deferred.await(job.ready));
           if (slot.setResendWaiting) yield* slot.setResendWaiting(false);
+          yield* admitted;
         });
         yield* wait;
         const retry = Effect.gen(function* () {
@@ -818,7 +864,7 @@ const make = Effect.gen(function* () {
           job.account.launches.delete(attemptId);
           movePending((id) => (id === instanceId ? current.key : undefined));
           job.account = accountFor(launchKey(current.key, model));
-          job.ready = Deferred.makeUnsafe<void>();
+          job.ready = Deferred.makeUnsafe<void, DelegateQuotaError>();
           job.account.pending.add(job);
           yield* wait;
         });

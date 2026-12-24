@@ -6,6 +6,7 @@ import {
   ProjectId,
   ProviderDriverKind,
   ProviderInstanceId,
+  ProviderThreadId,
   RunId,
   ThreadId,
   TurnItemId,
@@ -13,6 +14,7 @@ import {
 } from "@t3tools/contracts";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import { checkpointWorkspace } from "@t3tools/provider-testing/replayWorkspace";
+import { latestRootProviderFailure } from "@t3tools/shared/orchestrationV2ThreadError";
 import * as Clock from "effect/Clock";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
@@ -31,6 +33,7 @@ import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as Scheduler from "../scheduling/Scheduler.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import { ClaudeProviderCapabilities } from "./Adapters/ClaudeAdapter.ts";
+import * as DelegateLaunches from "./DelegateLaunches.ts";
 import * as EffectWorker from "./EffectWorker.ts";
 import * as EventSink from "./EventSink.ts";
 import * as Orchestrator from "./Orchestrator.ts";
@@ -446,5 +449,116 @@ describe("limitRecoveryCommand arming", () => {
           );
         }).pipe(Effect.provide(layerTest));
       }),
+  );
+
+  it.effect("refuses a delegated run whose account reopens in days, and tells its parent", () =>
+    Effect.gen(function* () {
+      const instanceId = ProviderInstanceId.make("claudeAgent");
+      const modelSelection = { instanceId, model: "claude-test" };
+      const cwd = yield* checkpointWorkspace("delegate-exhausted-account");
+      const turns: Array<McpToolkitSupport.ScriptedStartedTurn> = [];
+      const base = McpToolkitSupport.makeMcpTestBaseLayer({
+        name: "delegate-exhausted-account",
+        adapterRegistry: ProviderAdapterRegistry.layerSingle(
+          McpToolkitSupport.makeScriptedProviderAdapter({
+            instanceId,
+            driver: ProviderDriverKind.make("claudeAgent"),
+            model: modelSelection.model,
+            cwd,
+            capabilities: ClaudeProviderCapabilities,
+            turns,
+          }),
+        ),
+      });
+      yield* Effect.gen(function* () {
+        const orchestrator = yield* Orchestrator.OrchestratorV2;
+        const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+        const launches = yield* DelegateLaunches.DelegateLaunches;
+        const parentThreadId = ThreadId.make("thread:exhausted-parent");
+        yield* orchestrator.dispatch({
+          type: "thread.create",
+          commandId: CommandId.make("create-parent"),
+          threadId: parentThreadId,
+          projectId: ProjectId.make("project:exhausted"),
+          title: "Parent",
+          modelSelection,
+          runtimeMode: "full-access",
+          interactionMode: "default",
+          branch: null,
+          worktreePath: cwd,
+          createdBy: "user",
+          creationSource: "web",
+        });
+        yield* orchestrator.dispatch({
+          type: "message.dispatch",
+          commandId: CommandId.make("start-parent"),
+          threadId: parentThreadId,
+          messageId: MessageId.make("message:start-parent"),
+          text: "Delegate a review",
+          attachments: [],
+          dispatchMode: { type: "start_immediately" },
+          createdBy: "user",
+          creationSource: "web",
+        });
+        yield* worker.drain();
+        const parentRun = (yield* orchestrator.getThreadProjection(parentThreadId)).runs[0]!;
+        const now = yield* DateTime.now;
+        const resetAt = DateTime.formatIso(DateTime.add(now, { days: 3 }));
+        yield* launches.observe(instanceId, {
+          id: TurnItemId.make("item:exhausted"),
+          providerThreadId: ProviderThreadId.make("provider-thread:exhausted"),
+          status: "failed",
+          startedAt: now,
+          updatedAt: now,
+          failure: {
+            class: "usage_limit",
+            message: "Claude usage limit reached.",
+            code: null,
+            retryable: null,
+            resetAt,
+          },
+        });
+        const eventSink = yield* EventSink.EventSinkV2;
+        const parentTold = yield* orchestrator
+          .streamDomainEventsFrom(yield* eventSink.latestSequence())
+          .pipe(
+            Stream.filter(
+              (event) =>
+                event.type === "subagent.updated" &&
+                event.threadId === parentThreadId &&
+                event.payload.status === "failed",
+            ),
+            Stream.take(1),
+            Stream.runDrain,
+            Effect.forkScoped,
+          );
+        yield* orchestrator.dispatch({
+          type: "delegated_task.request",
+          commandId: CommandId.make("delegate"),
+          parentThreadId,
+          parentRunId: parentRun.id,
+          parentNodeId: parentRun.rootNodeId!,
+          task: "Review the change",
+          modelSelection,
+          runtimeMode: "full-access",
+          interactionMode: "default",
+          completionWake: "always",
+          createdBy: "agent",
+          creationSource: "mcp",
+        });
+        yield* worker.runOnce({ launchSlot: { capacity: 1, release: Effect.void } });
+        yield* worker.drain();
+
+        const task = (yield* orchestrator.getThreadProjection(parentThreadId)).subagents[0]!;
+        const child = yield* orchestrator.getThreadProjection(task.childThreadId!);
+        assert.equal(child.runs[0]?.status, "failed");
+        assert.deepInclude(latestRootProviderFailure(child.runs[0]!, child.turnItems), {
+          class: "usage_limit",
+          resetAt,
+        });
+        yield* Fiber.join(parentTold);
+        assert.lengthOf(turns, 1);
+      }).pipe(Effect.provide(base));
+    }),
   );
 });

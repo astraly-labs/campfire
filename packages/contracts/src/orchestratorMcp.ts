@@ -769,6 +769,8 @@ export const OrchestratorMcpProviderCapability = Schema.Struct({
       options: Schema.optional(Schema.Array(OrchestratorMcpModelOption)),
       /** Set only on the user's favorite models. */
       favorite: Schema.optional(Schema.Literal(true)),
+      /** Set while only this model's allowance is used up; an account-wide limit is a constraint. */
+      usageLimitedUntil: Schema.optional(IsoDateTime),
     }),
   ),
   /** Models left out of `models`: unlisted visible models, or matches past the cap with `search`. */

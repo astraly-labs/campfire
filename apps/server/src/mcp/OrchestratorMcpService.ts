@@ -56,6 +56,7 @@ import {
   type OrchestratorMcpThreadTimelineItem,
   type OrchestratorMcpThreadWaitInput,
   type OrchestratorMcpThreadWaitResult,
+  type ProviderInstanceId,
   type ProviderInteractionMode,
   type ProviderOptionDescriptor,
   type ProviderOptionSelection,
@@ -132,6 +133,7 @@ import * as ThreadLaunchService from "../orchestration-v2/ThreadLaunchService.ts
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import { isSnoozed } from "../orchestration-v2/ThreadSettlementService.ts";
 import { userFacingDispatchErrorMessage } from "../orchestration-v2/UserFacingErrors.ts";
+import * as DelegateLaunches from "../orchestration-v2/DelegateLaunches.ts";
 import * as ProjectService from "../project/ProjectService.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
@@ -1608,6 +1610,7 @@ const make = Effect.gen(function* () {
   const digest = yield* Digest.Digest;
   const threadManagement = yield* ThreadManagementService.ThreadManagementService;
   const providerRegistry = yield* ProviderRegistry.ProviderRegistry;
+  const delegateLaunches = yield* DelegateLaunches.DelegateLaunches;
   const providerAdapters = yield* ProviderAdapterRegistry.ProviderAdapterRegistryV2;
   const scheduledTasks = yield* ScheduledTaskService.ScheduledTaskService;
   const projects = yield* ProjectService.ProjectService;
@@ -1615,6 +1618,17 @@ const make = Effect.gen(function* () {
   const gitDriver = yield* GitVcsDriver.GitVcsDriver;
   const serverSettings = yield* ServerSettings.ServerSettingsService;
   const remoteDelegation = yield* RemoteDelegation.RemoteDelegation;
+
+  /** When a delegate on this account, or on this model of it, would stop being refused. */
+  const loadUsageLimits = delegateLaunches.quotaBlocks.pipe(
+    Effect.map(
+      (blocks) => (instanceId: ProviderInstanceId, model: string | null) =>
+        blocks.find(
+          (block) =>
+            block.instanceId === instanceId && (block.model === null || block.model === model),
+        )?.refusedUntil ?? null,
+    ),
+  );
 
   const requireProject = (projectId: ProjectId) =>
     projects.getById(projectId).pipe(
@@ -2001,6 +2015,9 @@ const make = Effect.gen(function* () {
     const requestedInstanceId = input.target?.providerInstanceId;
     const requestedDriver = input.target?.driverKind;
     const orchestrationCapableInstanceIds = yield* loadOrchestrationCapableInstanceIds();
+    // A retry only replays its accepted command, so a limit reached since must not refuse it.
+    const limitedUntil =
+      input.skipProjectEnablementFilter === true ? () => null : yield* loadUsageLimits;
     let instanceId = requestedInstanceId;
 
     if (instanceId === undefined && requestedDriver !== undefined) {
@@ -2015,8 +2032,11 @@ const make = Effect.gen(function* () {
           `No V2 provider adapter is registered for driver ${requestedDriver}.`,
         );
       }
-      const healthyCandidates = candidates.filter(
+      const installedCandidates = candidates.filter(
         (candidate) => providerConstraints(candidate, true).length === 0,
+      );
+      const healthyCandidates = installedCandidates.filter(
+        (candidate) => limitedUntil(candidate.instanceId, input.target?.model ?? null) === null,
       );
       const inheritedCandidate = healthyCandidates.find(
         (candidate) => candidate.instanceId === input.parent.thread.modelSelection.instanceId,
@@ -2040,9 +2060,11 @@ const make = Effect.gen(function* () {
       if (instanceId === undefined) {
         return yield* failure(
           "provider_unavailable",
-          healthyCandidates.length === 0
-            ? `No available V2 provider instance for driver ${requestedDriver}.`
-            : `No instance of driver ${requestedDriver} is enabled for this project.`,
+          installedCandidates.length > 0 && healthyCandidates.length === 0
+            ? `Every ${requestedDriver} instance has reached its usage limit. Pick another driver from orchestrator_capabilities.`
+            : healthyCandidates.length === 0
+              ? `No available V2 provider instance for driver ${requestedDriver}.`
+              : `No instance of driver ${requestedDriver} is enabled for this project.`,
         );
       }
     }
@@ -2089,6 +2111,13 @@ const make = Effect.gen(function* () {
       return yield* failure(
         "model_unavailable",
         `Provider ${instanceId} has no model available for inheritance.`,
+      );
+    }
+    const resetAt = limitedUntil(instanceId, model);
+    if (resetAt !== null) {
+      return yield* failure(
+        "provider_unavailable",
+        `Provider ${instanceId} cannot run ${model}: ${DelegateLaunches.usageLimitMessage(resetAt)} Pick another provider instance from orchestrator_capabilities.`,
       );
     }
     const optionCatalogModel =
@@ -3261,6 +3290,7 @@ const make = Effect.gen(function* () {
         toScan.length > 0 ? yield* loadProviders : machineProviders,
         cwd,
       );
+      const limitedUntil = yield* loadUsageLimits;
       const inherited = parent?.thread.modelSelection;
       const searchTerms =
         input.search?.normalize("NFD").toLowerCase().split(/\s+/).filter(Boolean) ?? [];
@@ -3280,10 +3310,16 @@ const make = Effect.gen(function* () {
         interactionMode: limits.interactionMode,
         providers: providers.map((provider) => {
           // Snapshots list instances any project enables; delegate_task checks the caller's project.
-          const constraints = providerConstraints(
-            enabledForCaller(provider) ? provider : { ...provider, enabled: false },
-            orchestrationCapableInstanceIds.has(provider.instanceId),
-          );
+          const accountResetAt = limitedUntil(provider.instanceId, null);
+          const constraints = [
+            ...providerConstraints(
+              enabledForCaller(provider) ? provider : { ...provider, enabled: false },
+              orchestrationCapableInstanceIds.has(provider.instanceId),
+            ),
+            ...(accountResetAt === null
+              ? []
+              : [DelegateLaunches.usageLimitMessage(accountResetAt)]),
+          ];
           const isFavorite = (model: ServerProviderModel) =>
             (settings.favorites ?? []).some(
               (favorite) =>
@@ -3305,6 +3341,8 @@ const make = Effect.gen(function* () {
             displayName: provider.displayName ?? null,
             models: listed.map((model) => {
               const options = model.capabilities?.optionDescriptors ?? [];
+              const modelResetAt =
+                accountResetAt === null ? limitedUntil(provider.instanceId, model.slug) : null;
               return {
                 id: model.slug,
                 ...(model.name.toLowerCase() === model.slug.toLowerCase()
@@ -3312,6 +3350,7 @@ const make = Effect.gen(function* () {
                   : { label: model.name }),
                 ...(options.length === 0 ? {} : { options: options.map(capabilityModelOption) }),
                 ...(isFavorite(model) ? { favorite: true as const } : {}),
+                ...(modelResetAt === null ? {} : { usageLimitedUntil: modelResetAt }),
               };
             }),
             ...(omitted === 0 ? {} : { omittedModels: omitted }),
@@ -3321,7 +3360,7 @@ const make = Effect.gen(function* () {
               : { runtimeModes: [...provider.supportedRuntimeModes] }),
             canRunChildTask: constraints.length === 0,
             canRunCrossProviderChildTask: constraints.length === 0,
-            constraints: [...constraints],
+            constraints,
           };
         }),
         features: {
@@ -4555,6 +4594,7 @@ export const layer: Layer.Layer<
   | ThreadLaunchService.ThreadLaunchService
   | GitVcsDriver.GitVcsDriver
   | ProviderRegistry.ProviderRegistry
+  | DelegateLaunches.DelegateLaunches
   | ProviderAdapterRegistry.ProviderAdapterRegistryV2
   | ScheduledTaskService.ScheduledTaskService
   | ProjectService.ProjectService

@@ -1166,7 +1166,11 @@ export const runDaemonWithOptions = (options: OrchestrationEffectDaemonOptions =
         const delegateFilter = Effect.fnUntraced(function* (free: number) {
           if (lane !== "turns" || config.hardCap <= 1) return;
           if (free <= 1) return "foreground" as const;
-          if (free === 2 && config.hardCap > 2) return launches ? yield* launches.quotaBlocks : [];
+          if (free === 2 && config.hardCap > 2)
+            // Refused starts settle at once, so they are claimed; only the waiting ones park.
+            return (launches ? yield* launches.quotaBlocks : [])
+              .filter((block) => block.refusedUntil === null)
+              .map(({ instanceId, model }): [string, string | null] => [instanceId, model]);
         });
         let inFlight = 0;
 
