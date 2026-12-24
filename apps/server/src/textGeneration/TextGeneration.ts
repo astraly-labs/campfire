@@ -1,6 +1,7 @@
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as Result from "effect/Result";
 import type { ModelSelection, ProjectId, ProviderInstanceId } from "@t3tools/contracts";
 import {
   isProviderAvailable,
@@ -41,6 +42,11 @@ export class TextGeneration extends Context.Service<TextGeneration, ProviderText
   "t3/textGeneration/TextGeneration",
 ) {}
 
+/** A worktree launch waits for its branch name, so a failure slower than this is final. */
+const FALLBACK_AFTER_FAILURE_LIMIT_MS = 20_000;
+/** A signed-in account can still refuse every prompt, such as on an invalid license. */
+const FAILED_FALLBACK_REST_MS = 15 * 60_000;
+
 type TextGenerationOp =
   | "generateCommitMessage"
   | "generatePrContent"
@@ -74,6 +80,7 @@ export const make = Effect.gen(function* () {
   const serverSettings = yield* ServerSettings.ServerSettingsService;
   const installationGate = yield* ProviderInstallationGate.ProviderInstallationGate;
   const textGenerators = yield* TextGenerators.TextGenerators;
+  const failedAt = new Map<ProviderInstanceId, number>();
   const generate = Effect.fn("TextGeneration.generate")(function* <A>(
     operation: TextGenerationOp,
     selection: ModelSelection,
@@ -115,7 +122,9 @@ export const make = Effect.gen(function* () {
             ?.supportsTextGeneration === false ||
           (selected.status === "error" &&
             (!selected.installed || selected.auth.status === "unauthenticated"))));
-    if (unusable || exhaustedUsageWindow(selected, now, selection.model)) {
+    const findFallback = Effect.fnUntraced(function* (
+      accepts: (instanceId: ProviderInstanceId, model: string) => boolean,
+    ) {
       const settings = yield* serverSettings.getSettings.pipe(
         Effect.mapError(
           (cause) =>
@@ -126,31 +135,44 @@ export const make = Effect.gen(function* () {
             }),
         ),
       );
+      return fallbackTextGenerationModelSelection(
+        settings.providerInstances,
+        (instanceId, _driver, model) => {
+          const provider = snapshots.find((candidate) => candidate.instanceId === instanceId);
+          return (
+            accepts(instanceId, model) &&
+            provider?.enabled === true &&
+            resolveProjectProviderInstanceEnabled(settings, projectId ?? null, instanceId) &&
+            provider.installed &&
+            provider.auth.status !== "unauthenticated" &&
+            provider.status !== "error" &&
+            isProviderAvailable(provider) &&
+            isProviderTextGenerationCapable(provider) &&
+            provider.models.find((candidate) => candidate.slug === model)
+              ?.supportsTextGeneration !== false &&
+            (operation !== "generateReviewGuide" || investigates(instanceId)) &&
+            !exhaustedUsageWindow(provider, now, model)
+          );
+        },
+        { defaultModelSelection: settings.defaultModelSelection },
+      );
+    });
+    const tried = new Set([rejectedId]);
+    const findRestedFallback = findFallback(
+      (instanceId) =>
+        !tried.has(instanceId) &&
+        now - (failedAt.get(instanceId) ?? -Infinity) >= FAILED_FALLBACK_REST_MS,
+    );
+    if (unusable || exhaustedUsageWindow(selected, now, selection.model)) {
       const rejected = selection;
-      const fallbackWhere = (sameInstance: boolean) =>
-        fallbackTextGenerationModelSelection(
-          settings.providerInstances,
-          (instanceId, _driver, model) => {
-            const provider = snapshots.find((candidate) => candidate.instanceId === instanceId);
-            return (
-              (sameInstance ? model !== rejected.model : instanceId !== rejected.instanceId) &&
-              provider?.enabled === true &&
-              resolveProjectProviderInstanceEnabled(settings, projectId ?? null, instanceId) &&
-              provider.installed &&
-              provider.auth.status !== "unauthenticated" &&
-              provider.status !== "error" &&
-              isProviderAvailable(provider) &&
-              isProviderTextGenerationCapable(provider) &&
-              provider.models.find((candidate) => candidate.slug === model)
-                ?.supportsTextGeneration !== false &&
-              (operation !== "generateReviewGuide" || investigates(instanceId)) &&
-              !exhaustedUsageWindow(provider, now, model)
-            );
-          },
-          { defaultModelSelection: settings.defaultModelSelection },
-        );
       // Another instance first; the rejected instance's other models only when none qualifies.
-      selection = fallbackWhere(false) ?? fallbackWhere(true) ?? selection;
+      selection =
+        (yield* findRestedFallback) ??
+        (yield* findFallback((instanceId) => instanceId !== rejected.instanceId)) ??
+        (yield* findFallback(
+          (instanceId, model) => instanceId === rejected.instanceId && model !== rejected.model,
+        )) ??
+        selection;
     }
     if (cannotInvestigate && selection.instanceId === rejectedId) {
       return yield* new TextGenerationError({
@@ -166,12 +188,37 @@ export const make = Effect.gen(function* () {
           "No text generation provider is available. Enable a provider that can generate text in Settings → Providers.",
       });
     }
-    return yield* installationGate.execute(
-      selection.instanceId,
-      resolveInstance(registry, operation, selection.instanceId).pipe(
-        Effect.flatMap((service) => invoke(service, selection)),
-      ),
-    );
+    const attempt = (target: ModelSelection) =>
+      installationGate.execute(
+        target.instanceId,
+        resolveInstance(registry, operation, target.instanceId).pipe(
+          Effect.flatMap((service) => invoke(service, target)),
+        ),
+      );
+    // An investigation can run for minutes, so it is never paid for twice.
+    if (operation === "generateReviewGuide") return yield* attempt(selection);
+    let firstFailure: TextGenerationError | undefined;
+    while (true) {
+      const result = yield* Effect.result(attempt(selection));
+      if (Result.isSuccess(result)) {
+        failedAt.delete(selection.instanceId);
+        return result.success;
+      }
+      firstFailure ??= result.failure;
+      const failedNow = DateTime.toEpochMillis(yield* DateTime.now);
+      failedAt.set(selection.instanceId, failedNow);
+      tried.add(selection.instanceId);
+      const next =
+        failedNow - now < FALLBACK_AFTER_FAILURE_LIMIT_MS ? yield* findRestedFallback : null;
+      if (next === null) return yield* firstFailure;
+      yield* Effect.logWarning("[🏷️ Text generation] account failed, trying the next one", {
+        operation,
+        failed: selection.instanceId,
+        next: next.instanceId,
+        detail: result.failure.detail,
+      });
+      selection = next;
+    }
   });
   return TextGeneration.of({
     generateCommitMessage: Effect.fn("TextGeneration.generateCommitMessage")(function (input) {

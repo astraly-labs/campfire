@@ -94,6 +94,30 @@ const layerEmptySourceControlRegistry = Layer.effect(
   Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
 );
 
+const makeService = (
+  instances: ReadonlyArray<ProviderInstance>,
+  settings: Parameters<typeof ServerSettings.layerTest>[0],
+) =>
+  TextGeneration.make.pipe(
+    Effect.provide(
+      Layer.mergeAll(
+        layerProviderInstanceRegistry(instances),
+        TextGenerators.layer.pipe(
+          Layer.provide(
+            Layer.succeed(
+              HttpClient.HttpClient,
+              HttpClient.make(() => Effect.die("unexpected http request")),
+            ),
+          ),
+          Layer.provide(NodeServices.layer),
+          Layer.provide(NodeCrypto.layer),
+        ),
+        layerEmptySourceControlRegistry,
+        ProviderInstallationGate.layer,
+      ).pipe(Layer.provideMerge(ServerSettings.layerTest(settings))),
+    ),
+  );
+
 const PREFLIGHT_PRIMARY_STATES = [
   "ready",
   "pending",
@@ -180,7 +204,7 @@ it.effect.each(PREFLIGHT_PRIMARY_STATES)("text generation preflight: %s", (prima
         ),
       };
     });
-    const settingsLayer = ServerSettings.layerTest({
+    const service = yield* makeService(instances, {
       providerInstances: {
         [fallback]: {
           driver: ProviderDriverKind.make("claudeAgent"),
@@ -196,25 +220,6 @@ it.effect.each(PREFLIGHT_PRIMARY_STATES)("text generation preflight: %s", (prima
           }
         : {}),
     });
-    const service = yield* TextGeneration.make.pipe(
-      Effect.provide(
-        Layer.mergeAll(
-          layerProviderInstanceRegistry(instances),
-          TextGenerators.layer.pipe(
-            Layer.provide(
-              Layer.succeed(
-                HttpClient.HttpClient,
-                HttpClient.make(() => Effect.die("unexpected http request")),
-              ),
-            ),
-            Layer.provide(NodeServices.layer),
-            Layer.provide(NodeCrypto.layer),
-          ),
-          layerEmptySourceControlRegistry,
-          ProviderInstallationGate.layer,
-        ).pipe(Layer.provideMerge(settingsLayer)),
-      ),
-    );
     const generated = yield* service
       .generateThreadTitle({
         cwd: "/tmp",
@@ -298,38 +303,16 @@ it.effect.each(["openrouter", "opencode"] as const)(
         }),
       } satisfies ProviderInstance;
       const serviceWith = (instances: ReadonlyArray<ProviderInstance>) =>
-        TextGeneration.make.pipe(
-          Effect.provide(
-            Layer.mergeAll(
-              layerProviderInstanceRegistry(instances),
-              TextGenerators.layer.pipe(
-                Layer.provide(
-                  Layer.succeed(
-                    HttpClient.HttpClient,
-                    HttpClient.make(() => Effect.die("a text generator cannot investigate")),
-                  ),
-                ),
-                Layer.provide(NodeServices.layer),
-                Layer.provide(NodeCrypto.layer),
-              ),
-              layerEmptySourceControlRegistry,
-              ProviderInstallationGate.layer,
-            ).pipe(
-              Layer.provideMerge(
-                ServerSettings.layerTest({
-                  textGenerators: {
-                    [ProviderInstanceId.make("openrouter")]: {
-                      kind: "openaiCompatible",
-                      baseUrl: "https://openrouter.test/v1",
-                      apiKey: "test-key",
-                      enabled: true,
-                    },
-                  },
-                }),
-              ),
-            ),
-          ),
-        );
+        makeService(instances, {
+          textGenerators: {
+            [ProviderInstanceId.make("openrouter")]: {
+              kind: "openaiCompatible",
+              baseUrl: "https://openrouter.test/v1",
+              apiKey: "test-key",
+              enabled: true,
+            },
+          },
+        });
       const input = {
         cwd: "/tmp",
         projectCwd: "/tmp",
@@ -351,4 +334,77 @@ it.effect.each(["openrouter", "opencode"] as const)(
         /^Review guides need a coding agent that can read the checkout/,
       );
     }),
+);
+
+it.effect("a fallback account that refuses prompts gives way to the next one", () =>
+  Effect.gen(function* () {
+    const calls: ModelSelection[] = [];
+    const reply = makeRecordingTextGeneration(calls, JSON.stringify({ branch: "fix-login" }));
+    const refuse = makeRecordingTextGeneration(calls, "The selected license is not valid.");
+    const makeInstance = (
+      id: string,
+      driver: string,
+      textGeneration: ProviderInstance["textGeneration"],
+      usedPercent: number,
+    ): ProviderInstance => {
+      const instanceId = ProviderInstanceId.make(id);
+      const driverKind = ProviderDriverKind.make(driver);
+      return {
+        instanceId,
+        driverKind,
+        continuationIdentity: { driverKind, continuationKey: instanceId },
+        displayName: undefined,
+        enabled: true,
+        snapshot: makeStaticSnapshot({
+          instanceId,
+          driver: driverKind,
+          enabled: true,
+          installed: true,
+          status: "ready",
+          auth: { status: "authenticated" },
+          version: null,
+          checkedAt: "1970-01-01T00:00:00Z",
+          models: [],
+          slashCommands: [],
+          skills: [],
+          usageLimits: {
+            checkedAt: "1970-01-01T00:00:00Z",
+            windows: [{ id: "weekly", kind: "weekly", label: "Weekly", usedPercent }],
+          },
+        }),
+        orchestrationAdapter: makeTestOrchestrationAdapter(instanceId, driverKind),
+        textGeneration,
+      };
+    };
+    const claudeWork = ProviderInstanceId.make("claude_work");
+    const service = yield* makeService(
+      [
+        makeInstance("codex", "codex", reply, 100),
+        makeInstance("antigravity", "antigravity", refuse, 0),
+        makeInstance("claude_work", "claudeAgent", reply, 0),
+      ],
+      {
+        providerInstances: {
+          [ProviderInstanceId.make("antigravity")]: {
+            driver: ProviderDriverKind.make("antigravity"),
+            enabled: true,
+          },
+          [claudeWork]: { driver: ProviderDriverKind.make("claudeAgent") },
+        },
+      },
+    );
+    const nameBranch = service.generateBranchName({
+      cwd: "/tmp",
+      message: "Fix the login",
+      modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "chat-model" },
+    });
+
+    yield* nameBranch;
+    expect(calls.map((call) => call.instanceId)).toEqual(["antigravity", "claude_work"]);
+
+    // The refusal is remembered, so the next launch does not wait for it again.
+    calls.length = 0;
+    yield* nameBranch;
+    expect(calls.map((call) => call.instanceId)).toEqual(["claude_work"]);
+  }),
 );
