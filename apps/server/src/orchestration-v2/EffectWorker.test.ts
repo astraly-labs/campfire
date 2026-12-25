@@ -186,6 +186,75 @@ it.effect(
     ),
 );
 
+it.effect(
+  "a stale model limit is lifted by a completed run, or checked by one launch at a time",
+  () =>
+    Effect.gen(function* () {
+      const launches = yield* DelegateLaunches.DelegateLaunches;
+      const instance = ProviderInstanceId.make("claude-3");
+      const model = "claude-fable-5-2";
+      const slot = { capacity: 4, release: Effect.void };
+      const resetAt = DateTime.formatIso(DateTime.add(yield* DateTime.now, { days: 3 }));
+      const reachLimit = Effect.gen(function* () {
+        const now = yield* DateTime.now;
+        yield* launches.observe(
+          instance,
+          {
+            id: TurnItemId.make("limited"),
+            providerThreadId,
+            status: "failed",
+            startedAt: now,
+            updatedAt: now,
+            failure: {
+              class: "usage_limit",
+              message: "Limit reached.",
+              code: null,
+              retryable: null,
+              resetAt,
+            },
+          },
+          { timedRetries: new Map(), model, modelCooldown: { model, resetAt } },
+        );
+        return now;
+      });
+      const launch = (id: string) =>
+        launches.acquire(instance, threadId, RunAttemptId.make(id), slot, model).pipe(
+          Effect.flatMap((admission) => admission.valid),
+          Effect.catchTags({ DelegateQuotaError: (error) => Effect.succeed(error.resetAt) }),
+          Effect.scoped,
+        );
+
+      yield* TestClock.adjust("1 minute");
+      const startedBefore = yield* DateTime.now;
+      yield* TestClock.adjust("1 minute");
+      const limitedAt = yield* reachLimit;
+      assert.equal(yield* launch("refused"), resetAt);
+      yield* launches.completed(instance, model, startedBefore);
+      assert.equal(yield* launch("older-run"), resetAt);
+      yield* launches.completed(instance, "claude-opus-5-6", limitedAt);
+      assert.equal(yield* launch("other-model"), resetAt);
+      yield* launches.completed(instance, model, limitedAt);
+      assert.isTrue(yield* launch("lifted"));
+
+      yield* TestClock.adjust("1 minute");
+      yield* reachLimit;
+      yield* TestClock.adjust("29 minutes");
+      assert.equal(yield* launch("too-early"), resetAt);
+      yield* TestClock.adjust("1 minute");
+      assert.isTrue(yield* launch("trial"));
+      assert.equal(yield* launch("sibling"), resetAt);
+      yield* reachLimit;
+      yield* TestClock.adjust("29 minutes");
+      assert.equal(yield* launch("failed-trial"), resetAt);
+      yield* TestClock.adjust("1 minute");
+      assert.isTrue(yield* launch("next-trial"));
+    }).pipe(
+      Effect.provide(
+        DelegateLaunches.layer.pipe(Layer.provide(ProviderInstanceRegistry.layerEmpty)),
+      ),
+    ),
+);
+
 const lockedIndexMessage =
   "Git's index is locked. Wait for other Git operations to finish, then try again.";
 const rollbackCheckpointId = CheckpointId.make("checkpoint:effect-worker-rollback");

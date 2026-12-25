@@ -37,6 +37,11 @@ const BACKOFF_MS = 2_000;
 // A weekly allowance can reopen days later, and nothing tells the parent that its child waits.
 // Beyond this, refuse the launch so the parent, or account failover, can use another account.
 const QUOTA_PATIENCE_MS = 5 * 60_000;
+// Providers can reopen an allowance early, and some logins never report the limited window, so a
+// recorded reset time can be wrong for days. Let one launch check it when nothing confirmed it lately.
+const TRIAL_INTERVAL_MS = 30 * 60_000;
+// These split their allowance by model family, so one model's success says nothing about the others.
+const POOLED_DRIVERS: ReadonlySet<string> = new Set(["antigravity", "cursor"]);
 
 export class DelegateQuotaError extends Schema.TaggedError<DelegateQuotaError>()(
   "DelegateQuotaError",
@@ -173,14 +178,18 @@ interface Job {
   parentTurn: number;
   grantOrder?: number;
   ready: Deferred.Deferred<void, DelegateQuotaError>;
+  /** Launched despite a recorded limit, to check whether it still applies. */
+  trial?: boolean;
 }
 
 /** An instance, or one of its models, whose allowance is used up. A null model means all of them. */
 export interface QuotaBlock {
   readonly instanceId: ProviderInstanceId;
   readonly model: string | null;
-  /** Set when launches are refused until then; otherwise they wait for the allowance. */
+  /** Set when launches are refused until then; otherwise they wait, or one is let through. */
   readonly refusedUntil: string | null;
+  /** The limit went unconfirmed for a while, so the next launch checks it. */
+  readonly trial?: boolean;
 }
 
 interface QuotaHold {
@@ -342,7 +351,7 @@ function modelHolds({ modelResets }: Account, model: string | undefined) {
     key === model ||
     (typeof hold.model === "object" &&
       (hold.model.modelIds?.includes(model) ?? windowLimitsModel(hold.model, model)))
-      ? [hold]
+      ? [[key, hold] as const]
       : [],
   );
 }
@@ -350,21 +359,48 @@ function modelHolds({ modelResets }: Account, model: string | undefined) {
 const modelBlocked = (account: Account, model: string | undefined) =>
   modelHolds(account, model).length > 0;
 
+function blockingHolds(account: Account, model: string | undefined, now: number) {
+  const holds = modelHolds(account, model).map(([, hold]) => hold);
+  return account.quota && quotaDeadline(account.quota) > now ? [account.quota, ...holds] : holds;
+}
+
+function trialDue(account: Account, model: string | undefined, now: number) {
+  const holds = blockingHolds(account, model, now);
+  return (
+    holds.length > 0 &&
+    holds.every(
+      (hold) => hold.reset - now > QUOTA_PATIENCE_MS && now - hold.at >= TRIAL_INTERVAL_MS,
+    )
+  );
+}
+
+function startTrial(account: Account, model: string | undefined, now: number) {
+  if (account.quota) account.quota = { ...account.quota, at: now };
+  for (const [key, hold] of modelHolds(account, model))
+    account.modelResets.set(key, { ...hold, at: now });
+}
+
 function refusedUntil(account: Account, model: string | undefined, now: number) {
+  if (trialDue(account, model, now)) return null;
   const reset = Math.max(
     account.quota?.reset ?? 0,
-    ...modelHolds(account, model).map((hold) => hold.reset),
+    ...modelHolds(account, model).map(([, hold]) => hold.reset),
   );
   return reset - now > QUOTA_PATIENCE_MS ? DateTime.formatIso(DateTime.makeUnsafe(reset)) : null;
 }
 
-function nextJob(account: Account, waiting: ReadonlySet<string>) {
+const mayStart = (account: Account, job: Job, now: number) =>
+  job.trial === true ||
+  blockingHolds(account, job.model, now).length === 0 ||
+  trialDue(account, job.model, now);
+
+function nextJob(account: Account, waiting: ReadonlySet<string>, now: number) {
   // Siblings can inherit different rotation positions when two login queues merge.
   const heads = new Map<ThreadId, Job>();
   let retry: Job | undefined;
   for (const job of account.pending) {
     if (job.checkout && waiting.has(job.checkout)) continue;
-    if (modelBlocked(account, job.model)) continue;
+    if (!mayStart(account, job, now)) continue;
     if (job.grantOrder !== undefined) {
       if (job.grantOrder < (retry?.grantOrder ?? Infinity)) retry = job;
       continue;
@@ -421,6 +457,12 @@ export class DelegateLaunches extends Context.Service<
       },
     ) => Effect.Effect<void>;
     readonly finish: (attemptId: RunAttemptId, succeeded: boolean) => Effect.Effect<void>;
+    /** Any completed run, delegated or not, shows that older limits on its model no longer apply. */
+    readonly completed: (
+      instanceId: ProviderInstanceId,
+      model: string,
+      startedAt: DateTime.Utc,
+    ) => Effect.Effect<void>;
   }
 >()("t3/orchestration-v2/DelegateLaunches") {}
 
@@ -713,7 +755,7 @@ const make = Effect.gen(function* () {
         }
       }
       for (const job of pending) {
-        const resetAt = refusedUntil(account, job.model, now);
+        const resetAt = job.trial ? null : refusedUntil(account, job.model, now);
         if (resetAt === null) continue;
         pending.delete(job);
         yield* Deferred.fail(job.ready, new DelegateQuotaError({ resetAt }));
@@ -721,9 +763,8 @@ const make = Effect.gen(function* () {
       const blockedUntil = quotaDeadline(account.quota);
       if (blockedUntil > now) {
         deadline = Math.min(deadline, blockedUntil);
-        continue;
-      }
-      if (account.quota?.reset) {
+        if (!pending.values().some((job) => mayStart(account, job, now))) continue;
+      } else if (account.quota?.reset) {
         delete account.quota;
         account.pressure = transition(account.pressure, now, { type: "quota-opened" });
       }
@@ -755,11 +796,19 @@ const make = Effect.gen(function* () {
           continue;
         }
       }
-      const job = nextJob(account, waiting);
+      const job = nextJob(account, waiting, now);
       if (!job) continue;
       const local = starting.get(account) ?? 0;
       if (occupied >= job.slot.capacity || local >= job.slot.capacity) continue;
       pending.delete(job);
+      if (!job.trial && trialDue(account, job.model, now)) {
+        job.trial = true;
+        startTrial(account, job.model, now);
+        yield* Effect.logInfo("[🧪 Usage limit] letting one delegated run check a limit", {
+          instanceId: job.instanceId,
+          model: job.model,
+        });
+      }
       if (job.grantOrder === undefined) {
         job.grantOrder = ++sequence;
         // Move siblings behind the other parents. Keep that turn when accounts merge.
@@ -794,12 +843,14 @@ const make = Effect.gen(function* () {
         if (driverKind !== "opencode") {
           if (!account) continue;
           if (quotaDeadline(account.quota) > now) {
+            const trial = trialDue(account, undefined, now);
             blocked.push({
               instanceId,
               model: null,
               refusedUntil: refusedUntil(account, undefined, now),
+              trial,
             });
-            continue;
+            if (!trial) continue;
           }
           if (!account.modelResets.size) continue;
         }
@@ -808,7 +859,12 @@ const make = Effect.gen(function* () {
           for (const model of [slug, ...aliases]) {
             const pool = accounts.get(launchKey(key, model));
             if (pool && (quotaDeadline(pool.quota) > now || modelBlocked(pool, model)))
-              blocked.push({ instanceId, model, refusedUntil: refusedUntil(pool, model, now) });
+              blocked.push({
+                instanceId,
+                model,
+                refusedUntil: refusedUntil(pool, model, now),
+                trial: trialDue(pool, model, now),
+              });
           }
       }
       return blocked;
@@ -877,8 +933,7 @@ const make = Effect.gen(function* () {
           if (
             !launch ||
             launch.phase === "stale" ||
-            account.quota?.reset ||
-            modelBlocked(account, model)
+            (!job.trial && (account.quota?.reset || modelBlocked(account, model)))
           )
             return false;
           if (launch.phase === "starting") return true;
@@ -977,7 +1032,7 @@ const make = Effect.gen(function* () {
         const { model, resetAt, windowId } = modelCooldown;
         const end = Date.parse(resetAt);
         const id = windowId ?? model;
-        if (end > Math.max(now, account.modelResets.get(id)?.reset ?? 0))
+        if (end > now && end >= (account.modelResets.get(id)?.reset ?? 0))
           account.modelResets.set(id, { model: windowId ? { id } : model, reset: end, at, auth });
       }
       if (current) reconcileModels(account, current, now, at);
@@ -985,7 +1040,12 @@ const make = Effect.gen(function* () {
       const quota = current ? reconcileQuota(hold, current, now) : hold;
       if (quota) {
         const previous = account.quota;
-        if (!previous || quota.reset > previous.reset) account.quota = quota;
+        if (
+          !previous ||
+          quota.reset > previous.reset ||
+          (quota.reset > 0 && quota.reset === previous.reset && quota.at > previous.at)
+        )
+          account.quota = quota;
         else if (!previous.reset && !quota.reset) {
           account.quota = {
             ...(previous.at > quota.at ? previous : quota),
@@ -1014,6 +1074,28 @@ const make = Effect.gen(function* () {
         yield* signal;
         return;
       }
+    }),
+    completed: Effect.fn("DelegateLaunches.completed")(function* (instanceId, model, startedAt) {
+      if (!accounts.size) return;
+      const { key } = yield* accountKey(instanceId);
+      const account = accounts.get(launchKey(key, model));
+      if (!account) return;
+      const since = DateTime.toEpochMillis(startedAt);
+      const outdated = modelHolds(account, model).filter(([, hold]) => hold.at <= since);
+      const { quota } = account;
+      const driver = (yield* instances.getInstance(instanceId))?.driverKind;
+      const quotaOpen =
+        quota !== undefined && quota.at <= since && !(driver && POOLED_DRIVERS.has(driver));
+      if (!outdated.length && !quotaOpen) return;
+      const now = yield* Clock.currentTimeMillis;
+      for (const [id] of outdated) account.modelResets.delete(id);
+      if (outdated.length && account.pending.size) limit(account, now);
+      if (quotaOpen) {
+        delete account.quota;
+        account.pressure = transition(account.pressure, now, { type: "quota-opened" });
+      }
+      yield* Effect.logInfo("[🔓 Usage limit] lifted by a completed run", { instanceId, model });
+      yield* signal;
     }),
   });
 });

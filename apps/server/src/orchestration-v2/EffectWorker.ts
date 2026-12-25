@@ -1169,7 +1169,7 @@ export const runDaemonWithOptions = (options: OrchestrationEffectDaemonOptions =
           if (free === 2 && config.hardCap > 2)
             // Refused starts settle at once, so they are claimed; only the waiting ones park.
             return (launches ? yield* launches.quotaBlocks : [])
-              .filter((block) => block.refusedUntil === null)
+              .filter((block) => block.refusedUntil === null && !block.trial)
               .map(({ instanceId, model }): [string, string | null] => [instanceId, model]);
         });
         let inFlight = 0;

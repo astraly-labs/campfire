@@ -1604,6 +1604,12 @@ function threadListRowsWithinBudget(
   return count;
 }
 
+/** When a delegate would stop being refused, and whether it would check an unconfirmed limit. */
+const usageLimitOf = (blocks: readonly DelegateLaunches.QuotaBlock[]) => ({
+  refusedUntil: blocks.find((block) => block.refusedUntil !== null)?.refusedUntil ?? null,
+  trial: blocks.some((block) => block.trial),
+});
+
 const make = Effect.gen(function* () {
   const observe = yield* HistoryReads.HistoryReads;
   const random = yield* SecureRandom.SecureRandom;
@@ -1619,14 +1625,15 @@ const make = Effect.gen(function* () {
   const serverSettings = yield* ServerSettings.ServerSettingsService;
   const remoteDelegation = yield* RemoteDelegation.RemoteDelegation;
 
-  /** When a delegate on this account, or on this model of it, would stop being refused. */
   const loadUsageLimits = delegateLaunches.quotaBlocks.pipe(
     Effect.map(
       (blocks) => (instanceId: ProviderInstanceId, model: string | null) =>
-        blocks.find(
-          (block) =>
-            block.instanceId === instanceId && (block.model === null || block.model === model),
-        )?.refusedUntil ?? null,
+        usageLimitOf(
+          blocks.filter(
+            (block) =>
+              block.instanceId === instanceId && (block.model === null || block.model === model),
+          ),
+        ),
     ),
   );
 
@@ -2016,8 +2023,8 @@ const make = Effect.gen(function* () {
     const requestedDriver = input.target?.driverKind;
     const orchestrationCapableInstanceIds = yield* loadOrchestrationCapableInstanceIds();
     // A retry only replays its accepted command, so a limit reached since must not refuse it.
-    const limitedUntil =
-      input.skipProjectEnablementFilter === true ? () => null : yield* loadUsageLimits;
+    const usageLimit =
+      input.skipProjectEnablementFilter === true ? () => usageLimitOf([]) : yield* loadUsageLimits;
     let instanceId = requestedInstanceId;
 
     if (instanceId === undefined && requestedDriver !== undefined) {
@@ -2035,16 +2042,18 @@ const make = Effect.gen(function* () {
       const installedCandidates = candidates.filter(
         (candidate) => providerConstraints(candidate, true).length === 0,
       );
+      const limitOf = (candidate: ServerProvider) =>
+        usageLimit(candidate.instanceId, input.target?.model ?? null);
       const healthyCandidates = installedCandidates.filter(
-        (candidate) => limitedUntil(candidate.instanceId, input.target?.model ?? null) === null,
+        (candidate) => limitOf(candidate).refusedUntil === null,
       );
-      const inheritedCandidate = healthyCandidates.find(
-        (candidate) => candidate.instanceId === input.parent.thread.modelSelection.instanceId,
+      // An account that may still be limited comes after every open one, even the parent's own.
+      const orderedCandidates = healthyCandidates.toSorted(
+        (a, b) =>
+          Number(limitOf(a).trial) - Number(limitOf(b).trial) ||
+          Number(b.instanceId === input.parent.thread.modelSelection.instanceId) -
+            Number(a.instanceId === input.parent.thread.modelSelection.instanceId),
       );
-      const orderedCandidates = [
-        ...(inheritedCandidate === undefined ? [] : [inheritedCandidate]),
-        ...healthyCandidates.filter((candidate) => candidate !== inheritedCandidate),
-      ];
       for (const candidate of orderedCandidates) {
         const enabledForProject =
           input.skipProjectEnablementFilter === true ||
@@ -2113,7 +2122,7 @@ const make = Effect.gen(function* () {
         `Provider ${instanceId} has no model available for inheritance.`,
       );
     }
-    const resetAt = limitedUntil(instanceId, model);
+    const { refusedUntil: resetAt } = usageLimit(instanceId, model);
     if (resetAt !== null) {
       return yield* failure(
         "provider_unavailable",
@@ -3290,7 +3299,7 @@ const make = Effect.gen(function* () {
         toScan.length > 0 ? yield* loadProviders : machineProviders,
         cwd,
       );
-      const limitedUntil = yield* loadUsageLimits;
+      const usageLimit = yield* loadUsageLimits;
       const inherited = parent?.thread.modelSelection;
       const searchTerms =
         input.search?.normalize("NFD").toLowerCase().split(/\s+/).filter(Boolean) ?? [];
@@ -3310,7 +3319,7 @@ const make = Effect.gen(function* () {
         interactionMode: limits.interactionMode,
         providers: providers.map((provider) => {
           // Snapshots list instances any project enables; delegate_task checks the caller's project.
-          const accountResetAt = limitedUntil(provider.instanceId, null);
+          const accountResetAt = usageLimit(provider.instanceId, null).refusedUntil;
           const constraints = [
             ...providerConstraints(
               enabledForCaller(provider) ? provider : { ...provider, enabled: false },
@@ -3342,7 +3351,9 @@ const make = Effect.gen(function* () {
             models: listed.map((model) => {
               const options = model.capabilities?.optionDescriptors ?? [];
               const modelResetAt =
-                accountResetAt === null ? limitedUntil(provider.instanceId, model.slug) : null;
+                accountResetAt === null
+                  ? usageLimit(provider.instanceId, model.slug).refusedUntil
+                  : null;
               return {
                 id: model.slug,
                 ...(model.name.toLowerCase() === model.slug.toLowerCase()
