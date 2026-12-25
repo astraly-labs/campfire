@@ -94,6 +94,7 @@ import * as Context from "effect/Context";
 import * as Digest from "effect/crypto/Digest";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
+import * as Deferred from "effect/Deferred";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -1604,6 +1605,13 @@ function threadListRowsWithinBudget(
   return count;
 }
 
+// Clients give up on a tool call after a few minutes, so answer well before that.
+const CAPABILITIES_REFRESH_WAIT = Duration.seconds(60);
+// A probe that never returns must not hold later refreshes forever.
+const CAPABILITIES_REFRESH_LIMIT = Duration.minutes(5);
+const CAPABILITIES_REFRESH_LATE_NOTE =
+  "The refresh is still running, so these are the last known models. To read its result, call again later without `refresh`.";
+
 /** When a delegate would stop being refused, and whether it would check an unconfirmed limit. */
 const usageLimitOf = (blocks: readonly DelegateLaunches.QuotaBlock[]) => ({
   refusedUntil: blocks.find((block) => block.refusedUntil !== null)?.refusedUntil ?? null,
@@ -1938,6 +1946,76 @@ const make = Effect.gen(function* () {
           providerRegistry.refreshWorkspaceSnapshot({ instanceId, cwd, scanCwd, ...options }),
         ),
       );
+
+  const refreshes = new Map<string, Deferred.Deferred<void>>();
+  // Every refresh starts all provider CLIs, so callers share a running one. It is detached: a
+  // caller that stops waiting leaves its result for the next call.
+  const shareRefresh = (key: string, refresh: Effect.Effect<unknown>) =>
+    Effect.uninterruptibleMask((restore) =>
+      Effect.gen(function* () {
+        const running = refreshes.get(key);
+        if (running) return yield* restore(Deferred.await(running));
+        const done = Deferred.makeUnsafe<void>();
+        refreshes.set(key, done);
+        yield* restore(refresh).pipe(
+          Effect.timeoutOption(CAPABILITIES_REFRESH_LIMIT),
+          Effect.asVoid,
+          Effect.onExit((exit) =>
+            Effect.sync(() => refreshes.delete(key)).pipe(
+              Effect.andThen(Deferred.done(done, exit)),
+            ),
+          ),
+          Effect.forkDetach,
+        );
+        return yield* restore(Deferred.await(done));
+      }),
+    );
+
+  const refreshMachineCatalogs = Effect.gen(function* () {
+    yield* providerRegistry.invalidateModelCaches({ fresh: true });
+    yield* providerRegistry.refresh();
+    const providerInstances = yield* Effect.serviceOption(
+      ProviderInstanceRegistry.ProviderInstanceRegistry,
+    );
+    if (Option.isNone(providerInstances)) return;
+    const providers = yield* loadProviders;
+    const instances = yield* providerInstances.value.listInstances;
+    yield* Effect.forEach(
+      instances.filter(
+        (instance) =>
+          instance.refreshModels !== undefined &&
+          providers.some(
+            (provider) =>
+              provider.instanceId === instance.instanceId && provider.enabled && provider.installed,
+          ),
+      ),
+      (instance) =>
+        (instance.refreshModels?.() ?? Effect.void).pipe(
+          Effect.ignore({ log: true }),
+          Effect.andThen(providerRegistry.refreshInstance(instance.instanceId)),
+        ),
+      { concurrency: "unbounded", discard: true },
+    );
+  });
+
+  const refreshCatalogs = (cwd: string | undefined) => {
+    const machine = shareRefresh("machine", refreshMachineCatalogs);
+    if (cwd === undefined) return machine;
+    return shareRefresh(
+      `workspace:${cwd}`,
+      Effect.gen(function* () {
+        yield* machine;
+        // `fresh: true` drops sibling snapshots for `cwd`; run it once first so concurrent scans don't drop each other.
+        const [first, ...rest] = (yield* loadProviders).filter((provider) => provider.enabled);
+        if (first === undefined) return;
+        yield* scanWorkspace(first.instanceId, cwd, { fresh: true });
+        yield* Effect.forEach(rest, (provider) => scanWorkspace(provider.instanceId, cwd), {
+          concurrency: "unbounded",
+          discard: true,
+        });
+      }),
+    );
+  };
 
   const loadOrchestrationCapableInstanceIds = () =>
     providerAdapters.list().pipe(Effect.map((instanceIds) => new Set(instanceIds)));
@@ -3214,34 +3292,13 @@ const make = Effect.gen(function* () {
           parent.thread.projectId,
           provider.instanceId,
         );
-      const providerInstances = yield* Effect.serviceOption(
-        ProviderInstanceRegistry.ProviderInstanceRegistry,
-      );
-      if (input.refresh === true) {
-        yield* providerRegistry.invalidateModelCaches({ cwd, fresh: true });
-        yield* providerRegistry.refresh();
-        if (Option.isSome(providerInstances)) {
-          const refreshedProviders = yield* loadProviders;
-          const instances = yield* providerInstances.value.listInstances;
-          yield* Effect.forEach(
-            instances.filter(
-              (instance) =>
-                instance.refreshModels !== undefined &&
-                refreshedProviders.some(
-                  (provider) =>
-                    provider.instanceId === instance.instanceId &&
-                    provider.enabled &&
-                    provider.installed,
-                ),
-            ),
-            (instance) =>
-              (instance.refreshModels?.() ?? Effect.void).pipe(
-                Effect.ignore({ log: true }),
-                Effect.andThen(providerRegistry.refreshInstance(instance.instanceId)),
-              ),
-            { concurrency: "unbounded", discard: true },
-          );
-        }
+      const refreshed =
+        input.refresh === true
+          ? yield* refreshCatalogs(cwd).pipe(Effect.timeoutOption(CAPABILITIES_REFRESH_WAIT))
+          : undefined;
+      const refreshLate = refreshed !== undefined && Option.isNone(refreshed);
+      if (refreshLate) {
+        yield* Effect.logWarning("[⏳ Capabilities] refresh is slow, answering with known models");
       }
       const cachedProviders = yield* loadProviders;
       // Periodic health checks need a client lease, so a headless or peer-driven host re-probes here.
@@ -3263,37 +3320,19 @@ const make = Effect.gen(function* () {
       );
       const machineProviders = unhealthy.length > 0 ? yield* loadProviders : cachedProviders;
       const toScan =
-        cwd === undefined
+        cwd === undefined || input.refresh === true
           ? []
           : machineProviders.filter(
               (provider) =>
                 provider.enabled &&
-                (input.refresh === true ||
-                  !provider.workspaceSnapshots?.some((snapshot) => snapshot.cwd === cwd)),
+                !provider.workspaceSnapshots?.some((snapshot) => snapshot.cwd === cwd),
             );
       if (cwd !== undefined && toScan.length > 0) {
-        if (input.refresh === true) {
-          // `fresh: true` drops sibling snapshots for `cwd`; run it once first so concurrent scans don't drop each other.
-          const [first, ...rest] = toScan;
-          if (first !== undefined) {
-            yield* scanWorkspace(first.instanceId, cwd, { fresh: true });
-          }
-          if (rest.length > 0) {
-            yield* Effect.forEach(rest, (provider) => scanWorkspace(provider.instanceId, cwd), {
-              concurrency: "unbounded",
-              discard: true,
-            });
-          }
-        } else {
-          yield* Effect.forEach(
-            toScan,
-            (provider) => scanWorkspace(provider.instanceId, cwd, { modelsOnly: true }),
-            {
-              concurrency: "unbounded",
-              discard: true,
-            },
-          );
-        }
+        yield* Effect.forEach(
+          toScan,
+          (provider) => scanWorkspace(provider.instanceId, cwd, { modelsOnly: true }),
+          { concurrency: "unbounded", discard: true },
+        );
       }
       const providers = withWorkspaceModels(
         toScan.length > 0 ? yield* loadProviders : machineProviders,
@@ -3384,6 +3423,7 @@ const make = Effect.gen(function* () {
           scheduledTasks: true,
           maxBatchThreads: 20,
         },
+        ...(refreshLate ? { refreshNote: CAPABILITIES_REFRESH_LATE_NOTE } : {}),
       };
     }),
     delegateTask: Effect.fn("OrchestratorMcpService.delegateTask")(function* (callerScope, input) {

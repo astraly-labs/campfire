@@ -2361,6 +2361,68 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
     );
   });
 
+  it.effect("answers a slow refresh with known models, and shares it between agents", () =>
+    Effect.gen(function* () {
+      const release = yield* Deferred.make<void>();
+      let refreshes = 0;
+      let model = "known-model";
+      const snapshot = () =>
+        providerSnapshot({
+          instanceId: codexInstanceId,
+          driver: ProviderDriverKind.make("codex"),
+          model,
+        });
+      yield* Effect.gen(function* () {
+        const service = yield* OrchestratorMcpService.OrchestratorMcpService;
+        const read = (input: { readonly refresh?: boolean }) =>
+          service.capabilities(scope, input).pipe(
+            Effect.map(({ providers, refreshNote }) => ({
+              models: providers.flatMap((provider) => provider.models.map(({ id }) => id)),
+              late: refreshNote !== undefined,
+            })),
+          );
+        const callers = yield* Effect.all([read({ refresh: true }), read({ refresh: true })], {
+          concurrency: "unbounded",
+        }).pipe(Effect.forkScoped);
+        yield* TestClock.adjust("60 seconds");
+        const late = { models: ["known-model"], late: true };
+        assert.deepEqual(yield* Fiber.join(callers), [late, late]);
+        assert.equal(refreshes, 1);
+
+        const waiting = yield* read({ refresh: true }).pipe(Effect.forkScoped);
+        yield* TestClock.adjust("1 second");
+        assert.equal(refreshes, 1);
+        yield* Deferred.succeed(release, undefined);
+        const done = { models: ["new-model"], late: false };
+        assert.deepEqual(yield* Fiber.join(waiting), done);
+        assert.deepEqual(yield* read({}), done);
+      }).pipe(
+        Effect.provide(
+          layerOrchestratorMcp({
+            wrapProviderRegistry: (real) =>
+              ProviderRegistry.ProviderRegistry.of({
+                ...real,
+                getProviders: Effect.sync(() => [snapshot()]),
+                refresh: () =>
+                  Effect.gen(function* () {
+                    refreshes++;
+                    yield* Deferred.await(release);
+                    model = "new-model";
+                    return [snapshot()];
+                  }),
+              }),
+            adapterInstanceIds: [codexInstanceId],
+            wrapThreads: (real) =>
+              ThreadManagementService.ThreadManagementService.of({
+                ...real,
+                getThreadRecords: () => Effect.succeed(parentProjection([])),
+              }),
+          }),
+        ),
+      );
+    }),
+  );
+
   describe("listed models", () => {
     const opencodeInstanceId = ProviderInstanceId.make("opencode");
     const model = (slug: string, extra: Partial<ServerProvider["models"][number]> = {}) => ({
