@@ -1,10 +1,10 @@
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   SideThreadId,
   type SideThread,
   type SideThreadMessage,
   type SideThreadReadMarker,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/collaboration";
 
 const THREAD_SIDE_THREAD_PREFIX = "thread:";
 

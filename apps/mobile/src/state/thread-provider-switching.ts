@@ -1,9 +1,6 @@
+import { resolveActiveThreadRun } from "@t3tools/client-runtime/state/thread-workflows";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import {
-  resolveActiveThreadRun,
-  threadSupportsProviderHandoff,
-} from "@t3tools/client-runtime/state/thread-workflows";
-import type { ThreadStructure } from "@t3tools/client-runtime/state/models";
+import { threadSupportsProviderHandoff } from "@t3tools/client-runtime/state/thread-workflows";
 
 type ThreadStartMarkers = Pick<
   EnvironmentThreadShell,
@@ -23,7 +20,7 @@ function threadShellHasStarted(thread: ThreadStartMarkers | null | undefined): b
  */
 export function threadAllowsProviderSwitch(input: {
   readonly thread: ThreadStartMarkers | null | undefined;
-  readonly projection: ThreadStructure | null | undefined;
+  readonly projection: Parameters<typeof threadSupportsProviderHandoff>[0];
 }): boolean {
   return input.projection != null
     ? resolveActiveThreadRun(input.projection) === null &&

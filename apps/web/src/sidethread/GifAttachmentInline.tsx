@@ -1,4 +1,4 @@
-import type { SideThreadGifAttachment } from "@t3tools/contracts";
+import type { SideThreadGifAttachment } from "@t3tools/contracts/collaboration";
 
 export function GifAttachmentInline({
   attachment,

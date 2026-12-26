@@ -1,5 +1,5 @@
 import type { LegendListRef } from "@legendapp/list/react";
-import type { MessageId, RunId } from "@t3tools/contracts";
+import type { MessageId, RunId } from "@t3tools/contracts/baseSchemas";
 import { getMessages, msg } from "gt-react";
 import { useEffect, useRef, type RefObject } from "react";
 import { create } from "zustand";

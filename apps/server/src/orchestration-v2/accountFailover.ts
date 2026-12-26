@@ -1,16 +1,14 @@
+import { CommandId, MessageId, type RunId } from "@t3tools/contracts/baseSchemas";
 import {
-  CommandId,
-  MessageId,
   type OrchestrationV2Command,
   type OrchestrationV2ProviderFailureClass,
   type OrchestrationV2Run,
   type OrchestrationV2ThreadProjection,
-  type ProviderInstanceId,
-  type RunId,
-  type ServerProvider,
-  type ServerSettings,
   WORKSPACE_MISSING_ERROR_CODE,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import type { ServerSettings } from "@t3tools/contracts/settings";
 import {
   latestExecutedRun,
   latestRootProviderFailure,

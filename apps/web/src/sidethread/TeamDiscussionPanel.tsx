@@ -1,11 +1,10 @@
+import type { MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   SideThreadMessageId,
-  type MessageId,
   type SideThreadMessage,
   type SideThreadPostAttachment,
   type SideThreadQuotedExcerpt,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/collaboration";
 import type { TimestampFormat } from "@t3tools/contracts/settings";
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";

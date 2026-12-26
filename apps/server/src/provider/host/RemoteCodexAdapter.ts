@@ -1,12 +1,9 @@
 // oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-timers -- the provider host talks over a native Unix socket with plain timers.
 import * as NodeNet from "node:net";
 import * as NodeTimers from "node:timers";
-import {
-  ProviderDriverKind,
-  type ProviderInstanceId,
-  type ProviderSessionId,
-  type ThreadId,
-} from "@t3tools/contracts";
+import type { ProviderSessionId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderDriverKind, type ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ProviderSetupError } from "@t3tools/contracts/providerSetup";
 import * as Adapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import { turnScopedSelectionTransition } from "@t3tools/provider-core/server/selectionTransition";
@@ -23,7 +20,6 @@ import {
   type CodexEffectiveRuntime,
   type ManagedCodexIdentity,
 } from "../CodexManagedRuntime.ts";
-import type { ProviderSetupError } from "@t3tools/contracts";
 import * as Protocol from "./Protocol.ts";
 
 const CODEX = ProviderDriverKind.make("codex");

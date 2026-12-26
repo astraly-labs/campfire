@@ -1,7 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { EnvironmentId, PresenceEntry, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { PresenceEntry } from "@t3tools/contracts/presence";
 import * as Option from "effect/Option";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useEffect } from "react";
 
 import { useAtomCommand } from "../state/use-atom-command";

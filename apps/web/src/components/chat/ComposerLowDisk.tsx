@@ -1,4 +1,5 @@
-import type { EnvironmentId, ServerLowDiskVolume } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ServerLowDiskVolume } from "@t3tools/contracts/server";
 import { lowDiskNotice } from "@t3tools/client-runtime/low-disk-notice";
 import { T } from "gt-react";
 import { HardDriveIcon } from "lucide-react";

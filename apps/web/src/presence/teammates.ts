@@ -1,4 +1,5 @@
-import type { PresenceEntry, ThreadId } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { PresenceEntry } from "@t3tools/contracts/presence";
 
 export interface TeammateWhereabouts {
   readonly subject: string;

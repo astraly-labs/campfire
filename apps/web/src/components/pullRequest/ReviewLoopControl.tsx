@@ -1,4 +1,5 @@
-import { AuthOrchestrationOperateScope, type ScopedThreadRef } from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { reviewLoopStopInput } from "@t3tools/client-runtime/operations";
 import {

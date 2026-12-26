@@ -1,4 +1,5 @@
-import { SideThread, ThreadId } from "@t3tools/contracts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import { SideThread } from "@t3tools/contracts/collaboration";
 import { canonicalizeSideThreads } from "@t3tools/shared/sideThread";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";

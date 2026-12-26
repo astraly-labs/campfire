@@ -1,4 +1,4 @@
-import type { ServerLowDiskVolume } from "@t3tools/contracts";
+import type { ServerLowDiskVolume } from "@t3tools/contracts/server";
 import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

@@ -1,19 +1,20 @@
+import type { ReviewLoopId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type {
   OrchestrationV2PendingBackgroundTask,
   OrchestrationV2ThreadShell,
+} from "@t3tools/contracts/orchestrationV2";
+import type {
   ReviewLoopEndedPhase,
   ReviewLoopEndReason,
   ReviewLoopFixingPhase,
-  ReviewLoopId,
   ReviewLoopLivePhase,
   ReviewLoopPhase,
   ReviewLoopReviewingPhase,
-  ThreadId,
   ThreadPullRequestLink,
   ThreadPullRequestReviewLoop,
   ThreadPullRequestReviewLoopAuthor,
   ThreadPullRequestReviewLoopReviewer,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/threadPullRequest";
 
 function isLiveReviewLoopPhase(phase: ReviewLoopPhase): phase is ReviewLoopLivePhase {
   return phase.status !== "ended";

@@ -1,8 +1,6 @@
-import {
-  SideThreadQuotedExcerpt,
-  type AssistantCitation,
-  type MessageId,
-} from "@t3tools/contracts";
+import type { AssistantCitation } from "@t3tools/contracts/assistantCitations";
+import type { MessageId } from "@t3tools/contracts/baseSchemas";
+import { SideThreadQuotedExcerpt } from "@t3tools/contracts/collaboration";
 import * as Schema from "effect/Schema";
 
 /** What a team discussion draft quotes: an agent message, narrowed to a passage when one was selected. */

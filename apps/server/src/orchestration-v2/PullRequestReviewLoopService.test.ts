@@ -4,20 +4,21 @@ import { assert, it } from "@effect/vitest";
 import {
   CommandId,
   MessageId,
-  type ModelSelection,
-  type OrchestrationV2ServerCommand,
   ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
   ProviderThreadId,
   ProviderTurnId,
-  ReviewLoopFindingId,
-  type ReviewLoopFindingRef,
   type ReviewLoopId,
-  type ReviewLoopPhase,
   ThreadId,
   TurnItemId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { OrchestrationV2ServerCommand } from "@t3tools/contracts/orchestrationV2";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import {
+  ReviewLoopFindingId,
+  type ReviewLoopFindingRef,
+  type ReviewLoopPhase,
+} from "@t3tools/contracts/threadPullRequest";
 import { makeProviderFailure } from "@t3tools/provider-core/server/failure";
 import type { ProviderInstance } from "@t3tools/provider-core/server/driver";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";

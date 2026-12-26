@@ -1,27 +1,27 @@
+import type { ReviewLoopId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type {
   OrchestrationV2AppThread,
   OrchestrationV2ConversationMessage,
   OrchestrationV2Run,
   OrchestrationV2Subagent,
-  PullRequestState,
-  ReviewLoopBudget,
-  ReviewLoopEndedPhase,
-  ReviewLoopEndReason,
-  ReviewLoopFindingRef,
-  ReviewLoopFindingSeverity,
-  ReviewLoopFixingPhase,
-  ReviewLoopId,
-  ReviewLoopLivePhase,
-  ReviewLoopPhase,
   ReviewLoopPost,
-  ReviewLoopReviewingPhase,
-  ReviewLoopScopingPhase,
-  RunId,
-  ThreadId,
-  ThreadPullRequestKey,
-  ThreadPullRequestLink,
-} from "@t3tools/contracts";
-import { ReviewLoopFindingId } from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import type { PullRequestState } from "@t3tools/contracts/pullRequest";
+import {
+  type ReviewLoopBudget,
+  type ReviewLoopEndedPhase,
+  type ReviewLoopEndReason,
+  type ReviewLoopFindingRef,
+  type ReviewLoopFindingSeverity,
+  type ReviewLoopFixingPhase,
+  type ReviewLoopLivePhase,
+  type ReviewLoopPhase,
+  type ReviewLoopReviewingPhase,
+  type ReviewLoopScopingPhase,
+  type ThreadPullRequestKey,
+  type ThreadPullRequestLink,
+  ReviewLoopFindingId,
+} from "@t3tools/contracts/threadPullRequest";
 import { formatModelSlugName, solModelVersion } from "@t3tools/shared/model";
 import {
   backgroundWorkHoldsCompletion,

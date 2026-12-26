@@ -4,7 +4,8 @@ import {
   scopeProjectRef,
   scopeThreadRef,
 } from "@t3tools/client-runtime/environment";
-import type { CollaborationUser, EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { CollaborationUser } from "@t3tools/contracts/collaboration";
 
 import type { SidebarProjectSnapshot } from "./sidebarProjectGrouping";
 import type { SidebarThreadSummary } from "./types";

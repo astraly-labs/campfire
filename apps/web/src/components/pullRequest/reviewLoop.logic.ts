@@ -1,11 +1,8 @@
-import {
-  type ModelSelection,
-  ProviderDriverKind,
-  type ProviderInstanceId,
-  type PullRequestState,
-  type ServerProvider,
-  type ThreadPullRequestLink,
-} from "@t3tools/contracts";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import { ProviderDriverKind, type ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { PullRequestState } from "@t3tools/contracts/pullRequest";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import type { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 import { resolveProviderInstanceDisplayName } from "@t3tools/client-runtime/state/provider-instance-display";
 import { latestSolModel } from "@t3tools/shared/model";
 import { liveAuthorLoop, reviewerMarker } from "@t3tools/shared/pullRequestReviewLoop";

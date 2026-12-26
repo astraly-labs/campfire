@@ -1,6 +1,7 @@
+import { ThreadId, GuestMessageId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 
-import { ComposerContextId, GuestMessageId, ThreadId } from "@t3tools/contracts";
+import { ComposerContextId } from "@t3tools/contracts/composerContext";
 
 import { resolveUserMessageFileCards, resolveUserMessagePresentation } from "./userMessage.ts";
 

@@ -1,10 +1,5 @@
-import {
-  SideThreadMessageId,
-  type EnvironmentId,
-  type MessageId,
-  type SideThreadAuthor,
-  type ThreadId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { SideThreadMessageId, type SideThreadAuthor } from "@t3tools/contracts/collaboration";
 import { sideThreadIdForThread } from "@t3tools/shared/sideThread";
 import { T, useGT } from "gt-react";
 import { CheckIcon, EyeIcon } from "lucide-react";

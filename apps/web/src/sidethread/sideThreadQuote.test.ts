@@ -1,10 +1,6 @@
-import {
-  EnvironmentId,
-  MessageId,
-  SIDE_THREAD_QUOTE_MAX_TEXT_LENGTH,
-  ThreadId,
-  type AssistantCitation,
-} from "@t3tools/contracts";
+import type { AssistantCitation } from "@t3tools/contracts/assistantCitations";
+import { EnvironmentId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { SIDE_THREAD_QUOTE_MAX_TEXT_LENGTH } from "@t3tools/contracts/collaboration";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

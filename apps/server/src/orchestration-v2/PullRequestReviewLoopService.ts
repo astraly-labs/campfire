@@ -1,17 +1,16 @@
+import type { MessageId, ReviewLoopId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type {
-  MessageId,
-  ModelSelection,
   OrchestrationV2AppThread,
   OrchestrationV2DomainEvent,
   OrchestrationV2Run,
   OrchestrationV2ServerCommand,
+} from "@t3tools/contracts/orchestrationV2";
+import type {
   ReviewLoopEndedPhase,
-  ReviewLoopId,
-  RunId,
-  ThreadId,
   ThreadPullRequestKey,
   ThreadPullRequestLink,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/threadPullRequest";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import { subagentResultForRun } from "@t3tools/provider-core/server/subagentProjection";
 import {

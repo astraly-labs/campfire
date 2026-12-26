@@ -2,11 +2,18 @@
 import * as NodeCrypto from "node:crypto";
 import {
   CheckpointId,
-  CodexSettings,
   EnvironmentId,
   MessageId,
-  ModelSelection,
   NodeId,
+  ProviderSessionId,
+  ProviderTurnId,
+  RunAttemptId,
+  RunId,
+  RuntimeRequestId,
+  ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import { ModelSelection } from "@t3tools/contracts/modelSelection";
+import {
   OrchestrationV2AppThread,
   OrchestrationV2ConversationMessage,
   OrchestrationV2HistoricalMessage,
@@ -16,22 +23,18 @@ import {
   OrchestrationV2ProviderThread,
   OrchestrationV2ProviderTurn,
   OrchestrationV2RuntimeRequest,
+} from "@t3tools/contracts/orchestrationV2";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import {
   ProviderApprovalDecision,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  ProviderSessionId,
-  ProviderTurnId,
-  ProviderUsageLimitsUpdate,
   ProviderUserInputAnswers,
-  RunAttemptId,
-  RunId,
-  RuntimeRequestId,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerPolicy";
+import { ProviderUsageLimitsUpdate } from "@t3tools/contracts/providerUsageLimits";
+import { CodexSettings } from "@t3tools/contracts/settings";
 import * as Adapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as Schema from "effect/Schema";
 
-export const PROTOCOL_VERSION = 7;
+export const PROTOCOL_VERSION = 8;
 export const MAX_FRAME_BYTES = 16 * 1024 * 1024;
 export const MAX_BUFFER_BYTES = 64 * 1024 * 1024;
 export const MAX_COMMAND_RECEIPTS = 10_000;

@@ -1,24 +1,19 @@
-import type {
-  ReviewLoopBudget,
-  ReviewLoopEndedPhase,
-  ReviewLoopFindingRef,
-  ReviewLoopFindingSeverity,
-  ReviewLoopFixingPhase,
-  ReviewLoopLivePhase,
-  ReviewLoopPhase,
-  ReviewLoopReviewingPhase,
-  ReviewLoopScopingPhase,
-  ThreadPullRequestLink,
-} from "@t3tools/contracts";
+import { ProjectId, ReviewLoopId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { OrchestrationV2AppThread } from "@t3tools/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import {
-  OrchestrationV2AppThread,
-  ProjectId,
-  ProviderInstanceId,
+  type ReviewLoopBudget,
+  type ReviewLoopEndedPhase,
+  type ReviewLoopFindingRef,
+  type ReviewLoopFindingSeverity,
+  type ReviewLoopFixingPhase,
+  type ReviewLoopLivePhase,
+  type ReviewLoopPhase,
+  type ReviewLoopReviewingPhase,
+  type ReviewLoopScopingPhase,
+  type ThreadPullRequestLink,
   ReviewLoopFindingId,
-  ReviewLoopId,
-  RunId,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/threadPullRequest";
 import { assert, describe, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 import * as Schema from "effect/Schema";

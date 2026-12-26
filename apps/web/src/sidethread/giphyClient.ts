@@ -1,4 +1,4 @@
-import type { SideThreadGifAttachment } from "@t3tools/contracts";
+import type { SideThreadGifAttachment } from "@t3tools/contracts/collaboration";
 
 const GIPHY_BASE_URL = "https://api.giphy.com/v1/gifs";
 

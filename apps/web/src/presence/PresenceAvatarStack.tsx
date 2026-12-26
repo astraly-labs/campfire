@@ -1,4 +1,4 @@
-import type { PresenceEntry } from "@t3tools/contracts";
+import type { PresenceEntry } from "@t3tools/contracts/presence";
 import { useGT } from "gt-react";
 
 import { cn } from "~/lib/utils";

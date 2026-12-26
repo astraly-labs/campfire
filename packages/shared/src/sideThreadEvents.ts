@@ -1,10 +1,10 @@
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import type {
   CollaborationUser,
   SideThread,
   SideThreadEvent,
   SideThreadShellSummary,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/collaboration";
 import { canonicalizeSideThreads, sideThreadIdForThread } from "./sideThread.ts";
 
 export function applySideThreadEvent(

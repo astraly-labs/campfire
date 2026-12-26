@@ -1,4 +1,5 @@
-import { type CollaborationUser, ThreadId } from "@t3tools/contracts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { CollaborationUser } from "@t3tools/contracts/collaboration";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

@@ -1,10 +1,9 @@
+import { MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  MessageId,
   SideThreadId,
   SideThreadMessageId,
-  ThreadId,
   type SideThread,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/collaboration";
 import { describe, expect, it } from "@effect/vitest";
 
 import {

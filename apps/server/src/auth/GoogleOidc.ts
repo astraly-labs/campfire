@@ -1,11 +1,13 @@
 import * as Clock from "effect/Clock";
 import * as Digest from "effect/crypto/Digest";
 import * as SecureRandom from "effect/crypto/SecureRandom";
-import { Base64Url } from "effect/encoding";
+import * as Base64Url from "effect/encoding/Base64Url";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
-import { HttpBody, HttpClient, UrlParams } from "effect/http";
+import * as HttpBody from "effect/http/HttpBody";
+import * as HttpClient from "effect/http/HttpClient";
+import * as UrlParams from "effect/http/UrlParams";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 
 import type { GoogleOidcConfig } from "../config.ts";

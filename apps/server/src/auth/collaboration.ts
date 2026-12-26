@@ -1,4 +1,4 @@
-import type { CollaborationUser } from "@t3tools/contracts";
+import type { CollaborationUser } from "@t3tools/contracts/collaboration";
 
 import type { AuthenticatedSession } from "./EnvironmentAuth.ts";
 

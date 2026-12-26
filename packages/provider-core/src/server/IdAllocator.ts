@@ -1,3 +1,5 @@
+import type { ReviewLoopLivePhase, ReviewLoopPhase } from "@t3tools/contracts/threadPullRequest";
+import { reviewLoopPhaseKey } from "@t3tools/shared/pullRequestReviewLoop";
 import {
   CheckpointId,
   CheckpointScopeId,
@@ -9,22 +11,18 @@ import {
   NodeId,
   PlanId,
   ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
   ProviderSessionId,
   ProviderThreadId,
   ProviderTurnId,
   RawEventId,
   ReviewLoopId,
-  type ReviewLoopLivePhase,
-  type ReviewLoopPhase,
   RunAttemptId,
   RunId,
   RuntimeRequestId,
   ThreadId,
   TurnItemId,
-} from "@t3tools/contracts";
-import { reviewLoopPhaseKey } from "@t3tools/shared/pullRequestReviewLoop";
+} from "@t3tools/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 // oxlint-disable-next-line effecttsgo/node-builtin-import -- derive ids are synchronous, so the hash must be too.
 import * as NodeCrypto from "node:crypto";
 

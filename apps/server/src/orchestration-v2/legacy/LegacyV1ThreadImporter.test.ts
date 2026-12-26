@@ -1,12 +1,15 @@
-import { CommandId, SideThreadId, SideThreadMessageId, type SideThread } from "@t3tools/contracts";
+import { CommandId, EventId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import {
+  SideThreadId,
+  SideThreadMessageId,
+  type SideThread,
+} from "@t3tools/contracts/collaboration";
 import { planSideThreadCommand } from "../SideThreadCommands.ts";
 import { assert, it } from "@effect/vitest";
 import {
   ComposerContextId,
-  EventId,
   type OrchestrationMessageContext,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/composerContext";
 import * as Arr from "effect/Array";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

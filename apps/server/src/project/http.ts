@@ -1,9 +1,9 @@
 import {
-  AuthOrchestrationReadScope,
-  EnvironmentHttpApi,
   EnvironmentAuthenticatedPrincipal,
-  requiredScopesForProjectMutation,
-} from "@t3tools/contracts";
+  EnvironmentHttpApi,
+} from "@t3tools/contracts/environmentHttp";
+import { AuthOrchestrationReadScope } from "@t3tools/contracts/auth";
+import { requiredScopesForProjectMutation } from "@t3tools/contracts/settings";
 import * as Effect from "effect/Effect";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 

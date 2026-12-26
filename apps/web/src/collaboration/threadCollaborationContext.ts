@@ -1,10 +1,8 @@
 import { createContext, use } from "react";
-import type {
-  AssistantCitation,
-  MessageId,
-  OrchestrationV2ThreadProjection,
-  ScopedThreadRef,
-} from "@t3tools/contracts";
+import type { AssistantCitation } from "@t3tools/contracts/assistantCitations";
+import type { MessageId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
 import { requestWorkspaceFocus } from "../lib/workspaceFocus";
 import { useRightPanelStore } from "../rightPanelStore";
 import type { SideThreadDraftQuote } from "../sidethread/sideThreadQuote";

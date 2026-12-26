@@ -3,11 +3,8 @@
 import * as NodeCrypto from "node:crypto";
 import * as NodeNet from "node:net";
 import * as NodeTimers from "node:timers";
-import {
-  ProviderDriverKind,
-  type ProviderInstanceId,
-  type ProviderSessionId,
-} from "@t3tools/contracts";
+import type { ProviderSessionId } from "@t3tools/contracts/baseSchemas";
+import { ProviderDriverKind, type ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as Adapter from "@t3tools/provider-core/server/ProviderAdapter";
 import type { ProviderAdapterDriverCreateError } from "@t3tools/provider-core/server/adapterDriver";
 import * as Effect from "effect/Effect";

@@ -1,7 +1,8 @@
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { T, useGT } from "gt-react";
 import { MessageCircleIcon } from "lucide-react";
-import type { MessageId, OrchestrationV2ThreadProjection } from "@t3tools/contracts";
+import type { MessageId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { sideThreadIdForThread } from "@t3tools/shared/sideThread";

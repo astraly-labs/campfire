@@ -1,7 +1,5 @@
-import {
-  PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
-  type SideThreadPostAttachment,
-} from "@t3tools/contracts";
+import { PROVIDER_SEND_TURN_MAX_IMAGE_BYTES } from "@t3tools/contracts/chatAttachment";
+import type { SideThreadPostAttachment } from "@t3tools/contracts/collaboration";
 import { describe, expect, it } from "vite-plus/test";
 
 import { imageFiles, readImage, withAddedAttachments } from "./sideThreadImages";

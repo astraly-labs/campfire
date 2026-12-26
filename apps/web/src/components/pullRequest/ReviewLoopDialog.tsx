@@ -1,9 +1,7 @@
-import {
-  ReviewLoopNote,
-  type ModelSelection,
-  type ScopedThreadRef,
-  type ServerProvider,
-} from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import { ReviewLoopNote } from "@t3tools/contracts/threadPullRequest";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
   isAtomCommandInterrupted,

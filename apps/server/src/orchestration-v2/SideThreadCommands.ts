@@ -1,8 +1,5 @@
-import type {
-  OrchestrationV2ThreadProjection,
-  SideThreadCommand,
-  SideThreadEvent,
-} from "@t3tools/contracts";
+import type { SideThreadCommand, SideThreadEvent } from "@t3tools/contracts/collaboration";
+import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
 import { isSideThreadIdForThread } from "@t3tools/shared/sideThread";
 
 type PlannedSideThreadCommand = { readonly event: SideThreadEvent } | { readonly error: string };

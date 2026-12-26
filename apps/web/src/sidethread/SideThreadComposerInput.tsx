@@ -1,4 +1,5 @@
-import type { CollaborationUser, EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { CollaborationUser } from "@t3tools/contracts/collaboration";
 import { msg, useGT, useMessages } from "gt-react";
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
@@ -13,7 +14,7 @@ import {
   resolveComposerMenuActiveItemId,
 } from "../components/chat/composerMenuHighlight";
 import { ComposerSurface } from "../components/chat/ComposerSurface";
-import { useComposerTriggerState } from "../components/chat/useComposerTriggerState";
+import { useDismissibleTrigger } from "../components/chat/useComposerTriggerState";
 import { extendReplacementRangeForTrailingSpace, replaceTextRange } from "../composer-logic";
 import { useTheme } from "../hooks/useTheme";
 import { useVisibleThreadShells } from "../state/entities";
@@ -58,7 +59,7 @@ export function SideThreadComposerInput(props: {
   const composerRef = useRef<HTMLDivElement | null>(null);
   const { resolvedTheme } = useTheme();
   const [focused, setFocused] = useState(false);
-  const { trigger, setTrigger, dismissTrigger } = useComposerTriggerState<SideThreadTrigger>(
+  const { trigger, setTrigger, dismissTrigger } = useDismissibleTrigger<SideThreadTrigger>(
     () => null,
   );
   const [highlight, setHighlight] = useState<{

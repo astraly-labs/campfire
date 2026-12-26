@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
-import type {
-  ReviewLoopBudget,
-  ReviewLoopEndedPhase,
-  ReviewLoopFindingSeverity,
-  ReviewLoopPhase,
-} from "@t3tools/contracts";
-import { ReviewLoopFindingId, ReviewLoopId, ThreadId } from "@t3tools/contracts";
+import { ReviewLoopId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import {
+  type ReviewLoopBudget,
+  type ReviewLoopEndedPhase,
+  type ReviewLoopFindingSeverity,
+  type ReviewLoopPhase,
+  ReviewLoopFindingId,
+} from "@t3tools/contracts/threadPullRequest";
 
 import {
   liveAuthorLoop,

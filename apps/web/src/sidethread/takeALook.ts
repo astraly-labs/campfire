@@ -1,4 +1,4 @@
-import type { SideThreadAuthor } from "@t3tools/contracts";
+import type { SideThreadAuthor } from "@t3tools/contracts/collaboration";
 
 export function mentionHandleForGoogleUser(user: SideThreadAuthor): string {
   const normalized = user.displayName

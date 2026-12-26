@@ -1,4 +1,5 @@
-import type { CollaborationUser, EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { CollaborationUser } from "@t3tools/contracts/collaboration";
 import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { detectComposerTrigger } from "@t3tools/shared/composerTrigger";
 

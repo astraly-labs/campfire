@@ -1,12 +1,7 @@
 import { makeThreadFixture } from "../test-fixtures";
-import {
-  EnvironmentId,
-  ProjectId,
-  ProviderInstanceId,
-  SideThreadId,
-  SideThreadMessageId,
-  ThreadId,
-} from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { SideThreadId, SideThreadMessageId } from "@t3tools/contracts/collaboration";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { describe, expect, it } from "vite-plus/test";
 

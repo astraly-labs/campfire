@@ -1,10 +1,10 @@
-import { AuthSessionId, ThreadId } from "@t3tools/contracts";
+import { AuthSessionId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { it } from "@effect/vitest";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as Stream from "effect/Stream";
-import { TestClock } from "effect/testing";
+import * as TestClock from "effect/testing/TestClock";
 import { describe, expect } from "vite-plus/test";
 
 import { Presence, layerTest } from "./Presence.ts";

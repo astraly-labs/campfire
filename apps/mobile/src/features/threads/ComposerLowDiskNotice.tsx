@@ -1,5 +1,5 @@
 import { lowDiskNotice } from "@t3tools/client-runtime/low-disk-notice";
-import type { ServerLowDiskVolume } from "@t3tools/contracts";
+import type { ServerLowDiskVolume } from "@t3tools/contracts/server";
 import { useMessages } from "gt-react-native";
 import { View } from "react-native";
 

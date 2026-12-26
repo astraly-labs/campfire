@@ -1,13 +1,8 @@
-import {
-  ProviderDriverKind,
-  ProviderInstanceId,
-  ReviewLoopId,
-  ThreadId,
-  type ModelSelection,
-  type ReviewLoopPhase,
-  type ServerProvider,
-  type ThreadPullRequestLink,
-} from "@t3tools/contracts";
+import { ReviewLoopId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import type { ReviewLoopPhase, ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

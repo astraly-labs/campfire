@@ -1,4 +1,4 @@
-import type { CollaborationUser } from "@t3tools/contracts";
+import type { CollaborationUser } from "@t3tools/contracts/collaboration";
 
 /**
  * Threads are shared, so the sender's block is built per message. Messages without a signed-in

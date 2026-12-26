@@ -2,20 +2,21 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { assert, it } from "@effect/vitest";
 import {
   AuthSessionId,
-  type CollaborationUser,
   CommandId,
   MessageId,
-  type OrchestrationV2Command,
   ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
   ProviderThreadId,
   ProviderTurnId,
-  SideThreadId,
-  SideThreadMessageId,
   ThreadId,
   type ProviderSessionId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import {
+  type CollaborationUser,
+  SideThreadId,
+  SideThreadMessageId,
+} from "@t3tools/contracts/collaboration";
+import type { OrchestrationV2Command } from "@t3tools/contracts/orchestrationV2";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type {
   ProviderAdapter,
   ProviderAdapterEvent,

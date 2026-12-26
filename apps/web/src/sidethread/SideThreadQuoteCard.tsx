@@ -1,4 +1,4 @@
-import type { SideThreadQuotedExcerpt } from "@t3tools/contracts";
+import type { SideThreadQuotedExcerpt } from "@t3tools/contracts/collaboration";
 import type { TimestampFormat } from "@t3tools/contracts/settings";
 import * as DateTime from "effect/DateTime";
 import { T, useGT, useMessages } from "gt-react";

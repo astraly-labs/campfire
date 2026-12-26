@@ -1,11 +1,11 @@
+import type { AuthSessionId } from "@t3tools/contracts/baseSchemas";
 import type {
-  AuthSessionId,
   PresenceEntry,
   PresenceHeartbeatInput,
   PresenceHeartbeatResult,
   PresenceSnapshot,
   PresenceUser,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/presence";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";

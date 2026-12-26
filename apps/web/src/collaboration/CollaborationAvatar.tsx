@@ -1,4 +1,4 @@
-import type { CollaborationUser } from "@t3tools/contracts";
+import type { CollaborationUser } from "@t3tools/contracts/collaboration";
 
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../components/ui/tooltip";
 import { cn } from "../lib/utils";

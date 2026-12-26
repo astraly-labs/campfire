@@ -1,11 +1,10 @@
 import type {
   ServerBuildCacheClearEntry,
   ServerBuildCacheClearResult,
-  ServerSettings,
-  ServerSettingsError,
   ServerStorageUsage,
   ServerStorageVolume,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/server";
+import type { ServerSettings, ServerSettingsError } from "@t3tools/contracts/settings";
 import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Cache from "effect/Cache";
@@ -19,7 +18,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
-import type { PlatformError } from "effect/PlatformError";
+import type * as PlatformError from "effect/PlatformError";
 import * as Semaphore from "effect/Semaphore";
 import * as SqlClient from "effect/sql/SqlClient";
 
@@ -105,10 +104,10 @@ export const discoverBuildCaches = Effect.fn("BuildCaches.discover")(function* (
       }),
     );
   // A missing or unreadable entry is not a cache; only a hang abandons the root.
-  const optional = <A>(target: string, effect: Effect.Effect<A, PlatformError>) =>
+  const optional = <A>(target: string, effect: Effect.Effect<A, PlatformError.PlatformError>) =>
     bounded(target, Effect.option(effect));
   // A root that cannot be read at all is reported, like a hung one.
-  const required = <A>(target: string, effect: Effect.Effect<A, PlatformError>) =>
+  const required = <A>(target: string, effect: Effect.Effect<A, PlatformError.PlatformError>) =>
     bounded(target, effect).pipe(
       Effect.catchTags({
         PlatformError: () => Effect.fail(new FolderUnreadable({ path: target })),

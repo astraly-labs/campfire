@@ -1,10 +1,9 @@
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  EnvironmentId,
   SideThreadId,
   SideThreadMessageId,
-  ThreadId,
   type CollaborationUser,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/collaboration";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 

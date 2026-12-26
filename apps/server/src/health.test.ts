@@ -2,7 +2,7 @@ import { expect, it } from "@effect/vitest";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import { HttpRouter } from "effect/http";
+import * as HttpRouter from "effect/http/HttpRouter";
 import * as SqlClient from "effect/sql/SqlClient";
 import { livenessRouteLayer, readinessRouteLayer } from "./http.ts";
 import { ServerRuntimeStartup, ServerRuntimeStartupError } from "./serverRuntimeStartup.ts";

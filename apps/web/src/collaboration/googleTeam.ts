@@ -1,10 +1,7 @@
-import type {
-  AuthAccessStreamEvent,
-  AuthClientSession,
-  EnvironmentId,
-  SideThreadAuthor,
-} from "@t3tools/contracts";
-import { AsyncResult } from "effect/reactivity";
+import type { AuthAccessStreamEvent, AuthClientSession } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { SideThreadAuthor } from "@t3tools/contracts/collaboration";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 import { authEnvironment } from "../state/auth";
 import { useEnvironmentQuery } from "../state/query";

@@ -1,11 +1,11 @@
 import {
   CommandId,
-  isOrchestrationV2WorkActive,
-  ProviderDriverKind,
   type ThreadId,
   type ProviderSessionId,
   type RunId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import { isOrchestrationV2WorkActive } from "@t3tools/contracts/orchestrationV2";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import * as Adapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import * as Cause from "effect/Cause";
@@ -217,7 +217,7 @@ export const layer = Layer.effect(
         });
       }
       return session;
-    });
+    }, Effect.scoped);
     // One unrecoverable hosted session must not keep the server from starting. Its runs are not
     // preserved, so startup recovery interrupts them like any other lost runtime.
     const discardHosted = Effect.fn("HostedProviderRecovery.discard")(function* (

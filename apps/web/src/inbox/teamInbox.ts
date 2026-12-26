@@ -1,9 +1,9 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   SideThreadShellMessagePreview,
   SideThreadShellSummary,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/collaboration";
 
 export interface TeamInboxItem {
   readonly thread: EnvironmentThreadShell;
